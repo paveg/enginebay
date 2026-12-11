@@ -1,11 +1,16 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
 import {
+	APART_FROM,
 	ASSEMBLY_SECONDS,
 	ASSEMBLY_STEP,
 	EXPLODE_FROM,
 	EXPLODE_TO,
+	NUMBERED_FROM,
+	NUMBERED_FULL,
 	arrival,
+	balloonsAt,
+	chapterAt,
 	damp,
 	explodeAt,
 	scrollProgress,
@@ -156,6 +161,38 @@ describe("stage motion (src/lib/motion)", () => {
 				corrupt: (_, h) => (1 - Math.min(1, h.seconds / ASSEMBLY_SECONDS)) ** 3,
 			},
 			{ name: "a linear landing", corrupt: (e) => (e > 0 && e < 1 ? Math.cbrt(e) : e) },
+		],
+	});
+
+	oracle({
+		id: "ML5",
+		law: "the captions step through three chapters as the engine comes apart, and balloons show only in the last",
+		histories: fc.oneof(
+			fc.integer({ min: -200, max: 1200 }).map((n) => n / 1000),
+			fc.constantFrom(APART_FROM, NUMBERED_FROM, NUMBERED_FULL),
+		),
+		run: (x) => [chapterAt(x), balloonsAt(x)],
+		model: (x) => {
+			const chapter = [APART_FROM, NUMBERED_FROM].filter((start) => x >= start).length;
+			if (x <= NUMBERED_FROM) {
+				return [chapter, 0];
+			}
+			if (x >= NUMBERED_FULL) {
+				return [chapter, 1];
+			}
+			const t = (x - NUMBERED_FROM) / (NUMBERED_FULL - NUMBERED_FROM);
+			return [chapter, t * t * (3 - 2 * t)];
+		},
+		check: (a, e) => {
+			expect(a[0]).toBe(e[0]);
+			near(a[1] ?? Number.NaN, e[1] ?? 0);
+		},
+		calibrations: [
+			{ name: "balloons from the first chapter", corrupt: (e, x) => [e[0] ?? 0, x > 0 ? 1 : 0] },
+			{
+				name: "a chapter that starts one step late",
+				corrupt: (e, x) => [x >= NUMBERED_FROM && x < 0.9 ? 1 : (e[0] ?? 0), e[1] ?? 0],
+			},
 		],
 	});
 });

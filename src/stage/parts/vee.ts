@@ -84,7 +84,7 @@ export const vHeaders = (b: Build): Built => {
 export const drySump = (b: Build): Built => {
 	const { places, surface } = b;
 	const half = span(places) + 0.93;
-	const p = part("case", [0, -3.4, 0]);
+	const p = part("sump", [0, -3.4, 0]);
 	const cast = [
 		bake(new RoundedBoxGeometry(half * 2, 0.5, 1.6, 5, 0.14), [0, -0.95, 0]),
 		bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2, 3, 0.06), [0, -1.25, 0]),

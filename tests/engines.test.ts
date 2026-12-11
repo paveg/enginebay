@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { engines, findEngine, parseEngines } from "../src/engines";
+import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
 import { pinDeg, vLayout } from "../src/lib/cylinders";
 import { displacementCc } from "../src/lib/engine";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
@@ -33,6 +33,20 @@ describe("engine definitions (engines/*.json)", () => {
 	it("E1 loads every engine file and gives each a unique slug", () => {
 		expect(engines.length).toBeGreaterThan(0);
 		expect(new Set(engines.map((e) => e.slug)).size).toBe(engines.length);
+	});
+
+	it("E15 links each engine to the one before and after it, wrapping at both ends", () => {
+		const list = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+		expect(neighbours(list, "b")).toEqual({ prev: { slug: "a" }, next: { slug: "c" } });
+		expect(neighbours(list, "a")).toEqual({ prev: { slug: "c" }, next: { slug: "b" } });
+		expect(neighbours(list, "c")).toEqual({ prev: { slug: "b" }, next: { slug: "a" } });
+		expect(neighbours([{ slug: "a" }], "a")).toEqual({ prev: { slug: "a" }, next: { slug: "a" } });
+		expect(neighbours([...list, { slug: "d" }], "a")).toEqual({
+			prev: { slug: "d" },
+			next: { slug: "b" },
+		});
+		expect(neighbours(list, "z")).toBeUndefined();
+		expect(neighbours([], "a")).toBeUndefined();
 	});
 
 	it("E2 finds an engine by slug and nothing for an unknown one", () => {

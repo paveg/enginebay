@@ -1,22 +1,11 @@
 import { Group, Vector3 } from "three";
 import type { Material } from "three";
+import type { StagePart } from "../engines/schema";
 import type { Bank, Crank, CylinderPlace } from "../lib/cylinders";
 import type { Triple } from "./kit";
 import type { Role } from "./theme";
 
-export type PartName =
-	| "case"
-	| "crank"
-	| "rod"
-	| "piston"
-	| "barrel"
-	| "head"
-	| "cam"
-	| "intake"
-	| "exhaust"
-	| "shroud"
-	| "fan"
-	| "belt";
+export type PartName = StagePart;
 
 export type Part = { name: PartName; group: Group; explode: Vector3; bank: Bank | undefined };
 

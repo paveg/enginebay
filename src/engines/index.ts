@@ -27,6 +27,17 @@ export const engines = parseEngines(
 export const findEngine = (slug: string): Engine | undefined =>
 	engines.find((e) => e.slug === slug);
 
+export const neighbours = <T extends { slug: string }>(
+	list: ReadonlyArray<T>,
+	slug: string,
+): { prev: T; next: T } | undefined => {
+	const at = list.findIndex((e) => e.slug === slug);
+	const [self, ...others] = [...list.slice(at), ...list.slice(0, at)];
+	return at < 0 || self === undefined
+		? undefined
+		: { prev: others.at(-1) ?? self, next: others[0] ?? self };
+};
+
 export type {
 	Engine,
 	Part,
@@ -35,4 +46,5 @@ export type {
 	RotaryEngine,
 	RotorSpot,
 	SectionSpot,
+	StagePart,
 } from "./schema";

@@ -13,13 +13,13 @@
 	"compression": 9,
 	"years": { "from": 1992, "to": 2002 },
 	"parts": [
-		{ "item": 1, "name": "Intake manifold", "qty": 1 },
-		{ "item": 2, "name": "Sequential turbocharger", "qty": 2 },
-		{ "item": 3, "name": "Rotor housing", "section": "housing", "qty": 2 },
-		{ "item": 4, "name": "Rotor", "section": "rotor", "qty": 2 },
-		{ "item": 5, "name": "Eccentric shaft", "section": "shaft", "qty": 1 },
-		{ "item": 6, "name": "Front, intermediate and rear housing", "qty": 3 },
-		{ "item": 7, "name": "Spark plug, leading and trailing", "qty": 4 },
-		{ "item": 8, "name": "Oil pan", "qty": 1 }
+		{ "item": 1, "name": "Intake manifold", "stage": "intake", "qty": 1 },
+		{ "item": 2, "name": "Sequential turbocharger", "stage": "exhaust", "qty": 2 },
+		{ "item": 3, "name": "Rotor housing", "section": "housing", "stage": "barrel", "qty": 2 },
+		{ "item": 4, "name": "Rotor", "section": "rotor", "stage": "piston", "qty": 2 },
+		{ "item": 5, "name": "Eccentric shaft", "section": "shaft", "stage": "crank", "qty": 1 },
+		{ "item": 6, "name": "Front, intermediate and rear housing", "stage": "case", "qty": 3 },
+		{ "item": 7, "name": "Spark plug, leading and trailing", "stage": "barrel", "qty": 4 },
+		{ "item": 8, "name": "Oil pan", "stage": "sump", "qty": 1 }
 	]
 }

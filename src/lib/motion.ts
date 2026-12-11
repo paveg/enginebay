@@ -25,3 +25,16 @@ export const arrival = (seconds: number, step: number) => {
 	const t = clamp01((seconds - step * ASSEMBLY_STEP) / ASSEMBLY_SECONDS);
 	return (1 - t) ** 3;
 };
+
+export const APART_FROM = 0.08;
+export const NUMBERED_FROM = 0.6;
+export const NUMBERED_FULL = 0.8;
+
+export const chapterAt = (explode: number) => {
+	if (explode >= NUMBERED_FROM) {
+		return 2;
+	}
+	return explode >= APART_FROM ? 1 : 0;
+};
+
+export const balloonsAt = (explode: number) => smoothstep(NUMBERED_FROM, NUMBERED_FULL, explode);
