@@ -1,6 +1,7 @@
 export const SITE_ORIGIN = "https://enginebay.pavegy.workers.dev";
 export const SITE_NAME = "enginebay";
 export const SITE_IMAGE = `${SITE_ORIGIN}/og.png`;
+export const REPO_URL = "https://github.com/paveg/enginebay";
 
 export const canonicalUrl = (url: string): string => `${SITE_ORIGIN}${new URL(url).pathname}`;
 

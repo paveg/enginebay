@@ -31,6 +31,8 @@ const EXPECTATIONS: ReadonlyArray<Expectation> = [
 		contains: "https://enginebay.pavegy.workers.dev/engines/13b-rew",
 		type: "application/xml",
 	},
+	{ path: "/privacy", status: 200, contains: "Cloudflare Web Analytics" },
+	{ path: "/licenses", status: 200, contains: "three" },
 	{ path: "/og.png", status: 200, type: "image/png" },
 	{ path: "/llms.txt", status: 200, contains: "/engines/13b-rew)", type: "text/plain" },
 	{ path: "/dev/gallery", status: 404 },

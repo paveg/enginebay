@@ -11,3 +11,19 @@
 	margin: 0 auto;
 	padding: var(--space-4) var(--gutter) var(--space-16);
 }
+
+.links {
+	display: flex;
+	gap: var(--space-4);
+}
+
+.links a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--target);
+	min-height: var(--target);
+	color: var(--color-text);
+	text-decoration-color: var(--color-dimension);
+	text-decoration-thickness: var(--line-width);
+}
