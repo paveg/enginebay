@@ -14,6 +14,7 @@ export type SectionDrawingProps = {
 	crankDegrees?: number;
 	callouts?: ReadonlyArray<Callout>;
 	label: string;
+	dimensions?: boolean;
 	half?: boolean;
 	cooling?: "air" | "water";
 };
@@ -128,6 +129,7 @@ export const SectionDrawing = ({
 	label,
 	half = false,
 	cooling = "air",
+	dimensions = true,
 }: SectionDrawingProps) => {
 	const angle = (crankDegrees * Math.PI) / 180;
 	const right = sectionLayout(boreMm, strokeMm, rodMm, angle);
@@ -169,28 +171,32 @@ export const SectionDrawing = ({
 			/>
 			<path className={styles.part} d={`M0 ${-caseH}V${caseH}`} />
 			<circle className={styles.solid} cx={0} cy={0} r={boreMm * 0.24} />
-			<g className={styles.dimension}>
-				<path
-					d={`M${right.cylinder.to} ${bd.y.from}H${bd.x + arrow * 2}M${right.cylinder.to} ${bd.y.to}H${bd.x + arrow * 2}M${bd.x} ${bd.y.from}V${bd.y.to}`}
-				/>
-				<path
-					d={`M${bd.x - arrow} ${bd.y.from + arrow * 2}L${bd.x} ${bd.y.from}L${bd.x + arrow} ${bd.y.from + arrow * 2}M${bd.x - arrow} ${bd.y.to - arrow * 2}L${bd.x} ${bd.y.to}L${bd.x + arrow} ${bd.y.to - arrow * 2}`}
-				/>
-				<path
-					d={`M${sd.x.from} ${boreMm / 2}V${sd.y + arrow * 2}M${sd.x.to} ${boreMm / 2}V${sd.y + arrow * 2}M${sd.x.from} ${sd.y}H${sd.x.to}`}
-				/>
-				<path
-					d={`M${sd.x.from + arrow * 2} ${sd.y - arrow}L${sd.x.from} ${sd.y}L${sd.x.from + arrow * 2} ${sd.y + arrow}M${sd.x.to - arrow * 2} ${sd.y - arrow}L${sd.x.to} ${sd.y}L${sd.x.to - arrow * 2} ${sd.y + arrow}`}
-				/>
-			</g>
-			<g className={styles.dimensionText} fontSize={boreMm * 0.13}>
-				<text x={bd.x + arrow * 3} y={boreMm * 0.045}>
-					Ø {formatMm(boreMm)}
-				</text>
-				<text x={(sd.x.from + sd.x.to) / 2} y={sd.y + boreMm * 0.2} textAnchor="middle">
-					{formatMm(strokeMm)}
-				</text>
-			</g>
+			{dimensions ? (
+				<>
+					<g className={styles.dimension}>
+						<path
+							d={`M${right.cylinder.to} ${bd.y.from}H${bd.x + arrow * 2}M${right.cylinder.to} ${bd.y.to}H${bd.x + arrow * 2}M${bd.x} ${bd.y.from}V${bd.y.to}`}
+						/>
+						<path
+							d={`M${bd.x - arrow} ${bd.y.from + arrow * 2}L${bd.x} ${bd.y.from}L${bd.x + arrow} ${bd.y.from + arrow * 2}M${bd.x - arrow} ${bd.y.to - arrow * 2}L${bd.x} ${bd.y.to}L${bd.x + arrow} ${bd.y.to - arrow * 2}`}
+						/>
+						<path
+							d={`M${sd.x.from} ${boreMm / 2}V${sd.y + arrow * 2}M${sd.x.to} ${boreMm / 2}V${sd.y + arrow * 2}M${sd.x.from} ${sd.y}H${sd.x.to}`}
+						/>
+						<path
+							d={`M${sd.x.from + arrow * 2} ${sd.y - arrow}L${sd.x.from} ${sd.y}L${sd.x.from + arrow * 2} ${sd.y + arrow}M${sd.x.to - arrow * 2} ${sd.y - arrow}L${sd.x.to} ${sd.y}L${sd.x.to - arrow * 2} ${sd.y + arrow}`}
+						/>
+					</g>
+					<g className={styles.dimensionText} fontSize={boreMm * 0.13}>
+						<text x={bd.x + arrow * 3} y={boreMm * 0.045}>
+							Ø {formatMm(boreMm)}
+						</text>
+						<text x={(sd.x.from + sd.x.to) / 2} y={sd.y + boreMm * 0.2} textAnchor="middle">
+							{formatMm(strokeMm)}
+						</text>
+					</g>
+				</>
+			) : null}
 			<Balloons
 				pinned={callouts.map(({ item, spot }) => ({ item, at: at[spot] }))}
 				view={view}

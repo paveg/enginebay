@@ -6,6 +6,7 @@ import {
 	Dialog,
 	EngineIndex,
 	EngineNav,
+	EngineIndexMark,
 	EngineStage,
 	Masthead,
 	PartsList,
@@ -87,7 +88,41 @@ const GalleryPage = () => {
 				prev={{ slug: "sample", name: "Previous engine", code: "P1" }}
 				next={{ slug: "sample", name: "Next engine", code: "N1" }}
 			/>
-			<EngineIndex engines={[{ slug: "sample", name: "Sample engine", layout: "Flat 6" }]} />
+			<EngineIndexMark label="Sample crank, rod and piston" />
+			<EngineIndex
+				groups={[
+					{
+						title: "Flat",
+						engines: [
+							{
+								slug: "sample",
+								sheet: 1,
+								code: "S-1",
+								name: "Sample flat four",
+								layout: "Flat 4",
+								displacementCc: 1998,
+								years: { from: 2012, to: 2020 },
+								drawing: { kind: "piston", boreMm: 86, strokeMm: 86, rodMm: 130, cooling: "water" },
+							},
+						],
+					},
+					{
+						title: "Rotary",
+						engines: [
+							{
+								slug: "sample-rotary",
+								sheet: 2,
+								code: "S-2",
+								name: "Sample rotary",
+								layout: "Rotary 2",
+								displacementCc: 1308,
+								years: { from: 1992, to: 2002 },
+								drawing: { kind: "rotor", radiusMm: 105, eccentricityMm: 15, widthMm: 80 },
+							},
+						],
+					},
+				]}
+			/>
 			<Stack gap={4}>
 				<Button>Primary</Button>
 				<Button variant="secondary">Secondary</Button>
