@@ -1,0 +1,58 @@
+{
+	"name": "enginebay",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vp dev",
+		"build": "vp build",
+		"preview": "vp preview",
+		"check": "vp check",
+		"fix": "vp check --fix",
+		"test": "vp test",
+		"coverage": "vp test --coverage",
+		"mutation": "mutator",
+		"smoke": "node scripts/smoke.ts",
+		"budget": "node scripts/check-budget.ts",
+		"similarity": "similarity-ts --fail-on-duplicates src pages routes middleware db tools scripts",
+		"postinstall": "void prepare"
+	},
+	"dependencies": {
+		"@base-ui/react": "1.9.0",
+		"@fontsource/ibm-plex-mono": "^5.3.2",
+		"@fontsource/ibm-plex-sans": "^5.3.1",
+		"@mantine/hooks": "9.9.0",
+		"hono": "^4.13.19",
+		"react": "^19.2.4",
+		"react-dom": "^19.2.4",
+		"valibot": "1.6.0"
+	},
+	"devDependencies": {
+		"@cloudflare/oxlint-config": "0.2.0",
+		"@mizchi/mutator": "0.5.7",
+		"@types/node": "^26.0.0",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.2.3",
+		"@vitest/coverage-v8": "5.1.2",
+		"@void/react": "1.13.1",
+		"fast-check": "4.11.0",
+		"lefthook": "^2.0.0",
+		"oxc-transform-react": ">=0.152.0 <0.157.0",
+		"typescript": "^7.0.2",
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+		"vite-plus": "1.9.0",
+		"void": "1.13.1"
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+	},
+	"engines": {
+		"node": ">=26.12.0"
+	},
+	"packageManager": "bun@1.4.4",
+	"trustedDependencies": [
+		"esbuild",
+		"sharp",
+		"workerd",
+		"lefthook"
+	]
+}

@@ -1,0 +1,18 @@
+.sheet {
+	display: grid;
+	gap: var(--space-6);
+	padding: var(--space-6) var(--space-4);
+	border: var(--line-width) solid var(--color-rule);
+	background-color: var(--color-bg);
+	background-image:
+		linear-gradient(var(--color-grid) var(--line-width), transparent var(--line-width)),
+		linear-gradient(90deg, var(--color-grid) var(--line-width), transparent var(--line-width));
+	background-size: var(--grid-cell) var(--grid-cell);
+}
+
+@media (min-width: 48em) {
+	.sheet {
+		padding: var(--space-10) var(--space-10) var(--space-8);
+		background-size: var(--grid-cell-wide) var(--grid-cell-wide);
+	}
+}

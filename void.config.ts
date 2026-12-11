@@ -1,0 +1,17 @@
+import { defineConfig } from "void/config";
+
+export default defineConfig({
+	output: "static",
+	routing: { typedRoutes: true },
+	cloudflare: { name: "enginebay" },
+	worker: { compatibility_date: "2026-03-24" },
+	head: {
+		titleTemplate: "%s · enginebay",
+		htmlAttrs: { lang: "en" },
+		meta: [
+			{ charset: "utf8" },
+			{ name: "viewport", content: "width=device-width, initial-scale=1" },
+			{ name: "theme-color", content: "#f4f2ec" },
+		],
+	},
+});

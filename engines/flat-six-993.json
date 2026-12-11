@@ -1,0 +1,27 @@
+{
+	"slug": "flat-six-993",
+	"name": "Air-cooled flat six",
+	"code": "993",
+	"summary": "The last air-cooled flat six: 3.6 litres, two valves a cylinder, and a fan on top doing the cooling.",
+	"layout": "flat",
+	"cooling": "air",
+	"cylinders": 6,
+	"valvesPerCylinder": 2,
+	"boreMm": 100,
+	"strokeMm": 76.4,
+	"rodMm": 127,
+	"compression": 11.3,
+	"firingOrder": [1, 6, 2, 4, 3, 5],
+	"years": { "from": 1993, "to": 1998 },
+	"parts": [
+		{ "item": 1, "name": "Shroud and fan", "qty": 1 },
+		{ "item": 2, "name": "Resonance intake", "qty": 1 },
+		{ "item": 3, "name": "Camshaft housing", "section": "cam", "qty": 2 },
+		{ "item": 4, "name": "Cylinder head", "section": "head", "qty": 6 },
+		{ "item": 5, "name": "Finned cylinder", "section": "cylinder", "qty": 6 },
+		{ "item": 6, "name": "Piston", "section": "piston", "qty": 6 },
+		{ "item": 7, "name": "Crankcase half", "section": "case", "qty": 2 },
+		{ "item": 8, "name": "Crankshaft", "section": "crank", "qty": 1 },
+		{ "item": 9, "name": "Connecting rod", "section": "rod", "qty": 6 }
+	]
+}

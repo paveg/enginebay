@@ -1,0 +1,43 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "./theme.css";
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	font-size: var(--text-body);
+	line-height: var(--leading-body);
+	-webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+	line-height: var(--leading-heading);
+	margin: 0;
+}
+
+p {
+	margin: 0;
+	max-width: var(--measure);
+}
+
+code {
+	font-family: var(--font-mono);
+}
+
+:focus-visible {
+	outline: var(--focus-width) solid var(--color-primary);
+	outline-offset: var(--focus-width);
+}

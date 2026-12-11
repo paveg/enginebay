@@ -1,0 +1,12 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: check
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"
+      run: bunx vp check {staged_files}
+    - name: format
+      glob: "*.{json,jsonc,md,css,yml,yaml}"
+      exclude:
+        - "bun.lock"
+        - "db/migrations/**"
+      run: bunx vp fmt --check {staged_files}
