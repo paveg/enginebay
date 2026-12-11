@@ -6,15 +6,20 @@ prerendered; one small Worker serves them with the security headers, `/robots.tx
 
 | Who owns it                       | What                                                                                |
 | --------------------------------- | ----------------------------------------------------------------------------------- |
-| `void deploy` (CI)                | the Worker `enginebay`, its code and static assets, pull request previews           |
+| `void deploy` (CI)                | the Worker `enginebay`, its code and static assets                                  |
 | `infra/` (OpenTofu, from your PC) | Cloudflare Access before launch, the service token CI uses behind it, Web Analytics |
 
-| When                          | What happens                                            | Workflow      |
-| ----------------------------- | ------------------------------------------------------- | ------------- |
-| CI passes on a push to main   | `void deploy` to production                             | `deploy.yml`  |
-| By hand                       | Actions → Deploy → Run workflow deploys main again      | `deploy.yml`  |
-| A pull request opens or moves | `void deploy --preview pr-<n>`, URL commented on the PR | `preview.yml` |
-| A pull request closes         | `void project preview delete pr-<n>`                    | `preview.yml` |
+| When                          | What happens                                                               | Workflow      |
+| ----------------------------- | -------------------------------------------------------------------------- | ------------- |
+| CI passes on a push to main   | `void deploy` to production                                                | `deploy.yml`  |
+| By hand                       | Actions → Deploy → Run workflow deploys main again                         | `deploy.yml`  |
+| A pull request opens or moves | `wrangler versions upload --preview-alias pr-<n>`, URL commented on the PR | `preview.yml` |
+
+A preview is an uploaded but inactive version of the production Worker, served at
+`https://pr-<n>-enginebay.<subdomain>.workers.dev`
+([preview aliases](https://developers.cloudflare.com/workers/configuration/previews/)). Production
+traffic stays on the version `void deploy` activated. `void deploy --preview` cannot be used: it
+supports only sites without a Worker, and this one has middleware and routes.
 
 Both workflows do nothing until the repository variable `DEPLOY_ENABLED` is `true`. Previews skip
 fork and Dependabot pull requests, which get no secrets.
