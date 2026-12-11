@@ -1,0 +1,30 @@
+{
+	"slug": "1lr-gue",
+	"name": "High-revving V10",
+	"code": "1LR-GUE",
+	"summary": "A 4.8-litre V10 at 72 degrees for even firing, 88 by 79 mm, dry sump, revving to 9,000 rpm.",
+	"layout": "v",
+	"bankAngleDeg": 72,
+	"cooling": "water",
+	"cylinders": 10,
+	"valvesPerCylinder": 4,
+	"boreMm": 88,
+	"strokeMm": 79,
+	"rodMm": 140,
+	"compression": 12,
+	"firingOrder": [1, 6, 5, 10, 2, 7, 3, 8, 4, 9],
+	"estimated": ["firingOrder", "rodMm"],
+	"years": { "from": 2010, "to": 2012 },
+	"parts": [
+		{ "item": 1, "name": "Airbox, individual throttles", "qty": 1 },
+		{ "item": 2, "name": "Cam cover, twin cam", "section": "cam", "qty": 2 },
+		{ "item": 3, "name": "Cylinder head", "section": "head", "qty": 2 },
+		{ "item": 4, "name": "Cylinder bore", "section": "cylinder", "qty": 10 },
+		{ "item": 5, "name": "Piston", "section": "piston", "qty": 10 },
+		{ "item": 6, "name": "Aluminium block", "section": "case", "qty": 1 },
+		{ "item": 7, "name": "Crankshaft, five throws", "section": "crank", "qty": 1 },
+		{ "item": 8, "name": "Titanium connecting rod", "section": "rod", "qty": 10 },
+		{ "item": 9, "name": "Equal-length headers", "qty": 2 },
+		{ "item": 10, "name": "Dry-sump pan and scavenge pumps", "qty": 1 }
+	]
+}

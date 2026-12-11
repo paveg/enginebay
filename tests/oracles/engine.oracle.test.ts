@@ -50,6 +50,15 @@ describe("engine maths (src/lib/engine)", () => {
 						{ minLength: n, maxLength: n },
 					)
 					.map((o) => [...o, o[0] ?? 1]),
+				fc
+					.tuple(
+						fc.shuffledSubarray(
+							Array.from({ length: n }, (_, i) => i + 1),
+							{ minLength: n, maxLength: n },
+						),
+						fc.constantFrom(0, n + 1),
+					)
+					.map(([o, out]) => o.with(-1, out)),
 			),
 		}),
 	);

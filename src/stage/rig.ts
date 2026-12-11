@@ -18,7 +18,7 @@ export type PartName =
 	| "fan"
 	| "belt";
 
-export type Part = { name: PartName; group: Group; explode: Vector3 };
+export type Part = { name: PartName; group: Group; explode: Vector3; bank: Bank | undefined };
 
 export type Build = {
 	places: ReadonlyArray<CylinderPlace>;
@@ -44,10 +44,10 @@ export const onBank = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>
 export const span = (places: ReadonlyArray<CylinderPlace>) =>
 	Math.max(...places.map((p) => Math.abs(xOf(p))));
 
-export const part = (name: PartName, explode: Triple): Part => {
+export const part = (name: PartName, explode: Triple, bank?: Bank): Part => {
 	const group = new Group();
 	group.name = name;
-	return { name, group, explode: new Vector3(...explode) };
+	return { name, group, explode: new Vector3(...explode), bank };
 };
 
 export const still = () => undefined;

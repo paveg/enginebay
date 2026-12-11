@@ -109,7 +109,7 @@ export const cylinders = (b: Build): Built => {
 	for (const c of places) {
 		const s = c.bank;
 		const x = xOf(c);
-		const barrel = part("barrel", [0, 0, s * 3.0]);
+		const barrel = part("barrel", [0, 0, s * 3.0], s);
 		mesh(linerGeo, surface.bore, barrel.group, [x, 0, s * at(1.51)]);
 		if (air) {
 			mesh(spigotGeo, surface.machined, barrel.group, [x, 0, s * at(1.0)]);
@@ -122,7 +122,7 @@ export const cylinders = (b: Build): Built => {
 			);
 		}
 
-		const head = part("head", [0, 0, s * 4.1]);
+		const head = part("head", [0, 0, s * 4.1], s);
 		const hz = s * at(2.27);
 		const hp = [bake(air ? headCore : blockHead, [x, 0, hz])];
 		for (let i = 0; i < (air ? HEAD_FINS : 0); i++) {
@@ -170,13 +170,13 @@ export const cylinders = (b: Build): Built => {
 			head.group.add(plug);
 		}
 
-		const pistonPart = part("piston", [0, 0, s * 1.9]);
+		const pistonPart = part("piston", [0, 0, s * 1.9], s);
 		const piston = new Group();
 		mesh(pistonGeo, surface.machined, piston, [0, 0, 0], [(s * Math.PI) / 2, 0, 0]);
 		mesh(wristGeo, surface.steel, piston, [0, 0, 0], ALONG_X);
 		pistonPart.group.add(piston);
 
-		const rodPart = part("rod", [0, -2.3, s * 0.6]);
+		const rodPart = part("rod", [0, -2.3, s * 0.6], s);
 		const link = new Group();
 		mesh(rodGeo, surface.cast, link);
 		for (const g of rodBolts) {

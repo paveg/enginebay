@@ -1,6 +1,14 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
-import { flatLayout, inlineLayout, pistonPose, sinceFiring } from "../../src/lib/cylinders";
+import {
+	axisDeg,
+	flatLayout,
+	inlineLayout,
+	pinDeg,
+	pistonPose,
+	sinceFiring,
+	vLayout,
+} from "../../src/lib/cylinders";
 import type { Numbering } from "../../src/lib/cylinders";
 import { oracle } from "./oracle";
 
@@ -184,7 +192,7 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 			deg: fc.integer({ min: -2000, max: 2000 }),
 		}),
 		run: ({ fire, deg }) =>
-			sinceFiring({ n: 1, bank: 1, alongMm: 0, phaseDeg: 0, fireAtDeg: fire }, deg),
+			sinceFiring({ n: 1, bank: 1, alongMm: 0, phaseDeg: 0, fireAtDeg: fire, tiltDeg: 0 }, deg),
 		model: ({ fire, deg }) => {
 			let d = deg - fire;
 			while (d < 0) {
@@ -274,6 +282,112 @@ describe("inline engine layout (src/lib/cylinders)", () => {
 				corrupt: (e) => e.map((x) => ({ ...x, phase: x.phase + 360e6 })),
 			},
 			{ name: "a missing cylinder", corrupt: (e) => e.slice(1) },
+		],
+	});
+});
+
+const vees = engines.chain((h) =>
+	fc.integer({ min: 30, max: 150 }).map((bankAngleDeg) => ({ ...h, bankAngleDeg })),
+);
+
+const wrap = (deg: number) => {
+	let d = deg;
+	while (d < 0) {
+		d += 360;
+	}
+	while (d >= 360) {
+		d -= 360;
+	}
+	return d;
+};
+
+describe("V engine layout (src/lib/cylinders)", () => {
+	oracle({
+		id: "CL8",
+		law: "a V engine leans its banks the bank angle apart, either side of upright, and each crank pin points up its own bore at top dead centre",
+		histories: vees,
+		run: (h) =>
+			vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg).map((p) => ({
+				n: p.n,
+				axis: Math.round(axisDeg(p) * 1e6),
+				pinAtFiring: Math.round(wrap(pinDeg(p) - p.fireAtDeg) * 1e6),
+				tdc: Math.round(pistonPose(p, h, p.fireAtDeg).reachMm * 1e6),
+			})),
+		model: (h) => {
+			const out = [];
+			for (let n = 1; n <= h.cylinders; n++) {
+				const leftHalf = h.numbering === "halves" ? n <= h.cylinders / 2 : n % 2 === 1;
+				const axis = leftHalf ? 90 + h.bankAngleDeg / 2 : 90 - h.bankAngleDeg / 2;
+				out.push({
+					n,
+					axis: Math.round(axis * 1e6),
+					pinAtFiring: Math.round(axis * 1e6),
+					tdc: Math.round((h.strokeMm / 2 + h.rodMm) * 1e6),
+				});
+			}
+			return out;
+		},
+		check: (a, e) => {
+			expect(
+				a.length === e.length &&
+					a.every((x, i) => {
+						const y = e[i];
+						return (
+							y !== undefined &&
+							x.n === y.n &&
+							close(x.axis, y.axis) &&
+							close(x.pinAtFiring, y.pinAtFiring) &&
+							close(x.tdc, y.tdc)
+						);
+					}),
+			).toBe(true);
+		},
+		calibrations: [
+			{
+				name: "banks that lie flat",
+				corrupt: (e) => e.map((x) => ({ ...x, axis: x.axis > 90e6 ? 180e6 : 0 })),
+			},
+			{
+				name: "a pin that ignores the lean",
+				corrupt: (e, h) =>
+					e.map((x) => ({ ...x, pinAtFiring: x.pinAtFiring - (90 - h.bankAngleDeg / 2) * 1e6 })),
+			},
+			{ name: "a short stroke", corrupt: (e) => e.map((x) => ({ ...x, tdc: x.tdc - 1e6 })) },
+		],
+	});
+
+	oracle({
+		id: "CL9",
+		law: "a V engine pairs its banks a little apart along the crank, a pitch between neighbours on one bank",
+		histories: vees,
+		run: (h) =>
+			vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg).map((p) =>
+				Math.round(p.alongMm * 1e6),
+			),
+		model: (h) => {
+			const pitch = h.boreMm * 1.22;
+			const k = h.cylinders / 2;
+			const out = [];
+			for (let n = 1; n <= h.cylinders; n++) {
+				const leftHalf = h.numbering === "halves" ? n <= k : n % 2 === 1;
+				const slot = h.numbering === "halves" ? (n - 1) % k : Math.floor((n - 1) / 2);
+				const shift = leftHalf ? pitch * 0.1 : -pitch * 0.1;
+				out.push(Math.round(((slot - (k - 1) / 2) * pitch + shift) * 1e6));
+			}
+			return out;
+		},
+		check: (a, e) => {
+			expect(a.length === e.length && a.every((x, i) => close(x, e[i] ?? Number.NaN))).toBe(true);
+		},
+		calibrations: [
+			{
+				name: "banks with no offset",
+				corrupt: (e, h) => e.map((x, i) => x - (i < h.cylinders / 2 ? 1 : -1) * 1e6),
+			},
+			{
+				name: "a row shifted by a pitch",
+				corrupt: (e, h) => e.map((x) => x + h.boreMm * 1.22 * 1e6),
+			},
 		],
 	});
 });
