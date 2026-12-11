@@ -8,33 +8,35 @@ import {
 } from "three";
 import type { BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG, camAngle, lobeAngle } from "../../lib/valves";
 import { ALONG_X, ALONG_Z, bake, merged } from "../kit";
-import { MM, alongShift, banksOf, deckShift, onBank, part, xOf } from "../rig";
+import { MM, banksOf, deckShift, onBank, part, span, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
 
 const CAM_Z = 2.56;
 const SEAT_Z = 2.09;
 const TIP_Z = 2.46;
-const EXHAUST_LAG = (110 * Math.PI) / 180;
 const SPRING_COILS = 5;
 const LOBE_LIFT = 0.022;
-const SPROCKET_R = 0.14;
+const SPROCKET_R = 0.18;
+const CRANK_SPROCKET_R = 0.3;
+const CHAIN_GAP = 0.1;
 
 export const valvetrain = (b: Build): Built => {
 	const { surface } = b;
 	const at = deckShift(b);
-	const ax = alongShift(b);
 	const bore = b.boreMm / MM;
 	const twin = b.valvesPerCylinder >= 4;
 	const pitch = 0.22 * bore;
 	const stagger = 0.12 * bore;
 	const lanes = [pitch, -pitch];
 	const camYs = twin ? lanes : [0];
-	const front = ax(-2.2) - 0.26;
+	const nose = -(span(b.places) + 0.7);
 	const spins: Array<Group> = [];
 	const parts = banksOf(b.places).flatMap((s): Array<Part> => {
 		const xs = onBank(b.places, s);
 		const camZ = s * at(CAM_Z);
+		const front = nose - (s === 1 ? 0 : CHAIN_GAP);
 		const rear = Math.max(...xs) + bore * 0.6;
 
 		const shafts = part("camshaft", [0, 0.35, s * 5.2], s);
@@ -51,12 +53,14 @@ export const valvetrain = (b: Build): Built => {
 				),
 				bake(new CylinderGeometry(SPROCKET_R, SPROCKET_R, 0.05, 40), [front, 0, 0], ALONG_X),
 			];
-			const cams = twin ? [y > 0 ? 0 : EXHAUST_LAG] : [0, EXHAUST_LAG];
+			const cams = twin
+				? [y > 0 ? INTAKE_PEAK_DEG : EXHAUST_PEAK_DEG]
+				: [INTAKE_PEAK_DEG, EXHAUST_PEAK_DEG];
 			for (const c of bankPlaces(b, s)) {
 				const x = xOf(c);
-				const lobes = cams.flatMap((lag, k) =>
+				const lobes = cams.flatMap((peak, k) =>
 					(twin ? [x - pitch, x + pitch] : [x + (k === 0 ? -1 : 1) * stagger]).map(
-						(lx) => [lx, (c.fireAtDeg * Math.PI) / 360 + lag] as const,
+						(lx) => [lx, lobeAngle(c.fireAtDeg, s, peak)] as const,
 					),
 				);
 				for (const [lx, phase] of lobes) {
@@ -77,19 +81,23 @@ export const valvetrain = (b: Build): Built => {
 		const top = Math.max(...camYs) + SPROCKET_R;
 		const loop = new CatmullRomCurve3(
 			[
-				new Vector3(front, 0.1, 0),
+				new Vector3(front, CRANK_SPROCKET_R, 0),
 				new Vector3(front, top, camZ),
 				new Vector3(front, 0, camZ + s * (SPROCKET_R + 0.02)),
 				new Vector3(front, -top, camZ),
-				new Vector3(front, -0.1, 0),
-				new Vector3(front, 0, -s * 0.1),
+				new Vector3(front, -CRANK_SPROCKET_R, 0),
+				new Vector3(front, 0, -s * (CRANK_SPROCKET_R + 0.02)),
 			],
 			true,
 		);
 		merged(
 			[
 				bake(new TubeGeometry(loop, 120, 0.022, 8, true)),
-				bake(new CylinderGeometry(0.09, 0.09, 0.05, 32), [front, 0, 0], ALONG_X),
+				bake(
+					new CylinderGeometry(CRANK_SPROCKET_R, CRANK_SPROCKET_R, 0.05, 40),
+					[front, 0, 0],
+					ALONG_X,
+				),
 			],
 			surface.rubber,
 			drive.group,
@@ -116,7 +124,7 @@ export const valvetrain = (b: Build): Built => {
 					bake(
 						new CylinderGeometry(headR, headR * 0.3, 0.05, 28),
 						[vx, vy, s * at(SEAT_Z)],
-						ALONG_Z,
+						[(-s * Math.PI) / 2, 0, 0],
 					),
 					bake(new CylinderGeometry(0.018, 0.018, TIP_Z - SEAT_Z, 10), [vx, vy, stemZ], ALONG_Z),
 				);
@@ -138,7 +146,7 @@ export const valvetrain = (b: Build): Built => {
 		parts,
 		turn: (deg) => {
 			for (const spin of spins) {
-				spin.rotation.x = (deg * Math.PI) / 360;
+				spin.rotation.x = camAngle(deg);
 			}
 		},
 	};
