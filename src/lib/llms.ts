@@ -1,5 +1,5 @@
 import { yearRange } from "./engine";
-import { SITE_ORIGIN } from "./site";
+import { REPO_URL, SITE_ORIGIN } from "./site";
 
 export type LlmsEngine = {
 	slug: string;
@@ -10,8 +10,6 @@ export type LlmsEngine = {
 	displacementCc: number;
 	years: { from: number; to?: number };
 };
-
-const REPO = "https://github.com/paveg/enginebay";
 
 const entry = (e: LlmsEngine): string =>
 	`- [${e.code}: ${e.name}](${SITE_ORIGIN}/engines/${e.slug}): ${e.layout}, ${e.displacementCc} cc, ` +
@@ -35,12 +33,12 @@ export const llmsTxt = (engines: ReadonlyArray<LlmsEngine>): string =>
 		"",
 		"## Data",
 		"",
-		`- [Engine definitions](${REPO}/tree/main/engines): one JSON file per engine, the source of every drawing and figure`,
-		`- [Engine schema](${REPO}/blob/main/src/engines/schema.ts): the valibot schema each file must pass at build time`,
+		`- [Engine definitions](${REPO_URL}/tree/main/engines): one JSON file per engine, the source of every drawing and figure`,
+		`- [Engine schema](${REPO_URL}/blob/main/src/engines/schema.ts): the valibot schema each file must pass at build time`,
 		"",
 		"## Optional",
 		"",
 		`- [Sitemap](${SITE_ORIGIN}/sitemap.xml)`,
-		`- [Source code](${REPO}): MIT licensed`,
+		`- [Source code](${REPO_URL}): MIT licensed`,
 		"",
 	].join("\n");

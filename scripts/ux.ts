@@ -27,7 +27,7 @@ const slugs = readdirSync("engines")
 	.filter((f) => f.endsWith(".json"))
 	.map((f) => f.replace(/\.json$/, ""))
 	.toSorted();
-const PATHS = ["/", ...slugs.map((s) => `/engines/${s}`), "/no-such-page"];
+const PATHS = ["/", ...slugs.map((s) => `/engines/${s}`), "/privacy", "/licenses", "/no-such-page"];
 
 const layoutProblems = (page: Page, minTarget: number) =>
 	page.evaluate(

@@ -1,6 +1,7 @@
 {
 	"name": "enginebay",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"scripts": {
 		"dev": "vp dev",
@@ -15,7 +16,8 @@
 		"ux": "node scripts/ux.ts",
 		"budget": "node scripts/check-budget.ts",
 		"similarity": "similarity-ts --fail-on-duplicates src pages routes middleware db tools scripts",
-		"postinstall": "void prepare"
+		"postinstall": "void prepare",
+		"licenses": "node scripts/licenses.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "1.9.0",

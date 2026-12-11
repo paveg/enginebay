@@ -1,0 +1,30 @@
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	max-width: var(--measure);
+}
+
+.body a {
+	color: var(--color-text);
+	text-decoration-color: var(--color-dimension);
+	text-decoration-thickness: var(--line-width);
+}
+
+.table {
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+}
+
+.table th,
+.table td {
+	padding: var(--space-2) var(--space-4) var(--space-2) 0;
+	text-align: left;
+}
+
+.table a {
+	display: inline-flex;
+	align-items: center;
+	min-width: var(--target-min);
+	min-height: var(--target-min);
+}
