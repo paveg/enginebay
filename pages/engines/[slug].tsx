@@ -6,6 +6,7 @@ import type {
 	SectionSpot,
 } from "../../src/engines";
 import {
+	EngineNav,
 	EngineStage,
 	PartsList,
 	RotorDrawing,
@@ -95,7 +96,7 @@ const rotaryRows = (engine: RotaryEngine) => ({
 	],
 });
 
-const EnginePage = ({ engine, displacementCc }: Props) => {
+const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 	const pins = engine.parts.flatMap((p) =>
 		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
 	);
@@ -141,17 +142,25 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 					/>
 				</div>
 			</Sheet>
-			<EngineStage
-				spec={engine}
-				label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}
-			/>
-			<section className={styles.parts} aria-labelledby="parts">
-				<p className={styles.eyebrow}>Sheet 04 · Parts</p>
-				<h2 id="parts" className={styles.heading}>
-					Parts list
-				</h2>
-				<PartsList parts={engine.parts} />
-			</section>
+			<div className={styles.assembly}>
+				<EngineStage
+					key={engine.slug}
+					spec={engine}
+					parts={engine.parts}
+					label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}
+				>
+					<p className={styles.eyebrow}>Sheet 02 · Assembly</p>
+					<h2 className={styles.heading}>Exploded view</h2>
+				</EngineStage>
+				<section className={styles.parts} aria-labelledby="parts">
+					<p className={styles.eyebrow}>Sheet 03 · Parts</p>
+					<h2 id="parts" className={styles.heading}>
+						Parts list
+					</h2>
+					<PartsList parts={engine.parts} />
+				</section>
+			</div>
+			<EngineNav prev={nav.prev} next={nav.next} />
 		</Stack>
 	);
 };

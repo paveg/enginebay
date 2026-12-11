@@ -12,15 +12,21 @@ import {
 	Vector3,
 	WebGLRenderer,
 } from "three";
-import { arrival, damp, explodeAt, scrollProgress } from "../lib/motion";
+import { placeBalloons } from "../lib/balloons";
+import type { Field, Point } from "../lib/balloons";
+import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
 import { buildEngine } from "./engine";
 import { meshesOf } from "./kit";
 import type { EngineSpec } from "./engine";
-import type { PartName } from "./rig";
+import type { Part, PartName } from "./rig";
+import { spotlight } from "./spotlight";
 import { paperTheme } from "./theme";
+
+export type Pin = { item: number; name: string; stage: PartName };
 
 const ORDER: Readonly<Record<PartName, number>> = {
 	case: 0,
+	sump: 0.4,
 	crank: 1,
 	rod: 2,
 	piston: 2.6,
@@ -44,11 +50,72 @@ const FLY = 1.7;
 const FIT_WIDE = 0.9;
 const FIT_TALL = 0.96;
 const FLOOR_DROP = 3.4;
+const NARROW_PX = 600;
+const NARROW: Omit<Field, "width" | "height"> = { radius: 13, reach: 30, gap: 3, rings: 2 };
+const WIDE: Omit<Field, "width" | "height"> = { radius: 15, reach: 44, gap: 6, rings: 3 };
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+type Balloon = {
+	pin: Pin;
+	part: Part;
+	centre: Vector3;
+	g: SVGGElement;
+	line: SVGLineElement;
+	dot: SVGCircleElement;
+	circle: SVGCircleElement;
+	hit: SVGCircleElement;
+	text: SVGTextElement;
+};
+
+const balloonsOf = (host: HTMLElement, pins: ReadonlyArray<Pin>, parts: ReadonlyArray<Part>) =>
+	pins.flatMap((pin): Array<Balloon> => {
+		const part = parts.find((p) => p.name === pin.stage);
+		const g = host.querySelector<SVGGElement>(`[data-balloon="${pin.item}"]`);
+		const line = g?.querySelector("line");
+		const [dot, circle, hit] = g?.querySelectorAll("circle") ?? [];
+		const text = g?.querySelector("text");
+		if (part === undefined || g === null || !line || !dot || !circle || !hit || !text) {
+			return [];
+		}
+		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, hit, text }];
+	});
+
+const hover = (item: number | null) => (e: PointerEvent) => {
+	if (e.pointerType === "mouse") {
+		spotlight.set(item);
+	}
+};
+
+const tap = (item: number) => (e: PointerEvent) => {
+	if (e.pointerType !== "mouse") {
+		spotlight.set(spotlight.get() === item ? null : item);
+	}
+};
+
+const listen = (b: Balloon) => {
+	const enter = hover(b.pin.item);
+	const leave = hover(null);
+	const up = tap(b.pin.item);
+	b.g.addEventListener("pointerenter", enter);
+	b.g.addEventListener("pointerleave", leave);
+	b.g.addEventListener("pointerup", up);
+	return () => {
+		b.g.removeEventListener("pointerenter", enter);
+		b.g.removeEventListener("pointerleave", leave);
+		b.g.removeEventListener("pointerup", up);
+	};
+};
 
 const cssColor = (host: HTMLElement, name: string) =>
 	getComputedStyle(host).getPropertyValue(name).trim();
 
-export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: EngineSpec) => {
+export const mountStage = (
+	host: HTMLElement,
+	canvas: HTMLCanvasElement,
+	spec: EngineSpec,
+	pins: ReadonlyArray<Pin>,
+) => {
 	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
 	renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -57,6 +124,7 @@ export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: E
 
 	const theme = paperTheme({
 		ink: cssColor(host, "--color-rule"),
+		lit: cssColor(host, "--color-dimension"),
 		clay: cssColor(host, "--color-clay"),
 		clayLight: cssColor(host, "--color-clay-light"),
 		clayDeep: cssColor(host, "--color-clay-deep"),
@@ -94,11 +162,44 @@ export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: E
 	const rest = model.parts.map((p) => p.group.position.clone());
 	const offset = new Vector3();
 
+	model.root.updateMatrixWorld(true);
+	const balloons = balloonsOf(host, pins, model.parts);
+	for (const b of balloons) {
+		new Box3().setFromObject(b.part.group).getCenter(b.centre);
+		model.root.worldToLocal(b.centre).sub(b.part.group.position);
+	}
+	const layer = host.querySelector<SVGSVGElement>("[data-balloons]");
+	const rule = host.querySelector<HTMLElement>("[data-rule]");
+	const readout = host.querySelector<HTMLElement>("[data-readout]");
+	const spot = new Vector3();
+
+	const light = (item: number | null) => {
+		const pin = pins.find((p) => p.item === item);
+		for (const p of model.parts) {
+			theme.paint(p.group, pin === undefined ? "plain" : p.name === pin.stage ? "lit" : "dim");
+		}
+		for (const b of balloons) {
+			b.g.toggleAttribute("data-lit", b.pin.item === item);
+		}
+		if (readout !== null) {
+			readout.textContent = pin === undefined ? "" : `${pad(pin.item)}  ${pin.name}`;
+		}
+	};
+	const unsubscribe = spotlight.subscribe(light);
+	light(spotlight.get());
+
+	const unlisten = balloons.map(listen);
+
 	let width = 1;
 	let height = 1;
+	let field: Field = { ...WIDE, width, height };
 	const resize = () => {
 		width = Math.max(1, canvas.clientWidth);
 		height = Math.max(1, canvas.clientHeight);
+		field = { ...(width < NARROW_PX ? NARROW : WIDE), width, height };
+		for (const b of balloons) {
+			b.circle.setAttribute("r", String(field.radius));
+		}
 		renderer.setSize(width, height, false);
 		camera.aspect = width / height;
 		camera.updateProjectionMatrix();
@@ -134,6 +235,7 @@ export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: E
 	canvas.addEventListener("pointercancel", up);
 
 	let explode = 0;
+	let chapter = 0;
 	let crankDeg = 0;
 	let spin = 0;
 	let introStart = -1;
@@ -143,6 +245,43 @@ export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: E
 		const v = (FOV * Math.PI) / 360;
 		const h = Math.atan(Math.tan(v) * camera.aspect);
 		return (radius / Math.sin(Math.min(v, h))) * (camera.aspect < 1 ? FIT_TALL : FIT_WIDE);
+	};
+
+	const place = (fade: number) => {
+		layer?.style.setProperty("opacity", fade.toFixed(3));
+		layer?.style.setProperty("visibility", fade > 0 ? "visible" : "hidden");
+		if (fade <= 0) {
+			return;
+		}
+		const anchors = balloons.map((b): Point => {
+			spot.copy(b.part.group.position).add(b.centre);
+			model.root.localToWorld(spot).project(camera);
+			return [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height];
+		});
+		const spots = placeBalloons(anchors, field);
+		for (const [i, b] of balloons.entries()) {
+			const at = spots[i];
+			const [ax, ay] = anchors[i] ?? [0, 0];
+			b.g.setAttribute("visibility", at ? "visible" : "hidden");
+			if (at) {
+				const [bx, by] = at;
+				const d = Math.hypot(bx - ax, by - ay) || 1;
+				const ex = bx - ((bx - ax) / d) * field.radius;
+				const ey = by - ((by - ay) / d) * field.radius;
+				b.line.setAttribute("x1", ax.toFixed(1));
+				b.line.setAttribute("y1", ay.toFixed(1));
+				b.line.setAttribute("x2", ex.toFixed(1));
+				b.line.setAttribute("y2", ey.toFixed(1));
+				b.dot.setAttribute("cx", ax.toFixed(1));
+				b.dot.setAttribute("cy", ay.toFixed(1));
+				b.circle.setAttribute("cx", bx.toFixed(1));
+				b.circle.setAttribute("cy", by.toFixed(1));
+				b.hit.setAttribute("cx", bx.toFixed(1));
+				b.hit.setAttribute("cy", by.toFixed(1));
+				b.text.setAttribute("x", bx.toFixed(1));
+				b.text.setAttribute("y", by.toFixed(1));
+			}
+		}
 	};
 
 	const tick = (now: number) => {
@@ -179,12 +318,25 @@ export const mountStage = (host: HTMLElement, canvas: HTMLCanvasElement, spec: E
 			sphere.center.z + dist * Math.cos(ELEVATION) * Math.cos(az),
 		);
 		camera.lookAt(sphere.center.x, cy, sphere.center.z);
+		camera.updateMatrixWorld();
+		model.root.updateMatrixWorld();
+		if (chapterAt(explode) !== chapter) {
+			chapter = chapterAt(explode);
+			host.dataset.chapter = String(chapter);
+		}
+		rule?.style.setProperty("transform", `scaleX(${explode.toFixed(4)})`);
+		place(balloonsAt(explode));
 		renderer.render(scene, camera);
 	};
 	frame = requestAnimationFrame(tick);
 
 	return () => {
 		cancelAnimationFrame(frame);
+		unsubscribe();
+		spotlight.set(null);
+		for (const stopListening of unlisten) {
+			stopListening();
+		}
 		sizes.disconnect();
 		seen.disconnect();
 		canvas.removeEventListener("pointerdown", down);

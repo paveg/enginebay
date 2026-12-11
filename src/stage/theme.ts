@@ -1,6 +1,6 @@
 import { Color, EdgesGeometry, LineBasicMaterial, LineSegments, MeshStandardMaterial } from "three";
 import { isFaint, meshesOf } from "./kit";
-import type { Material, Object3D } from "three";
+import type { Material, Mesh, Object3D } from "three";
 
 export const ROLES = [
 	"cast",
@@ -15,8 +15,11 @@ export const ROLES = [
 
 export type Role = (typeof ROLES)[number];
 
+export type Look = "plain" | "lit" | "dim";
+
 export type Palette = {
 	ink: string;
+	lit: string;
 	clay: string;
 	clayLight: string;
 	clayDeep: string;
@@ -26,6 +29,7 @@ export type Palette = {
 export type Theme = {
 	surface: Readonly<Record<Role, Material>>;
 	outline: (root: Object3D) => void;
+	paint: (root: Object3D, look: Look) => void;
 	dispose: () => void;
 };
 
@@ -42,16 +46,27 @@ const TONE: Readonly<Record<Role, keyof Omit<Palette, "ink">>> = {
 
 const EDGE_ANGLE_DEG = 32;
 
+const LIT_TINT = 0.4;
+
+const line = (color: string, opacity: number) =>
+	new LineBasicMaterial({ color: new Color(color), transparent: true, opacity });
+const DIM_OPACITY = 0.16;
+
 export const paperTheme = (palette: Palette): Theme => {
-	const clay = (role: Role) =>
-		new MeshStandardMaterial({
-			color: new Color(palette[TONE[role]]),
+	const clay = (role: Role, look: Look = "plain") => {
+		const color = new Color(palette[TONE[role]]);
+		return new MeshStandardMaterial({
+			color: look === "lit" ? color.lerp(new Color(palette.lit), LIT_TINT) : color,
 			roughness: 0.92,
 			metalness: 0,
 			polygonOffset: true,
 			polygonOffsetFactor: 1,
 			polygonOffsetUnits: 1,
+			transparent: look === "dim",
+			opacity: look === "dim" ? DIM_OPACITY : 1,
+			depthWrite: look !== "dim",
 		});
+	};
 	const surface: Readonly<Record<Role, Material>> = {
 		cast: clay("cast"),
 		machined: clay("machined"),
@@ -72,23 +87,53 @@ export const paperTheme = (palette: Palette): Theme => {
 		transparent: true,
 		opacity: 0.26,
 	});
+	const looks = new Map<Material, Readonly<Record<Look, Material>>>([
+		[ink, { plain: ink, lit: line(palette.lit, 1), dim: line(palette.ink, 0.08) }],
+		[fine, { plain: fine, lit: line(palette.lit, 0.5), dim: line(palette.ink, 0.04) }],
+		...ROLES.map((role) => {
+			const plain = surface[role];
+			return [plain, { plain, lit: clay(role, "lit"), dim: clay(role, "dim") }] as const;
+		}),
+	]);
+	const base = new WeakMap<Mesh | LineSegments, Material>();
+	const lines = new WeakMap<Mesh, LineSegments>();
+	const dress = (o: Mesh | LineSegments, look: Look) => {
+		const plain = base.get(o) ?? o.material;
+		if (Array.isArray(plain)) {
+			return;
+		}
+		base.set(o, plain);
+		o.material = looks.get(plain)?.[look] ?? plain;
+	};
+	const paint = (root: Object3D, look: Look) => {
+		for (const m of meshesOf(root)) {
+			dress(m, look);
+			const edge = lines.get(m);
+			if (edge !== undefined) {
+				dress(edge, look);
+			}
+		}
+	};
 	const edges: Array<EdgesGeometry> = [];
 	const outline = (root: Object3D) => {
 		for (const m of meshesOf(root)) {
 			const geo = new EdgesGeometry(m.geometry, EDGE_ANGLE_DEG);
 			edges.push(geo);
-			m.add(new LineSegments(geo, isFaint(m) ? fine : ink));
+			const edge = new LineSegments(geo, isFaint(m) ? fine : ink);
+			lines.set(m, edge);
+			m.add(edge);
 		}
 	};
 	return {
 		surface,
 		outline,
+		paint,
 		dispose: () => {
-			for (const m of Object.values(surface)) {
-				m.dispose();
+			for (const set of looks.values()) {
+				for (const m of new Set(Object.values(set))) {
+					m.dispose();
+				}
 			}
-			ink.dispose();
-			fine.dispose();
 			for (const e of edges) {
 				e.dispose();
 			}

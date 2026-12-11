@@ -5,6 +5,7 @@ import {
 	Colophon,
 	Dialog,
 	EngineIndex,
+	EngineNav,
 	EngineStage,
 	Masthead,
 	PartsList,
@@ -68,12 +69,23 @@ const GalleryPage = () => {
 					rodMm: 130,
 				}}
 				label="Sample flat four"
-			/>
+				parts={[
+					{ item: 1, name: "Crankcase", stage: "case" },
+					{ item: 2, name: "Crankshaft", stage: "crank" },
+				]}
+			>
+				<h2>Sample stage</h2>
+			</EngineStage>
 			<PartsList
 				parts={[
-					{ item: 1, name: "Crankcase", qty: 2 },
-					{ item: 2, name: "Crankshaft", qty: 1 },
+					{ item: 1, name: "Crankcase", qty: 2, stage: "case" },
+					{ item: 2, name: "Crankshaft", qty: 1, stage: "crank" },
+					{ item: 3, name: "Gasket set", qty: 1 },
 				]}
+			/>
+			<EngineNav
+				prev={{ slug: "sample", name: "Previous engine", code: "P1" }}
+				next={{ slug: "sample", name: "Next engine", code: "N1" }}
 			/>
 			<EngineIndex engines={[{ slug: "sample", name: "Sample engine", layout: "Flat 6" }]} />
 			<Stack gap={4}>

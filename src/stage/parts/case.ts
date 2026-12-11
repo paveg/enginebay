@@ -10,8 +10,12 @@ export const crankcase = (b: Build): Built => {
 	const half = span(places) + 0.93;
 	const bore = boreMm / 200;
 	const parts = BANKS.map((s) => {
-		const p = part("case", [0, 0, s * (onBank(places, s).length > 0 ? 0.7 : 3.2)], s);
 		const bores = onBank(places, s);
+		const p = part(
+			bores.length > 0 ? "case" : "sump",
+			[0, 0, s * (bores.length > 0 ? 0.7 : 3.2)],
+			s,
+		);
 		const mine = bores.length > 0 ? bores : places.map(xOf).toSorted((x, y) => x - y);
 		const first = mine[0] ?? 0;
 		const last = mine.at(-1) ?? 0;

@@ -27,12 +27,28 @@ const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 export const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
 export const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
 export const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
+export const STAGE_PARTS = [
+	"case",
+	"sump",
+	"crank",
+	"rod",
+	"piston",
+	"barrel",
+	"head",
+	"cam",
+	"intake",
+	"exhaust",
+	"shroud",
+	"fan",
+	"belt",
+] as const;
 
 export const partSchema = strictObject({
 	item: count,
 	name: pipe(string(), nonEmpty()),
 	qty: count,
 	section: optional(picklist(SECTION_SPOTS)),
+	stage: optional(picklist(STAGE_PARTS)),
 });
 
 const common = {
@@ -106,3 +122,4 @@ export type Part = InferOutput<typeof partSchema>;
 export type SectionSpot = (typeof SECTION_SPOTS)[number];
 export type PistonSpot = (typeof PISTON_SPOTS)[number];
 export type RotorSpot = (typeof ROTOR_SPOTS)[number];
+export type StagePart = (typeof STAGE_PARTS)[number];

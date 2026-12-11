@@ -1,32 +1,55 @@
+import { useSyncExternalStore } from "react";
+import { spotlight } from "../stage/spotlight";
 import styles from "./PartsList.module.css";
 
 export type PartsListProps = {
-	parts: ReadonlyArray<{ item: number; name: string; qty: number }>;
+	parts: ReadonlyArray<{ item: number; name: string; qty: number; stage?: string | undefined }>;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export const PartsList = ({ parts }: PartsListProps) => (
-	<table className={styles.table}>
-		<thead>
-			<tr>
-				<th className={styles.num} scope="col">
-					Item
-				</th>
-				<th scope="col">Part</th>
-				<th className={styles.qty} scope="col">
-					Qty
-				</th>
-			</tr>
-		</thead>
-		<tbody>
-			{parts.map((p) => (
-				<tr key={p.item}>
-					<td className={styles.num}>{pad(p.item)}</td>
-					<td>{p.name}</td>
-					<td className={styles.qty}>{p.qty}</td>
+const nothing = () => null;
+const show = (item: number) => () => spotlight.set(item);
+const clear = () => spotlight.set(null);
+const hover = (item: number | null) => (e: { pointerType: string }) => {
+	if (e.pointerType === "mouse") {
+		spotlight.set(item);
+	}
+};
+
+export const PartsList = ({ parts }: PartsListProps) => {
+	const lit = useSyncExternalStore(spotlight.subscribe, spotlight.get, nothing);
+	const link = (item: number) => ({
+		className: styles.linked,
+		tabIndex: 0,
+		"data-lit": lit === item ? "" : undefined,
+		onPointerEnter: hover(item),
+		onPointerLeave: hover(null),
+		onFocus: show(item),
+		onBlur: clear,
+	});
+	return (
+		<table className={styles.table}>
+			<thead>
+				<tr>
+					<th className={styles.num} scope="col">
+						Item
+					</th>
+					<th scope="col">Part</th>
+					<th className={styles.qty} scope="col">
+						Qty
+					</th>
 				</tr>
-			))}
-		</tbody>
-	</table>
-);
+			</thead>
+			<tbody>
+				{parts.map((p) => (
+					<tr key={p.item} {...(p.stage === undefined ? {} : link(p.item))}>
+						<td className={styles.num}>{pad(p.item)}</td>
+						<td>{p.name}</td>
+						<td className={styles.qty}>{p.qty}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	);
+};

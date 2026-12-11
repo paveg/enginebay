@@ -1,7 +1,8 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 import type { PageParams } from "void/routes";
-import { engines, findEngine } from "../../src/engines";
+import { engines, findEngine, neighbours } from "../../src/engines";
+import type { Engine } from "../../src/engines";
 import { displacementCc } from "../../src/lib/engine";
 import { rotaryDisplacementCc } from "../../src/lib/rotary";
 import { pageMeta } from "../../src/lib/head";
@@ -11,13 +12,18 @@ export type Props = InferProps<typeof loader>;
 export const getPrerenderPaths = (): Array<PageParams<"/engines/[slug]">> =>
 	engines.map((e) => ({ slug: e.slug }));
 
+const linkTo = (e: Engine) => ({ slug: e.slug, name: e.name, code: e.code });
+
 export const loader = defineHandler((c) => {
-	const engine = findEngine(c.req.param("slug") ?? "");
-	if (engine === undefined) {
+	const slug = c.req.param("slug") ?? "";
+	const engine = findEngine(slug);
+	const around = neighbours(engines, slug);
+	if (engine === undefined || around === undefined) {
 		return c.notFound();
 	}
 	return {
 		engine,
+		nav: { prev: linkTo(around.prev), next: linkTo(around.next) },
 		displacementCc:
 			engine.layout === "rotary"
 				? rotaryDisplacementCc(engine.rotors, engine, engine.rotorWidthMm)

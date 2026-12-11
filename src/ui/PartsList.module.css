@@ -43,3 +43,21 @@
 .table .qty {
 	text-align: right;
 }
+
+.linked {
+	cursor: default;
+	transition: background-color var(--motion-short) var(--ease-out);
+}
+
+.linked:focus-visible {
+	outline-offset: calc(-1 * var(--focus-width));
+}
+
+.linked[data-lit] {
+	background-color: color-mix(in srgb, var(--color-dimension) 8%, transparent);
+}
+
+.linked[data-lit] .num {
+	color: var(--color-dimension);
+	font-weight: 500;
+}

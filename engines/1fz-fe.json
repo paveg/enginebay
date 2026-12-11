@@ -15,15 +15,21 @@
 	"firingOrder": [1, 5, 3, 6, 2, 4],
 	"years": { "from": 1992, "to": 2008 },
 	"parts": [
-		{ "item": 1, "name": "Intake plenum", "qty": 1 },
-		{ "item": 2, "name": "Cam cover, twin cam", "section": "cam", "qty": 1 },
-		{ "item": 3, "name": "Cylinder head", "section": "head", "qty": 1 },
-		{ "item": 4, "name": "Cylinder bore", "section": "cylinder", "qty": 6 },
-		{ "item": 5, "name": "Piston", "section": "piston", "qty": 6 },
-		{ "item": 6, "name": "Cast-iron block", "section": "case", "qty": 1 },
-		{ "item": 7, "name": "Crankshaft, seven main bearings", "section": "crank", "qty": 1 },
-		{ "item": 8, "name": "Connecting rod", "section": "rod", "qty": 6 },
-		{ "item": 9, "name": "Exhaust manifold", "qty": 1 },
-		{ "item": 10, "name": "Oil pan", "qty": 1 }
+		{ "item": 1, "name": "Intake plenum", "stage": "intake", "qty": 1 },
+		{ "item": 2, "name": "Cam cover, twin cam", "section": "cam", "stage": "cam", "qty": 1 },
+		{ "item": 3, "name": "Cylinder head", "section": "head", "stage": "head", "qty": 1 },
+		{ "item": 4, "name": "Cylinder bore", "section": "cylinder", "stage": "barrel", "qty": 6 },
+		{ "item": 5, "name": "Piston", "section": "piston", "stage": "piston", "qty": 6 },
+		{ "item": 6, "name": "Cast-iron block", "section": "case", "stage": "case", "qty": 1 },
+		{
+			"item": 7,
+			"name": "Crankshaft, seven main bearings",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{ "item": 8, "name": "Connecting rod", "section": "rod", "stage": "rod", "qty": 6 },
+		{ "item": 9, "name": "Exhaust manifold", "stage": "exhaust", "qty": 1 },
+		{ "item": 10, "name": "Oil pan", "stage": "sump", "qty": 1 }
 	]
 }

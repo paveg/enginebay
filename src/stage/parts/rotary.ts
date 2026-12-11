@@ -240,7 +240,7 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 	}
 	parts.push(exhaust);
 
-	const sump = part("belt", [0, -3.4, 0]);
+	const sump = part("sump", [0, -3.4, 0]);
 	merged(
 		[
 			bake(new RoundedBoxGeometry(length + 0.2, 0.36, r * 1.5, 4, 0.12), [

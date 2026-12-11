@@ -78,9 +78,15 @@
 	margin-right: var(--space-2);
 }
 
+.assembly {
+	display: grid;
+	gap: var(--space-8);
+}
+
 .parts {
 	display: grid;
 	gap: var(--space-4);
+	align-content: start;
 	max-width: var(--measure);
 }
 
@@ -99,5 +105,19 @@
 
 	.legend {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 64em) {
+	.assembly {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		gap: var(--space-10);
+	}
+
+	.parts {
+		position: sticky;
+		top: 0;
+		align-self: start;
+		padding-top: var(--space-6);
 	}
 }
