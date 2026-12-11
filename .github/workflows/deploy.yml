@@ -1,7 +1,7 @@
 name: Deploy
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] deploys only after a successful push to main (see the job condition)
     workflows: [CI]
     types: [completed]
     branches: [main]
