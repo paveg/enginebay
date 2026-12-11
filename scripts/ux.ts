@@ -9,6 +9,11 @@ const PORT = 4174;
 const MIN_TEXT_PX = 13;
 const VIEWPORTS: ReadonlyArray<Viewport> = [
 	{ name: "phone", options: { ...devices["Pixel 7"], deviceScaleFactor: 1 }, minTarget: 44 },
+	{
+		name: "small phone",
+		options: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 },
+		minTarget: 44,
+	},
 	{ name: "desktop", options: { viewport: { width: 1280, height: 900 } }, minTarget: 24 },
 ];
 const IGNORED_CONSOLE = /GPU stall|WebGL|GL Driver Message/;
@@ -119,7 +124,7 @@ const visit = async (browser: Browser, base: string, v: Viewport, path: string) 
 	const errors: Array<string> = [];
 	page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
 	page.on("console", (m) => {
-		const own = m.location().url === page.url();
+		const own = m.location().url === page.url() && m.text().includes("404");
 		if (m.type() === "error" && !own && !IGNORED_CONSOLE.test(m.text())) {
 			errors.push(`console: ${m.text()}`);
 		}
@@ -149,7 +154,7 @@ try {
 		}
 	}
 	const runs = VIEWPORTS.length * PATHS.length;
-	console.log(`ux: ${runs} page views on phone and desktop, ${failures.length} problems`);
+	console.log(`ux: ${runs} page views on phones and desktop, ${failures.length} problems`);
 	if (failures.length > 0) {
 		throw new Error(`UX check failed:\n- ${failures.join("\n- ")}`);
 	}

@@ -28,9 +28,9 @@ export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) =
 				<text
 					className={styles.balloonText}
 					x={bx}
-					y={by + r * 0.42}
+					y={by + r * 0.45}
 					textAnchor="middle"
-					fontSize={r * 1.2}
+					fontSize={r * 1.3}
 				>
 					{item}
 				</text>
