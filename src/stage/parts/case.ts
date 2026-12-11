@@ -1,10 +1,12 @@
 import { CylinderGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, hex, inward, lathe, merged, mesh, ring } from "../kit";
-import { BANKS, onBank, part, span, still } from "../rig";
+import { BANKS, deckShift, onBank, part, span, still } from "../rig";
 import type { Build, Built } from "../rig";
 
-export const crankcase = ({ places, boreMm, surface }: Build): Built => {
+export const crankcase = (b: Build): Built => {
+	const { places, boreMm, surface } = b;
+	const deck = deckShift(b)(2.06);
 	const half = span(places) + 0.93;
 	const bore = boreMm / 200;
 	const parts = BANKS.map((s) => {
@@ -43,6 +45,21 @@ export const crankcase = ({ places, boreMm, surface }: Build): Built => {
 			}
 		} else {
 			cast.push(bake(new RoundedBoxGeometry(half - 0.25, 0.08, 1.5, 2, 0.03), [0, -0.86, -0.1]));
+		}
+		if (b.cooling === "water") {
+			const depth = deck - 0.9;
+			cast.push(
+				bake(new RoundedBoxGeometry(half * 2 - 0.3, 1.36, depth, 4, 0.08), [
+					0,
+					0,
+					s * (0.9 + depth / 2),
+				]),
+			);
+			for (const x of mine) {
+				cast.push(
+					bake(new CylinderGeometry(0.11, 0.13, 0.22, 24), [x, -0.72, s * (0.9 + depth * 0.6)]),
+				);
+			}
 		}
 		merged(cast, surface.cast, p.group);
 		const face = [

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, parseEngines } from "../src/engines";
 import { displacementCc } from "../src/lib/engine";
 
-const valid = structuredClone(engines[0]);
+const valid = structuredClone(findEngine("flat-six-993"));
 
 describe("engine definitions (engines/*.json)", () => {
 	it("E1 loads every engine file and gives each a unique slug", () => {
@@ -18,6 +18,13 @@ describe("engine definitions (engines/*.json)", () => {
 	it("E3 gives the 993 its published 3,600 cc", () => {
 		const e = findEngine("flat-six-993");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(3600);
+	});
+
+	it("E9 gives the FA20 its published 1,998 cc on alternating banks", () => {
+		const e = findEngine("fa20");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(1998);
+		expect(e?.numbering).toBe("alternate");
+		expect(findEngine("flat-six-993")?.numbering).toBe("halves");
 	});
 
 	it.each([

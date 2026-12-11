@@ -8,6 +8,8 @@ export type CylinderPlace = {
 	fireAtDeg: number;
 };
 
+export type Numbering = "halves" | "alternate";
+
 export type Crank = { strokeMm: number; rodMm: number };
 
 export const PITCH_PER_BORE = 1.22;
@@ -21,14 +23,17 @@ export const flatLayout = (
 	cylinders: number,
 	firingOrder: ReadonlyArray<number>,
 	boreMm: number,
+	numbering: Numbering = "halves",
 ): ReadonlyArray<CylinderPlace> => {
 	const perBank = cylinders / 2;
 	const pitch = boreMm * PITCH_PER_BORE;
 	const offset = pitch * BANK_OFFSET_PER_PITCH;
 	return Array.from({ length: cylinders }, (_, i) => {
 		const n = i + 1;
-		const bank: Bank = i < perBank ? 1 : -1;
-		const slot = i % perBank;
+		const alternate = numbering === "alternate";
+		const first = alternate ? i % 2 === 0 : i < perBank;
+		const bank: Bank = first ? 1 : -1;
+		const slot = alternate ? Math.floor(i / 2) : i % perBank;
 		const fireAtDeg = (firingOrder.indexOf(n) * 720) / cylinders;
 		return {
 			n,

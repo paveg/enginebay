@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
 import { flatLayout, pistonPose, sinceFiring } from "../../src/lib/cylinders";
+import type { Numbering } from "../../src/lib/cylinders";
 import { oracle } from "./oracle";
 
 const shuffled = (n: number) =>
@@ -18,6 +19,7 @@ const engines = fc
 			boreMm: fc.integer({ min: 600, max: 1200 }).map((n) => n / 10),
 			strokeMm: fc.integer({ min: 500, max: 1100 }).map((n) => n / 10),
 			rodRatio: fc.integer({ min: 15, max: 22 }).map((n) => n / 10),
+			numbering: fc.constantFrom<Numbering>("halves", "alternate"),
 		}),
 	)
 	.map((h) => ({ ...h, rodMm: h.strokeMm * h.rodRatio }));
@@ -32,7 +34,7 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 		law: "every cylinder reaches top dead centre exactly when its turn in the firing order comes",
 		histories: engines,
 		run: (h) =>
-			flatLayout(h.cylinders, h.order, h.boreMm).map((p) =>
+			flatLayout(h.cylinders, h.order, h.boreMm, h.numbering).map((p) =>
 				Math.round(pistonPose(p, h, p.fireAtDeg).reachMm * 1e6),
 			),
 		model: (h) =>
@@ -52,7 +54,7 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 		law: "cylinders fire evenly: one every 720 / n degrees, in the firing order",
 		histories: engines,
 		run: (h) => {
-			const layout = flatLayout(h.cylinders, h.order, h.boreMm);
+			const layout = flatLayout(h.cylinders, h.order, h.boreMm, h.numbering);
 			return h.order.map((n) => layout.find((p) => p.n === n)?.fireAtDeg);
 		},
 		model: (h) => {
@@ -72,7 +74,7 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 		law: "each bank holds half the cylinders, a bore pitch apart, the banks offset along the crank",
 		histories: engines,
 		run: (h) => {
-			const layout = flatLayout(h.cylinders, h.order, h.boreMm);
+			const layout = flatLayout(h.cylinders, h.order, h.boreMm, h.numbering);
 			const along = (bank: number) => layout.filter((p) => p.bank === bank).map((p) => p.alongMm);
 			const a = along(1);
 			const b = along(-1);
@@ -98,10 +100,10 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 
 	oracle({
 		id: "CL6",
-		law: "cylinder n sits at its slot in its bank: banks split in halves, a pitch apart, offset a third of a pitch, crank pins half a turn apart across the banks",
+		law: "cylinder n sits at its slot in its bank: banks split in halves or alternate by number, a pitch apart, offset a third of a pitch, crank pins half a turn apart across the banks",
 		histories: engines,
 		run: (h) =>
-			flatLayout(h.cylinders, h.order, h.boreMm).map((p) => ({
+			flatLayout(h.cylinders, h.order, h.boreMm, h.numbering).map((p) => ({
 				n: p.n,
 				bank: p.bank as number,
 				along: Math.round(p.alongMm * 1e6),
@@ -112,8 +114,15 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 			const pitch = h.boreMm * 1.22;
 			return Array.from({ length: h.cylinders }, (_, i) => {
 				const n = i + 1;
-				const first = n <= k;
-				const slot = first ? n - 1 : n - 1 - k;
+				const odd = n % 2 === 1;
+				const first = h.numbering === "halves" ? n <= k : odd;
+				let slot = n - 1;
+				if (h.numbering === "halves" && !first) {
+					slot = n - 1 - k;
+				}
+				if (h.numbering === "alternate") {
+					slot = odd ? (n - 1) / 2 : (n - 2) / 2;
+				}
 				const fire = (h.order.indexOf(n) / h.cylinders) * 720;
 				let phase = first ? fire : fire + 180;
 				while (phase >= 360) {
@@ -155,7 +164,7 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 			fc.record({ h: fc.constant(h), deg: fc.double({ min: 0, max: 720, noNaN: true }) }),
 		),
 		run: ({ h, deg }) =>
-			flatLayout(h.cylinders, h.order, h.boreMm).map((p) => {
+			flatLayout(h.cylinders, h.order, h.boreMm, h.numbering).map((p) => {
 				const pose = pistonPose(p, h, deg);
 				const dx = pose.reachMm - p.bank * pose.pinRadialMm;
 				return Math.round(Math.hypot(dx, pose.pinLateralMm) * 1e6);

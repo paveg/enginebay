@@ -57,6 +57,7 @@ export const intake = (b: Build): Built => {
 	const at = deckShift(b);
 	const ax = alongShift(b);
 	const p = part("intake", [0, 2.4, 0]);
+	const air = b.cooling === "air";
 	const runners = [];
 	const rails = [];
 	const box = [];
@@ -67,7 +68,7 @@ export const intake = (b: Build): Built => {
 			new Vector3(x, 0.62, s * at(2.22)),
 			new Vector3(x, 1.25, s * at(2.12)),
 			new Vector3(x, 1.72, s * 1.55),
-			new Vector3(x, 1.86, s * 0.95),
+			air ? new Vector3(x, 1.86, s * 0.95) : new Vector3(x, 1.98, s * 0.45),
 		]);
 		runners.push(
 			bake(new TubeGeometry(path, 32, 0.13, 20)),
@@ -82,7 +83,7 @@ export const intake = (b: Build): Built => {
 		);
 	}
 	const log = ax(1.75);
-	for (const s of BANKS) {
+	for (const s of air ? BANKS : []) {
 		runners.push(
 			bake(
 				lathe(

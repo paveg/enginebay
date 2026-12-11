@@ -24,6 +24,7 @@ export type Build = {
 	places: ReadonlyArray<CylinderPlace>;
 	crank: Crank;
 	boreMm: number;
+	cooling: "air" | "water";
 	surface: Readonly<Record<Role, Material>>;
 };
 

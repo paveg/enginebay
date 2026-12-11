@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, Shape } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { pistonPose } from "../../lib/cylinders";
+import { PITCH_PER_BORE, pistonPose } from "../../lib/cylinders";
 import {
 	ALONG_X,
 	ALONG_Z,
@@ -23,6 +23,8 @@ const HEAD_FINS = 12;
 
 export const cylinders = (b: Build): Built => {
 	const { places, crank, boreMm, surface } = b;
+	const air = b.cooling === "air";
+	const plugs = air ? [-1, 1] : [0];
 	const at = deckShift(b);
 	const bore = boreMm / 2 / MM;
 	const l = crank.rodMm / MM;
@@ -71,6 +73,7 @@ export const cylinders = (b: Build): Built => {
 	const linerGeo = ring(bore + 0.05, bore + 0.004, 1.12);
 	const spigotGeo = ring(bore + 0.1, bore + 0.04, 0.1, 0.008);
 	const headCore = new RoundedBoxGeometry(bore * 2, 0.94, 0.36, 4, 0.07);
+	const blockHead = new RoundedBoxGeometry(bore * 2 * PITCH_PER_BORE, 1.04, 0.4, 3, 0.04);
 	const headFin = new RoundedBoxGeometry(0.02, 1, 0.44, 1, 0.008);
 	const portGeo = lathe(
 		[
@@ -108,19 +111,21 @@ export const cylinders = (b: Build): Built => {
 		const x = xOf(c);
 		const barrel = part("barrel", [0, 0, s * 3.0]);
 		mesh(linerGeo, surface.bore, barrel.group, [x, 0, s * at(1.51)]);
-		mesh(spigotGeo, surface.machined, barrel.group, [x, 0, s * at(1.0)]);
-		faint(
-			merged(
-				finGeos.map((fg, i) => bake(fg, [x, 0, s * (at(1.08) + i * 0.048)])),
-				surface.paint,
-				barrel.group,
-			),
-		);
+		if (air) {
+			mesh(spigotGeo, surface.machined, barrel.group, [x, 0, s * at(1.0)]);
+			faint(
+				merged(
+					finGeos.map((fg, i) => bake(fg, [x, 0, s * (at(1.08) + i * 0.048)])),
+					surface.paint,
+					barrel.group,
+				),
+			);
+		}
 
 		const head = part("head", [0, 0, s * 4.1]);
 		const hz = s * at(2.27);
-		const hp = [bake(headCore, [x, 0, hz])];
-		for (let i = 0; i < HEAD_FINS; i++) {
+		const hp = [bake(air ? headCore : blockHead, [x, 0, hz])];
+		for (let i = 0; i < (air ? HEAD_FINS : 0); i++) {
 			const t = (i / (HEAD_FINS - 1)) * 2 - 1;
 			hp.push(
 				bake(
@@ -135,11 +140,11 @@ export const cylinders = (b: Build): Built => {
 			bake(portGeo, [x, 0.47, s * at(2.22)]),
 			bake(portGeo, [x, -0.47, s * at(2.22)], [Math.PI, 0, 0]),
 		);
-		for (const up of [-1, 1]) {
+		for (const up of plugs) {
 			hp.push(
 				bake(
 					new CylinderGeometry(0.1, 0.13, 0.12, 24),
-					[x + 0.28, up * 0.28, s * at(2.45)],
+					[x + (air ? 0.28 : 0), up * 0.28, s * at(2.45)],
 					[s * (Math.PI / 2 - up * 0.45), 0, 0],
 				),
 			);
@@ -155,9 +160,9 @@ export const cylinders = (b: Build): Built => {
 			surface.steel,
 			head.group,
 		);
-		for (const up of [-1, 1]) {
+		for (const up of plugs) {
 			const plug = new Group();
-			plug.position.set(x + 0.28, up * 0.28, s * at(2.46));
+			plug.position.set(x + (air ? 0.28 : 0), up * 0.28, s * at(2.46));
 			plug.rotation.x = s * (Math.PI / 2 - up * 0.45);
 			mesh(plugHex, surface.steel, plug, [0, 0.05, 0]);
 			mesh(plugBody, surface.ceramic, plug, [0, 0.1, 0]);

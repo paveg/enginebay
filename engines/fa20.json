@@ -1,0 +1,29 @@
+{
+	"slug": "fa20",
+	"name": "Square flat four",
+	"code": "FA20",
+	"summary": "A square 86 by 86 mm flat four sitting low in the car, with direct and port injection and 12.5 to 1 compression.",
+	"layout": "flat",
+	"cooling": "water",
+	"cylinders": 4,
+	"numbering": "alternate",
+	"valvesPerCylinder": 4,
+	"boreMm": 86,
+	"strokeMm": 86,
+	"rodMm": 129.3,
+	"compression": 12.5,
+	"firingOrder": [1, 3, 2, 4],
+	"years": { "from": 2012, "to": 2020 },
+	"parts": [
+		{ "item": 1, "name": "Intake manifold", "qty": 1 },
+		{ "item": 2, "name": "Front cover and water pump", "qty": 1 },
+		{ "item": 3, "name": "Cam carrier, twin cam", "section": "cam", "qty": 2 },
+		{ "item": 4, "name": "Cylinder head", "section": "head", "qty": 2 },
+		{ "item": 5, "name": "Cylinder bore, water jacketed", "section": "cylinder", "qty": 4 },
+		{ "item": 6, "name": "Piston", "section": "piston", "qty": 4 },
+		{ "item": 7, "name": "Cylinder block half", "section": "case", "qty": 2 },
+		{ "item": 8, "name": "Crankshaft", "section": "crank", "qty": 1 },
+		{ "item": 9, "name": "Connecting rod", "section": "rod", "qty": 4 },
+		{ "item": 10, "name": "Equal-length exhaust header", "qty": 1 }
+	]
+}
