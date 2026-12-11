@@ -3,6 +3,7 @@ import type { InferProps } from "void";
 import type { PageParams } from "void/routes";
 import { engines, findEngine } from "../../src/engines";
 import { displacementCc } from "../../src/lib/engine";
+import { rotaryDisplacementCc } from "../../src/lib/rotary";
 import { pageMeta } from "../../src/lib/head";
 
 export type Props = InferProps<typeof loader>;
@@ -17,7 +18,10 @@ export const loader = defineHandler((c) => {
 	}
 	return {
 		engine,
-		displacementCc: displacementCc(engine.cylinders, engine.boreMm, engine.strokeMm),
+		displacementCc:
+			engine.layout === "rotary"
+				? rotaryDisplacementCc(engine.rotors, engine, engine.rotorWidthMm)
+				: displacementCc(engine.cylinders, engine.boreMm, engine.strokeMm),
 	};
 });
 

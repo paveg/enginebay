@@ -1,10 +1,11 @@
-import type { SectionSpot } from "../engines";
+import type { PistonSpot } from "../engines";
 import { formatMm } from "../lib/engine";
 import { sectionLayout } from "../lib/section";
 import type { SectionLayout } from "../lib/section";
 import styles from "./SectionDrawing.module.css";
+import { Balloons } from "./drawing/Balloons";
 
-export type Callout = { item: number; spot: SectionSpot };
+export type Callout = { item: number; spot: PistonSpot };
 
 export type SectionDrawingProps = {
 	boreMm: number;
@@ -108,7 +109,7 @@ const anchors = (
 	s: SectionLayout,
 	bore: number,
 	far: 1 | -1,
-): Record<SectionSpot, [number, number]> => ({
+): Record<PistonSpot, readonly [number, number]> => ({
 	case: [-s.caseHalf * 0.5, -bore * 0.9],
 	crank: [0, bore * 0.24],
 	rod: [(s.crankPin.x + s.pinX) / 2, -bore * 0.1],
@@ -137,10 +138,6 @@ export const SectionDrawing = ({
 	const caseH = boreMm * 0.9;
 	const arrow = boreMm * ARROW;
 	const at = anchors(right, boreMm, half ? 1 : -1);
-	const top = view.y + boreMm * 0.14;
-	const bottom = view.y + view.height - boreMm * 0.14;
-	const balloonR = boreMm * 0.1;
-	const sorted = callouts.toSorted((a, b) => at[a.spot][0] - at[b.spot][0]);
 	const bd = right.boreDim;
 	const sd = right.strokeDim;
 	return (
@@ -194,30 +191,11 @@ export const SectionDrawing = ({
 					{formatMm(strokeMm)}
 				</text>
 			</g>
-			{sorted.map(({ item, spot }, i) => {
-				const [ax, ay] = at[spot];
-				const by = ay < 0 ? top : bottom;
-				const slot = view.x + ((i + 0.5) * view.width) / sorted.length;
-				const bx = (slot + ax) / 2;
-				return (
-					<g key={item}>
-						<path
-							className={styles.leader}
-							d={`M${bx} ${by + (ay < 0 ? balloonR : -balloonR)}L${ax} ${ay}`}
-						/>
-						<circle className={styles.balloon} cx={bx} cy={by} r={balloonR} />
-						<text
-							className={styles.balloonText}
-							x={bx}
-							y={by + boreMm * 0.04}
-							textAnchor="middle"
-							fontSize={boreMm * 0.11}
-						>
-							{item}
-						</text>
-					</g>
-				);
-			})}
+			<Balloons
+				pinned={callouts.map(({ item, spot }) => ({ item, at: at[spot] }))}
+				view={view}
+				unit={boreMm}
+			/>
 		</svg>
 	);
 };

@@ -6,6 +6,7 @@ export { EngineStage, type EngineStageProps } from "./EngineStage";
 export { Masthead, type MastheadProps } from "./Masthead";
 export { PartsList, type PartsListProps } from "./PartsList";
 export { SectionDrawing, type Callout, type SectionDrawingProps } from "./SectionDrawing";
+export { RotorDrawing, type RotorCallout, type RotorDrawingProps } from "./RotorDrawing";
 export { Sheet, type SheetProps } from "./Sheet";
 export { Stack, type StackProps } from "./Stack";
 export { TitleBlock, type TitleBlockProps } from "./TitleBlock";

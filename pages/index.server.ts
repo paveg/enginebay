@@ -5,13 +5,13 @@ import { pageMeta } from "../src/lib/head";
 
 export type Props = InferProps<typeof loader>;
 
-const LAYOUTS = { flat: "Flat", inline: "Inline", v: "V" } as const;
+const LAYOUTS = { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } as const;
 
 export const loader = defineHandler(() => ({
 	engines: engines.map((e) => ({
 		slug: e.slug,
 		name: e.name,
-		layout: `${LAYOUTS[e.layout]} ${e.cylinders} · ${e.years.from}–${e.years.to}`,
+		layout: `${LAYOUTS[e.layout]} ${e.layout === "rotary" ? e.rotors : e.cylinders} · ${e.years.from}–${e.years.to}`,
 	})),
 }));
 

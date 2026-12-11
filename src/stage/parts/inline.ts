@@ -63,7 +63,7 @@ export const sideIntake = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
-const turbo = (x: number, y: number, z: number) => [
+export const turbo = (x: number, y: number, z: number) => [
 	bake(new TorusGeometry(0.24, 0.13, 16, 40), [x, y, z], [0, Math.PI / 2, 0]),
 	bake(new CylinderGeometry(0.15, 0.15, 0.3, 32), [x, y, z], ALONG_X),
 	bake(new CylinderGeometry(0.1, 0.12, 0.24, 24), [x + 0.27, y, z], ALONG_X),

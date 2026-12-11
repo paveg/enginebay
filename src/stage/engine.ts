@@ -9,11 +9,13 @@ import { cylinders } from "./parts/cylinders";
 import { exhaust, headers } from "./parts/exhaust";
 import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
+import { buildRotary } from "./parts/rotary";
+import type { RotarySpec } from "./parts/rotary";
 import { drySump, vHeaders, valleyIntake } from "./parts/vee";
 import type { Build, Built, Part, PartName } from "./rig";
 import type { Role } from "./theme";
 
-export type EngineSpec = {
+export type PistonSpec = {
 	layout: "flat" | "inline" | "v";
 	cylinders: number;
 	numbering: Numbering;
@@ -25,6 +27,8 @@ export type EngineSpec = {
 	strokeMm: number;
 	rodMm: number;
 };
+
+export type EngineSpec = PistonSpec | RotarySpec;
 
 export type Model = { root: Group; parts: ReadonlyArray<Part>; turn: (crankDeg: number) => void };
 
@@ -42,17 +46,17 @@ const upright =
 		return built;
 	};
 
-const FLAT: Readonly<Record<EngineSpec["cooling"], ReadonlyArray<Builder>>> = {
+const FLAT: Readonly<Record<PistonSpec["cooling"], ReadonlyArray<Builder>>> = {
 	air: [crankcase, crankshaft, cylinders, camHousings, intake, exhaust, cooling],
 	water: [crankcase, crankshaft, cylinders, camHousings, intake, headers, accessories],
 };
 
-const INLINE_EXHAUST: Readonly<Record<EngineSpec["induction"], Builder>> = {
+const INLINE_EXHAUST: Readonly<Record<PistonSpec["induction"], Builder>> = {
 	natural: plainExhaust,
 	turbo: turboExhaust,
 };
 
-const inline = (spec: EngineSpec): ReadonlyArray<Builder> => [
+const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	crankcase,
 	crankshaft,
 	cylinders,
@@ -75,7 +79,7 @@ const VEE: ReadonlyArray<Builder> = [
 
 const INLINE_DROP: Partial<Record<PartName, number>> = { crank: 2.0, rod: 1.1 };
 
-const placesOf = (spec: EngineSpec) => {
+const placesOf = (spec: PistonSpec) => {
 	if (spec.layout === "inline") {
 		return inlineLayout(spec.cylinders, spec.firingOrder, spec.boreMm);
 	}
@@ -91,7 +95,7 @@ const placesOf = (spec: EngineSpec) => {
 	return flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering);
 };
 
-const buildersOf = (spec: EngineSpec) => {
+const buildersOf = (spec: PistonSpec) => {
 	if (spec.layout === "inline") {
 		return inline(spec);
 	}
@@ -107,7 +111,23 @@ const tilt = (parts: ReadonlyArray<Part>, places: ReturnType<typeof placesOf>) =
 	}
 };
 
-export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model => {
+const assemble = (built: ReadonlyArray<Built>, root: Group): Model => {
+	const parts = built.flatMap((x) => x.parts);
+	for (const p of parts) {
+		root.add(p.group);
+	}
+	return {
+		root,
+		parts,
+		turn: (deg) => {
+			for (const x of built) {
+				x.turn(deg);
+			}
+		},
+	};
+};
+
+const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>): Model => {
 	const places = placesOf(spec);
 	const b: Build = {
 		places,
@@ -134,16 +154,10 @@ export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Mat
 			p.explode.set(0, -1.5, 0);
 		}
 	}
-	for (const p of parts) {
-		root.add(p.group);
-	}
-	return {
-		root,
-		parts,
-		turn: (deg) => {
-			for (const x of built) {
-				x.turn(deg);
-			}
-		},
-	};
+	return assemble(built, root);
 };
+
+export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model =>
+	spec.layout === "rotary"
+		? assemble([buildRotary(spec, surface)], new Group())
+		: buildPiston(spec, surface);

@@ -14,6 +14,7 @@ import {
 	pipe,
 	regex,
 	strictObject,
+	variant,
 	string,
 } from "valibot";
 import type { InferOutput } from "valibot";
@@ -23,7 +24,9 @@ const positive = pipe(number(), finite(), gtValue(0));
 const count = pipe(number(), integer(), minValue(1));
 const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 
-export const SECTION_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
+export const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
+export const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
+export const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
 
 export const partSchema = strictObject({
 	item: count,
@@ -32,38 +35,60 @@ export const partSchema = strictObject({
 	section: optional(picklist(SECTION_SPOTS)),
 });
 
+const common = {
+	slug: pipe(string(), regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),
+	name: pipe(string(), nonEmpty()),
+	code: pipe(string(), nonEmpty()),
+	summary: pipe(string(), nonEmpty(), maxLength(160)),
+	cooling: picklist(["air", "water"]),
+	induction: optional(picklist(["natural", "turbo"]), "natural"),
+	compression: pipe(positive, minValue(1)),
+	years: strictObject({ from: year, to: year }),
+	parts: pipe(array(partSchema), nonEmpty()),
+};
+
+const pistonEngine = strictObject({
+	...common,
+	layout: picklist(["flat", "inline", "v"]),
+	cylinders: pipe(count, maxValue(16)),
+	numbering: optional(picklist(["halves", "alternate"]), "halves"),
+	bankAngleDeg: optional(pipe(positive, maxValue(180))),
+	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
+	valvesPerCylinder: pipe(count, maxValue(5)),
+	boreMm: positive,
+	strokeMm: positive,
+	rodMm: positive,
+	firingOrder: array(count),
+});
+
+const rotaryEngine = strictObject({
+	...common,
+	layout: picklist(["rotary"]),
+	rotors: pipe(count, maxValue(4)),
+	radiusMm: positive,
+	eccentricityMm: positive,
+	rotorWidthMm: positive,
+});
+
 export const engineSchema = pipe(
-	strictObject({
-		slug: pipe(string(), regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),
-		name: pipe(string(), nonEmpty()),
-		code: pipe(string(), nonEmpty()),
-		summary: pipe(string(), nonEmpty(), maxLength(160)),
-		layout: picklist(["flat", "inline", "v"]),
-		cooling: picklist(["air", "water"]),
-		induction: optional(picklist(["natural", "turbo"]), "natural"),
-		cylinders: pipe(count, maxValue(16)),
-		numbering: optional(picklist(["halves", "alternate"]), "halves"),
-		bankAngleDeg: optional(pipe(positive, maxValue(180))),
-		estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
-		valvesPerCylinder: pipe(count, maxValue(5)),
-		boreMm: positive,
-		strokeMm: positive,
-		rodMm: positive,
-		compression: pipe(positive, minValue(1)),
-		firingOrder: array(count),
-		years: strictObject({ from: year, to: year }),
-		parts: pipe(array(partSchema), nonEmpty()),
-	}),
+	variant("layout", [pistonEngine, rotaryEngine]),
 	check(
-		(e) => isFiringOrder(e.firingOrder, e.cylinders),
+		(e) => e.layout === "rotary" || isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
 	),
 	check(
-		(e) => (e.layout === "v") === (e.bankAngleDeg !== undefined),
+		(e) => e.layout === "rotary" || (e.layout === "v") === (e.bankAngleDeg !== undefined),
 		"bankAngleDeg is required for a V engine and only for one",
 	),
 	check((e) => e.years.from <= e.years.to, "years.from must not be after years.to"),
-	check((e) => e.rodMm > e.strokeMm / 2, "rodMm must be longer than the crank radius"),
+	check(
+		(e) => e.layout === "rotary" || e.rodMm > e.strokeMm / 2,
+		"rodMm must be longer than the crank radius",
+	),
+	check(
+		(e) => e.layout !== "rotary" || e.eccentricityMm < e.radiusMm / 3,
+		"eccentricityMm must be under a third of radiusMm",
+	),
 	check(
 		(e) => new Set(e.parts.map((p) => p.item)).size === e.parts.length,
 		"parts must not repeat an item number",
@@ -75,5 +100,9 @@ export const engineSchema = pipe(
 );
 
 export type Engine = InferOutput<typeof engineSchema>;
+export type PistonEngine = Extract<Engine, { layout: "flat" | "inline" | "v" }>;
+export type RotaryEngine = Extract<Engine, { layout: "rotary" }>;
 export type Part = InferOutput<typeof partSchema>;
 export type SectionSpot = (typeof SECTION_SPOTS)[number];
+export type PistonSpot = (typeof PISTON_SPOTS)[number];
+export type RotorSpot = (typeof ROTOR_SPOTS)[number];

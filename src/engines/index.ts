@@ -27,4 +27,12 @@ export const engines = parseEngines(
 export const findEngine = (slug: string): Engine | undefined =>
 	engines.find((e) => e.slug === slug);
 
-export type { Engine, Part, SectionSpot } from "./schema";
+export type {
+	Engine,
+	Part,
+	PistonEngine,
+	PistonSpot,
+	RotaryEngine,
+	RotorSpot,
+	SectionSpot,
+} from "./schema";

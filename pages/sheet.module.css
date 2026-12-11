@@ -49,6 +49,11 @@
 	display: none;
 }
 
+.square {
+	max-width: var(--measure);
+	margin: 0 auto;
+}
+
 .foot {
 	display: flex;
 	flex-wrap: wrap;
