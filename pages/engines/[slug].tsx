@@ -10,7 +10,8 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
 	);
 	const legend = engine.parts.filter((p) => p.section !== undefined);
-	const drawingLabel = `Section through one opposed pair of cylinders, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
+	const single = engine.layout === "inline";
+	const drawingLabel = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
 	return (
 		<Stack gap={8}>
 			<Sheet>
@@ -30,6 +31,7 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 							callouts={callouts}
 							label={drawingLabel}
 							cooling={engine.cooling}
+							half={single}
 						/>
 					</div>
 					<div className={styles.narrow}>

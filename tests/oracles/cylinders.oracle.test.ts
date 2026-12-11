@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
-import { flatLayout, pistonPose, sinceFiring } from "../../src/lib/cylinders";
+import { flatLayout, inlineLayout, pistonPose, sinceFiring } from "../../src/lib/cylinders";
 import type { Numbering } from "../../src/lib/cylinders";
 import { oracle } from "./oracle";
 
@@ -196,5 +196,84 @@ describe("flat engine layout (src/lib/cylinders)", () => {
 			return d;
 		},
 		calibrations: [{ name: "a 360 degree wrap", corrupt: (e) => e % 360 }],
+	});
+});
+
+const close = (x: number, y: number) => Math.abs(x - y) <= 2;
+
+const inlines = fc
+	.constantFrom(3, 4, 5, 6, 8)
+	.chain((cylinders) =>
+		fc.record({
+			cylinders: fc.constant(cylinders),
+			order: shuffled(cylinders),
+			boreMm: fc.integer({ min: 600, max: 1200 }).map((n) => n / 10),
+			strokeMm: fc.integer({ min: 500, max: 1100 }).map((n) => n / 10),
+			rodRatio: fc.integer({ min: 15, max: 22 }).map((n) => n / 10),
+		}),
+	)
+	.map((h) => ({ ...h, rodMm: h.strokeMm * h.rodRatio }));
+
+describe("inline engine layout (src/lib/cylinders)", () => {
+	oracle({
+		id: "CL7",
+		law: "an inline engine stands its cylinders in one row, a pitch apart, centred on the crank, each at top dead centre on its firing turn",
+		histories: inlines,
+		run: (h) =>
+			inlineLayout(h.cylinders, h.order, h.boreMm).map((p) => ({
+				n: p.n,
+				bank: p.bank as number,
+				along: Math.round(p.alongMm * 1e6),
+				phase: Math.round(p.phaseDeg * 1e6),
+				tdc: Math.round(pistonPose(p, h, p.fireAtDeg).reachMm * 1e6),
+			})),
+		model: (h) => {
+			const pitch = h.boreMm * 1.22;
+			const first = (-pitch * (h.cylinders - 1)) / 2;
+			const out = [];
+			for (let n = 1; n <= h.cylinders; n++) {
+				let fire = 0;
+				for (const m of h.order) {
+					if (m === n) {
+						break;
+					}
+					fire += 720 / h.cylinders;
+				}
+				out.push({
+					n,
+					bank: 1,
+					along: Math.round((first + pitch * (n - 1)) * 1e6),
+					phase: Math.round((fire >= 360 ? fire - 360 : fire) * 1e6),
+					tdc: Math.round((h.strokeMm / 2 + h.rodMm) * 1e6),
+				});
+			}
+			return out;
+		},
+		check: (a, e) => {
+			expect(
+				a.every((x, i) => {
+					const y = e[i];
+					return (
+						y !== undefined &&
+						x.n === y.n &&
+						x.bank === y.bank &&
+						close(x.along, y.along) &&
+						close(x.phase, y.phase) &&
+						close(x.tdc, y.tdc)
+					);
+				}) && a.length === e.length,
+			).toBe(true);
+		},
+		calibrations: [
+			{
+				name: "a row that starts at the crank's end",
+				corrupt: (e) => e.map((x) => ({ ...x, along: x.along + 1e6 })),
+			},
+			{
+				name: "a phase over 360 degrees",
+				corrupt: (e) => e.map((x) => ({ ...x, phase: x.phase + 360e6 })),
+			},
+			{ name: "a missing cylinder", corrupt: (e) => e.slice(1) },
+		],
 	});
 });

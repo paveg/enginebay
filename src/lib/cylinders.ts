@@ -62,3 +62,21 @@ export const pistonPose = (place: CylinderPlace, crank: Crank, crankDeg: number)
 
 export const sinceFiring = (place: CylinderPlace, crankDeg: number): number =>
 	mod(crankDeg - place.fireAtDeg, 720);
+
+export const inlineLayout = (
+	cylinders: number,
+	firingOrder: ReadonlyArray<number>,
+	boreMm: number,
+): ReadonlyArray<CylinderPlace> => {
+	const pitch = boreMm * PITCH_PER_BORE;
+	return Array.from({ length: cylinders }, (_, i) => {
+		const fireAtDeg = (firingOrder.indexOf(i + 1) * 720) / cylinders;
+		return {
+			n: i + 1,
+			bank: 1,
+			alongMm: (i - (cylinders - 1) / 2) * pitch,
+			phaseDeg: fireAtDeg % 360,
+			fireAtDeg,
+		};
+	});
+};

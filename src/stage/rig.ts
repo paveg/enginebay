@@ -33,6 +33,9 @@ export type Built = { parts: ReadonlyArray<Part>; turn: (crankDeg: number) => vo
 export const MM = 100;
 export const BANKS: ReadonlyArray<Bank> = [1, -1];
 
+export const banksOf = (places: ReadonlyArray<CylinderPlace>) =>
+	BANKS.filter((s) => places.some((p) => p.bank === s));
+
 export const xOf = (p: CylinderPlace) => p.alongMm / MM;
 
 export const onBank = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>

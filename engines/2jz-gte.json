@@ -1,0 +1,29 @@
+{
+	"slug": "2jz-gte",
+	"name": "Twin-turbo straight six",
+	"code": "2JZ-GTE",
+	"summary": "A cast-iron straight six of three litres, square at 86 by 86 mm, with two turbochargers taking turns.",
+	"layout": "inline",
+	"cooling": "water",
+	"cylinders": 6,
+	"valvesPerCylinder": 4,
+	"boreMm": 86,
+	"strokeMm": 86,
+	"rodMm": 142,
+	"compression": 8.5,
+	"firingOrder": [1, 5, 3, 6, 2, 4],
+	"years": { "from": 1991, "to": 2005 },
+	"parts": [
+		{ "item": 1, "name": "Intake plenum", "qty": 1 },
+		{ "item": 2, "name": "Sequential turbocharger", "qty": 2 },
+		{ "item": 3, "name": "Cam cover, twin cam", "section": "cam", "qty": 1 },
+		{ "item": 4, "name": "Cylinder head", "section": "head", "qty": 1 },
+		{ "item": 5, "name": "Cylinder bore", "section": "cylinder", "qty": 6 },
+		{ "item": 6, "name": "Piston", "section": "piston", "qty": 6 },
+		{ "item": 7, "name": "Cast-iron block", "section": "case", "qty": 1 },
+		{ "item": 8, "name": "Crankshaft", "section": "crank", "qty": 1 },
+		{ "item": 9, "name": "Connecting rod", "section": "rod", "qty": 6 },
+		{ "item": 10, "name": "Exhaust manifold", "qty": 1 },
+		{ "item": 11, "name": "Oil pan", "qty": 1 }
+	]
+}
