@@ -1,0 +1,153 @@
+.cycle {
+	display: grid;
+	gap: var(--space-4);
+}
+
+.piston,
+.rotor {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+
+.piston {
+	max-width: var(--drawing-max);
+}
+
+.rotor {
+	max-width: var(--measure);
+}
+
+.charge {
+	fill: var(--color-dimension);
+	stroke: none;
+	opacity: 0.2;
+	transition: fill var(--motion-medium) var(--ease-out);
+}
+
+.cycle[data-stroke="2"] .charge {
+	fill: var(--color-error);
+}
+
+.cycle[data-stroke="3"] .charge {
+	fill: var(--color-text-sub);
+}
+
+.spark {
+	fill: none;
+	stroke: var(--color-error);
+	stroke-width: calc(var(--line-width) * 2);
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+	opacity: 0;
+}
+
+.port {
+	fill: none;
+	stroke: var(--color-text);
+	stroke-width: var(--line-width);
+	stroke-dasharray: 6 4;
+}
+
+.port ellipse {
+	vector-effect: non-scaling-stroke;
+}
+
+.note {
+	color: var(--color-text-sub);
+	font-size: var(--text-small);
+}
+
+.controls {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	grid-template-areas: "play readout" "strokes strokes";
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.play,
+.stroke {
+	min-height: var(--target);
+	border: var(--line-width) solid var(--color-control-border);
+	border-radius: var(--radius-control);
+	background: var(--color-surface);
+	color: var(--color-text);
+	font: inherit;
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: background-color var(--motion-short) var(--ease-out);
+}
+
+.play {
+	grid-area: play;
+	min-width: calc(var(--target) * 2);
+	padding: 0 var(--space-4);
+}
+
+.whenPlaying {
+	display: none;
+}
+
+.cycle[data-playing] .whenPlaying {
+	display: inline;
+}
+
+.cycle[data-playing] .whenPaused {
+	display: none;
+}
+
+.readout {
+	grid-area: readout;
+	justify-self: end;
+	color: var(--color-text-sub);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-variant-numeric: tabular-nums;
+}
+
+.strokes {
+	display: grid;
+	grid-area: strokes;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.stroke {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+	padding: 0 var(--space-3);
+	text-align: left;
+}
+
+.stroke[aria-pressed="true"] {
+	background: var(--color-text);
+	border-color: var(--color-text);
+	color: var(--color-bg);
+}
+
+.number {
+	opacity: 0.7;
+}
+
+@media (hover: hover) {
+	.play:hover,
+	.stroke[aria-pressed="false"]:hover {
+		background: var(--color-soft);
+	}
+}
+
+@media (min-width: 48em) {
+	.strokes {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}

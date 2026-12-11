@@ -3,6 +3,7 @@ import { Link } from "@void/react";
 import {
 	Button,
 	Colophon,
+	CycleFigure,
 	Dialog,
 	EngineIndex,
 	EngineNav,
@@ -56,6 +57,18 @@ const GalleryPage = () => {
 						{ item: 3, spot: "shaft" },
 					]}
 					label="Sample rotor drawing"
+				/>
+			</Sheet>
+			<Sheet>
+				<CycleFigure
+					shape={{ kind: "piston", boreMm: 86, strokeMm: 86, rodMm: 142, cooling: "water" }}
+					label="Sample four-stroke cycle"
+				/>
+			</Sheet>
+			<Sheet>
+				<CycleFigure
+					shape={{ kind: "rotary", radiusMm: 105, eccentricityMm: 15 }}
+					label="Sample rotor cycle"
 				/>
 			</Sheet>
 			<EngineStage

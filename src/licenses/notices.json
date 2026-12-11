@@ -25,6 +25,11 @@
 		"url": "https://github.com/voidzero-dev/void"
 	},
 	{
+		"name": "animejs",
+		"license": "MIT",
+		"url": "https://github.com/juliangarnier/anime"
+	},
+	{
 		"name": "hono",
 		"license": "MIT",
 		"url": "https://github.com/honojs/hono"

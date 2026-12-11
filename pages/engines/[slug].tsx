@@ -6,6 +6,7 @@ import type {
 	SectionSpot,
 } from "../../src/engines";
 import {
+	CycleFigure,
 	EngineNav,
 	EngineStage,
 	PartsList,
@@ -187,6 +188,36 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 					/>
 				</div>
 			</Sheet>
+			<Sheet>
+				<section className={styles.cycle} aria-labelledby="cycle">
+					<p className={styles.eyebrow}>02 · Cycle</p>
+					<h2 id="cycle" className={styles.heading}>
+						{engine.layout === "rotary" ? "Rotor cycle" : "Four-stroke cycle"}
+					</h2>
+					<CycleFigure
+						shape={
+							engine.layout === "rotary"
+								? {
+										kind: "rotary",
+										radiusMm: engine.radiusMm,
+										eccentricityMm: engine.eccentricityMm,
+									}
+								: {
+										kind: "piston",
+										boreMm: engine.boreMm,
+										strokeMm: engine.strokeMm,
+										rodMm: engine.rodMm,
+										cooling: engine.cooling,
+									}
+						}
+						label={
+							engine.layout === "rotary"
+								? `One ${engine.code} rotor turning through intake, compression, power and exhaust`
+								: `One ${engine.code} cylinder turning through intake, compression, power and exhaust, drawn to its bore, stroke and rod length`
+						}
+					/>
+				</section>
+			</Sheet>
 			<div className={styles.assembly}>
 				<EngineStage
 					key={engine.slug}
@@ -194,11 +225,11 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 					parts={engine.parts}
 					label={`Assembled ${engine.code}; scroll to separate its parts`}
 				>
-					<p className={styles.eyebrow}>02 · Assembly</p>
+					<p className={styles.eyebrow}>03 · Assembly</p>
 					<h2 className={styles.heading}>Exploded view</h2>
 				</EngineStage>
 				<section className={styles.parts} aria-labelledby="parts">
-					<p className={styles.eyebrow}>03 · Parts</p>
+					<p className={styles.eyebrow}>04 · Parts</p>
 					<h2 id="parts" className={styles.heading}>
 						Parts list
 					</h2>
@@ -208,7 +239,7 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 				</section>
 			</div>
 			<section className={styles.sources} aria-labelledby="references">
-				<p className={styles.eyebrow}>04 · Sources</p>
+				<p className={styles.eyebrow}>05 · Sources</p>
 				<h2 id="references" className={styles.heading}>
 					References
 				</h2>

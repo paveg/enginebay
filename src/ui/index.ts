@@ -1,5 +1,6 @@
 export { Button, type ButtonProps } from "./Button";
 export { Colophon, type ColophonProps } from "./Colophon";
+export { CycleFigure, type CycleFigureProps } from "./CycleFigure";
 export { Dialog, type DialogProps } from "./Dialog";
 export {
 	EngineIndex,
