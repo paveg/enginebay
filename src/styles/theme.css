@@ -16,6 +16,10 @@
 	--color-dimension: #2346c8;
 	--color-error: #b42318;
 	--color-scrim: #16181c;
+	--color-clay: #dcd6c8;
+	--color-clay-light: #efebe2;
+	--color-clay-deep: #c3bcac;
+	--color-clay-dark: #8c8679;
 
 	--font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

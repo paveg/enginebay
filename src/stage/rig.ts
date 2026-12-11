@@ -1,0 +1,63 @@
+import { Group, Vector3 } from "three";
+import type { Material } from "three";
+import type { Bank, Crank, CylinderPlace } from "../lib/cylinders";
+import type { Triple } from "./kit";
+import type { Role } from "./theme";
+
+export type PartName =
+	| "case"
+	| "crank"
+	| "rod"
+	| "piston"
+	| "barrel"
+	| "head"
+	| "cam"
+	| "intake"
+	| "exhaust"
+	| "shroud"
+	| "fan"
+	| "belt";
+
+export type Part = { name: PartName; group: Group; explode: Vector3 };
+
+export type Build = {
+	places: ReadonlyArray<CylinderPlace>;
+	crank: Crank;
+	boreMm: number;
+	surface: Readonly<Record<Role, Material>>;
+};
+
+export type Built = { parts: ReadonlyArray<Part>; turn: (crankDeg: number) => void };
+
+export const MM = 100;
+export const BANKS: ReadonlyArray<Bank> = [1, -1];
+
+export const xOf = (p: CylinderPlace) => p.alongMm / MM;
+
+export const onBank = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>
+	places.flatMap((p) => (p.bank === bank ? [xOf(p)] : []));
+
+export const span = (places: ReadonlyArray<CylinderPlace>) =>
+	Math.max(...places.map((p) => Math.abs(xOf(p))));
+
+export const part = (name: PartName, explode: Triple): Part => {
+	const group = new Group();
+	group.name = name;
+	return { name, group, explode: new Vector3(...explode) };
+};
+
+export const still = () => undefined;
+
+const PROTOTYPE_DECK = 1.652;
+
+export const deckShift = (b: Build) => {
+	const deck = (b.crank.strokeMm / 2 + b.crank.rodMm) / MM;
+	return (z: number) => z - PROTOTYPE_DECK + deck;
+};
+
+const PROTOTYPE_SPAN = 1.42;
+
+export const alongShift = (b: Build) => {
+	const k = span(b.places) / PROTOTYPE_SPAN;
+	return (x: number) => x * k;
+};

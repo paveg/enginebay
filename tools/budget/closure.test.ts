@@ -58,20 +58,22 @@ describe("fullClosure", () => {
 });
 
 describe("jsCosts", () => {
-	it("B3 charges shared chunks once and pages for all they can load, lazy chunks included", () =>
+	it("B3 charges shared chunks once, pages for what they import, and import() chunks on their own", () =>
 		expect(jsCosts(manifest, (f) => sizes.get(f) ?? 0)).toEqual({
 			shared: 110,
 			pages: [
-				{ page: "pages/a.tsx", bytes: 85 },
+				{ page: "pages/a.tsx", bytes: 31 },
 				{ page: "pages/b.tsx", bytes: 32 },
 			],
+			lazy: [{ chunk: "lazy", bytes: 54 }],
 		}));
 	it("B4 lists only the chunks an entry loads with import() as pages", () => {
 		const page = { file: "p.js", isDynamicEntry: true };
-		expect(jsCosts({ p: page }, () => 5)).toEqual({ shared: 0, pages: [] });
+		expect(jsCosts({ p: page }, () => 5)).toEqual({ shared: 0, pages: [], lazy: [] });
 		expect(jsCosts({ e: { file: "e.js", isEntry: true }, p: page }, () => 5)).toEqual({
 			shared: 5,
 			pages: [],
+			lazy: [],
 		});
 	});
 	it("B6 skips keys missing from the manifest and lists a page two entries load once", () =>
@@ -84,5 +86,5 @@ describe("jsCosts", () => {
 				},
 				() => 5,
 			),
-		).toEqual({ shared: 10, pages: [{ page: "p", bytes: 5 }] }));
+		).toEqual({ shared: 10, pages: [{ page: "p", bytes: 5 }], lazy: [] }));
 });

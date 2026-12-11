@@ -2,6 +2,7 @@ export { Button, type ButtonProps } from "./Button";
 export { Colophon, type ColophonProps } from "./Colophon";
 export { Dialog, type DialogProps } from "./Dialog";
 export { EngineIndex, type EngineIndexProps, type EngineRow } from "./EngineIndex";
+export { EngineStage, type EngineStageProps } from "./EngineStage";
 export { Masthead, type MastheadProps } from "./Masthead";
 export { PartsList, type PartsListProps } from "./PartsList";
 export { SectionDrawing, type Callout, type SectionDrawingProps } from "./SectionDrawing";

@@ -44,6 +44,12 @@ describe("engine maths (src/lib/engine)", () => {
 					{ minLength: n, maxLength: n },
 				),
 				fc.array(fc.integer({ min: -1, max: n + 1 }), { maxLength: n + 1 }),
+				fc
+					.shuffledSubarray(
+						Array.from({ length: n }, (_, i) => i + 1),
+						{ minLength: n, maxLength: n },
+					)
+					.map((o) => [...o, o[0] ?? 1]),
 			),
 		}),
 	);
