@@ -15,7 +15,18 @@ const { surface } = paperTheme({
 	clayDark: "#444444",
 });
 
-const built = (engine: Engine) => new Set(buildEngine(engine, surface).parts.map((p) => p.name));
+const models = new Map<string, ReturnType<typeof buildEngine>>();
+const modelOf = (engine: Engine) => {
+	const cached = models.get(engine.slug);
+	if (cached !== undefined) {
+		return cached;
+	}
+	const model = buildEngine(engine, surface);
+	models.set(engine.slug, model);
+	return model;
+};
+
+const built = (engine: Engine) => new Set(modelOf(engine).parts.map((p) => p.name));
 
 const unbuilt = (engine: Engine, groups: ReadonlySet<string>) =>
 	engine.parts.flatMap((p) =>
@@ -23,11 +34,11 @@ const unbuilt = (engine: Engine, groups: ReadonlySet<string>) =>
 	);
 
 const shafts = (engine: Engine) =>
-	buildEngine(engine, surface)
+	modelOf(engine)
 		.parts.filter((p) => p.name === "camshaft")
 		.map((p) => p.group.children.length);
 
-describe("3D part groups (src/stage)", () => {
+describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G1 points every part's stage at a group the engine's own 3D model builds", () =>
 		expect(engines.flatMap((e) => unbuilt(e, built(e)))).toEqual([]));
 
@@ -62,6 +73,10 @@ describe("3D part groups (src/stage)", () => {
 			"2jz-gte": [2],
 			"1fz-fe": [2],
 			"1lr-gue": [2, 2],
+			"1jz-gte": [2],
+			k20a: [2],
+			b58: [2],
+			n54: [2],
 		});
 	});
 
@@ -70,7 +85,7 @@ describe("3D part groups (src/stage)", () => {
 			if (engine.layout === "rotary") {
 				return [];
 			}
-			const model = buildEngine(engine, surface);
+			const model = modelOf(engine);
 			for (const p of model.parts) {
 				p.group.rotation.set(0, 0, 0);
 			}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { DESCRIPTION_MAX, pageMeta } from "../src/lib/head";
+import { DESCRIPTION_MAX, canonicalLink, pageMeta } from "../src/lib/head";
 import { SITE_IMAGE, SITE_ORIGIN } from "../src/lib/site";
 
 const page = {
@@ -43,5 +43,16 @@ describe("pageMeta", () => {
 			"description",
 			"twitter:card",
 		]);
+	});
+});
+
+describe("canonicalLink", () => {
+	it("H5 points the canonical link at the production origin without query or fragment", () => {
+		expect(canonicalLink("http://localhost:4173/engines/fa20?tab=1#parts")).toEqual([
+			{ rel: "canonical", href: `${SITE_ORIGIN}/engines/fa20` },
+		]);
+	});
+	it("H6 marks engine pages as articles", () => {
+		expect(content(pageMeta({ ...page, type: "article" }), "og:type")).toBe("article");
 	});
 });

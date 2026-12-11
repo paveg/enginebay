@@ -6,6 +6,7 @@ export type PageMeta = {
 	description: string;
 	url: string;
 	image?: string;
+	type?: "website" | "article";
 };
 
 export type MetaTag = { name: string; content: string } | { property: string; content: string };
@@ -16,7 +17,7 @@ export const pageMeta = (page: PageMeta): Array<MetaTag> => {
 	const description = summarize(page.description, DESCRIPTION_MAX);
 	return [
 		{ name: "description", content: description },
-		{ property: "og:type", content: "website" },
+		{ property: "og:type", content: page.type ?? "website" },
 		{ property: "og:site_name", content: SITE_NAME },
 		{ property: "og:title", content: page.title },
 		{ property: "og:description", content: description },
@@ -27,3 +28,7 @@ export const pageMeta = (page: PageMeta): Array<MetaTag> => {
 		{ name: "twitter:card", content: "summary_large_image" },
 	];
 };
+
+export const canonicalLink = (url: string): Array<{ rel: string; href: string }> => [
+	{ rel: "canonical", href: canonicalUrl(url) },
+];

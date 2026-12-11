@@ -13,6 +13,7 @@ export default defineConfig({
 			{ charset: "utf8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ name: "theme-color", content: "#f4f2ec" },
+			{ name: "google-site-verification", content: "b3J7g0_DLhlIo52GbPtzXJO2UUz9hbBLBFzBp9DApPY" },
 		],
 	},
 });

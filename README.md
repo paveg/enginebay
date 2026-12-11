@@ -30,14 +30,18 @@ Every engine is a set of three inspection sheets:
 
 ## Engines
 
-| Layout | Engine                                                           | Displacement | Years     |
-| ------ | ---------------------------------------------------------------- | -----------: | --------- |
-| Flat   | [993](https://enginebay.pavegy.workers.dev/engines/flat-six-993) |     3,600 cc | 1993–1998 |
-| Flat   | [FA20](https://enginebay.pavegy.workers.dev/engines/fa20)        |     1,998 cc | 2012–2020 |
-| Inline | [2JZ-GTE](https://enginebay.pavegy.workers.dev/engines/2jz-gte)  |     2,997 cc | 1991–2005 |
-| Inline | [1FZ-FE](https://enginebay.pavegy.workers.dev/engines/1fz-fe)    |     4,477 cc | 1992–2008 |
-| V      | [1LR-GUE](https://enginebay.pavegy.workers.dev/engines/1lr-gue)  |     4,805 cc | 2010–2012 |
-| Rotary | [13B-REW](https://enginebay.pavegy.workers.dev/engines/13b-rew)  |     1,308 cc | 1992–2002 |
+| Layout | Engine                                                           | Displacement | Years        |
+| ------ | ---------------------------------------------------------------- | -----------: | ------------ |
+| Flat   | [993](https://enginebay.pavegy.workers.dev/engines/flat-six-993) |     3,600 cc | 1993–1998    |
+| Flat   | [FA20](https://enginebay.pavegy.workers.dev/engines/fa20)        |     1,998 cc | 2012–2020    |
+| Inline | [2JZ-GTE](https://enginebay.pavegy.workers.dev/engines/2jz-gte)  |     2,997 cc | 1991–2005    |
+| Inline | [1FZ-FE](https://enginebay.pavegy.workers.dev/engines/1fz-fe)    |     4,477 cc | 1992–2008    |
+| Inline | [1JZ-GTE](https://enginebay.pavegy.workers.dev/engines/1jz-gte)  |     2,492 cc | 1990–1996    |
+| Inline | [K20A](https://enginebay.pavegy.workers.dev/engines/k20a)        |     1,998 cc | 2001–2011    |
+| Inline | [N54](https://enginebay.pavegy.workers.dev/engines/n54)          |     2,979 cc | 2006–2016    |
+| Inline | [B58](https://enginebay.pavegy.workers.dev/engines/b58)          |     2,998 cc | 2015–present |
+| V      | [1LR-GUE](https://enginebay.pavegy.workers.dev/engines/1lr-gue)  |     4,805 cc | 2010–2012    |
+| Rotary | [13B-REW](https://enginebay.pavegy.workers.dev/engines/13b-rew)  |     1,308 cc | 1992–2002    |
 
 <div align="center">
     <img src="docs/images/register.png" alt="The register of drawings: one sheet per engine, grouped by layout">
