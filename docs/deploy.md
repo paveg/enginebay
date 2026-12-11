@@ -67,10 +67,10 @@ curl -sI https://enginebay.pavegy.workers.dev | grep -i -E '^(HTTP|location)'
 #    302 to https://<team>.cloudflareaccess.com/... means Access is in front.
 ```
 
-| Token    | Permissions                                                                                                      |
-| -------- | ---------------------------------------------------------------------------------------------------------------- |
-| OpenTofu | Access: Apps Write, Access: Policies Write, Access: Service Tokens Write, Account Settings Write (Web Analytics) |
-| Deploy   | Workers Scripts Write, Account Settings Read                                                                     |
+| Token    | Permissions                                                                                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenTofu | Access: Apps Write, Access: Policies Write, Access: Service Tokens Write, Account Settings Read and Write (Web Analytics; Write alone gets 403 on reads) |
+| Deploy   | Workers Scripts Write, Account Settings Read                                                                                                             |
 
 The deploy token in the `preview` environment can also deploy production, so only people who can
 push to this repository get previews.

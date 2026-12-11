@@ -16,7 +16,7 @@ case "$SECRETS" in
   *) echo "create-tokens.sh: SECRETS must be 1password or file." >&2; exit 1 ;;
 esac
 
-tofu_permissions='["Access: Apps Write","Access: Policies Write","Access: Service Tokens Write","Account Settings Write"]'
+tofu_permissions='["Access: Apps Write","Access: Policies Write","Access: Service Tokens Write","Account Settings Read","Account Settings Write"]'
 deploy_permissions='["Workers Scripts Write","Account Settings Read"]'
 
 cf_api() {
