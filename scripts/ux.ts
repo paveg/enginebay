@@ -119,6 +119,18 @@ const assemblyProblems = async (page: Page) => {
 			scrollTo(0, stage.getBoundingClientRect().top + scrollY + 1);
 		}
 	});
+	const settled = await page
+		.waitForFunction(
+			() =>
+				document.querySelector<HTMLElement>("section[data-chapter]")?.dataset["chapter"] === "0",
+			null,
+			{ timeout: 15_000 },
+		)
+		.then(() => true)
+		.catch(() => false);
+	if (!settled) {
+		return ["the engine did not reassemble after scrolling back to the stage"];
+	}
 	const toggle = page.getByRole("button", { name: "Parts list" });
 	const panel = await toggle.isVisible();
 	if (panel) {
