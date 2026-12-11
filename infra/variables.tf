@@ -13,6 +13,11 @@ variable "cloudflare_api_token" {
 variable "account_id" {
   description = "Cloudflare account ID."
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{32}$", var.account_id)) && var.account_id != "0123456789abcdef0123456789abcdef"
+    error_message = "account_id must be your Cloudflare account ID, not the value from terraform.tfvars.example."
+  }
 }
 
 variable "worker_name" {
@@ -38,8 +43,8 @@ variable "allowed_emails" {
   default     = []
 
   validation {
-    condition     = !var.prelaunch || length(var.allowed_emails) > 0
-    error_message = "allowed_emails must list at least one address while prelaunch is true."
+    condition     = (!var.prelaunch || length(var.allowed_emails) > 0) && !contains(var.allowed_emails, "you@example.com")
+    error_message = "allowed_emails must list your own addresses (not you@example.com) while prelaunch is true."
   }
 }
 

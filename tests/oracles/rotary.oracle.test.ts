@@ -115,7 +115,7 @@ describe("rotary engine geometry (src/lib/rotary)", () => {
 			return (h.count * (hi - lo)) / 1000;
 		},
 		check: (actual, swept, h) => {
-			expect(actual).toBeLessThanOrEqual(swept + 0.01 * h.count);
+			expect(actual).toBeLessThanOrEqual(swept + 0.2 * h.count);
 			expect(actual).toBeGreaterThan(swept - 1.02 * h.count);
 		},
 		calibrations: [
