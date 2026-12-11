@@ -1,14 +1,15 @@
 import { Group } from "three";
 import type { Material } from "three";
-import { flatLayout } from "../lib/cylinders";
+import { flatLayout, inlineLayout } from "../lib/cylinders";
 import type { Numbering } from "../lib/cylinders";
 import { crankcase } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
 import { cylinders } from "./parts/cylinders";
 import { exhaust, headers } from "./parts/exhaust";
+import { sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
-import type { Build, Part } from "./rig";
+import type { Build, Built, Part, PartName } from "./rig";
 import type { Role } from "./theme";
 
 export type EngineSpec = {
@@ -24,23 +25,59 @@ export type EngineSpec = {
 
 export type Model = { root: Group; parts: ReadonlyArray<Part>; turn: (crankDeg: number) => void };
 
-const BUILDERS = {
+type Builder = (b: Build) => Built;
+
+const upright =
+	(make: Builder): Builder =>
+	(b) => {
+		const built = make(b);
+		for (const p of built.parts) {
+			p.group.rotation.x = Math.PI / 2;
+		}
+		return built;
+	};
+
+const FLAT: Readonly<Record<EngineSpec["cooling"], ReadonlyArray<Builder>>> = {
 	air: [crankcase, crankshaft, cylinders, camHousings, intake, exhaust, cooling],
 	water: [crankcase, crankshaft, cylinders, camHousings, intake, headers, accessories],
-} as const;
+};
 
-export const canDraw = (spec: EngineSpec) => spec.layout === "flat" && spec.cylinders % 2 === 0;
+const INLINE: ReadonlyArray<Builder> = [
+	crankcase,
+	crankshaft,
+	cylinders,
+	camHousings,
+	sideIntake,
+	turboExhaust,
+	upright(accessories),
+];
+
+const INLINE_DROP: Partial<Record<PartName, number>> = { crank: 2.0, rod: 1.1 };
+
+const placesOf = (spec: EngineSpec) =>
+	spec.layout === "inline"
+		? inlineLayout(spec.cylinders, spec.firingOrder, spec.boreMm)
+		: flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering);
 
 export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model => {
 	const b: Build = {
-		places: flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering),
+		places: placesOf(spec),
 		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
 		boreMm: spec.boreMm,
 		cooling: spec.cooling,
 		surface,
 	};
-	const built = BUILDERS[spec.cooling].map((make) => make(b));
+	const built = (spec.layout === "inline" ? INLINE : FLAT[spec.cooling]).map((make) => make(b));
 	const root = new Group();
+	if (spec.layout === "inline") {
+		root.rotation.x = -Math.PI / 2;
+		for (const p of built.flatMap((x) => x.parts)) {
+			const drop = INLINE_DROP[p.name];
+			if (drop !== undefined) {
+				p.explode.set(0, 0, -drop);
+			}
+		}
+	}
 	const parts = built.flatMap((x) => x.parts);
 	for (const p of parts) {
 		root.add(p.group);

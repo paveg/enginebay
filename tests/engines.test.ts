@@ -27,6 +27,12 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(findEngine("flat-six-993")?.numbering).toBe("halves");
 	});
 
+	it("E10 gives the 2JZ-GTE its published 2,997 cc in one row", () => {
+		const e = findEngine("2jz-gte");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(2997);
+		expect(e?.layout).toBe("inline");
+	});
+
 	it.each([
 		["a firing order that repeats a cylinder", { firingOrder: [1, 1, 2, 4, 3, 5] }, "firingOrder"],
 		["years that run backwards", { years: { from: 1998, to: 1993 } }, "years.from"],

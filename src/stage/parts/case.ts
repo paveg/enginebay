@@ -1,7 +1,7 @@
 import { CylinderGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, hex, inward, lathe, merged, mesh, ring } from "../kit";
-import { BANKS, deckShift, onBank, part, span, still } from "../rig";
+import { BANKS, deckShift, onBank, part, span, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
 
 export const crankcase = (b: Build): Built => {
@@ -10,8 +10,9 @@ export const crankcase = (b: Build): Built => {
 	const half = span(places) + 0.93;
 	const bore = boreMm / 200;
 	const parts = BANKS.map((s) => {
-		const p = part("case", [0, 0, s * 0.7]);
-		const mine = onBank(places, s);
+		const p = part("case", [0, 0, s * (onBank(places, s).length > 0 ? 0.7 : 3.2)]);
+		const bores = onBank(places, s);
+		const mine = bores.length > 0 ? bores : places.map(xOf).toSorted((x, y) => x - y);
 		const first = mine[0] ?? 0;
 		const last = mine.at(-1) ?? 0;
 		const cast = [
@@ -22,7 +23,7 @@ export const crankcase = (b: Build): Built => {
 				s * 0.45,
 			]),
 		];
-		for (const x of mine) {
+		for (const x of bores) {
 			cast.push(bake(new CylinderGeometry(0.62, 0.69, 0.12, 56), [x, 0, s * 0.96], ALONG_Z));
 		}
 		const webs = [
@@ -46,7 +47,10 @@ export const crankcase = (b: Build): Built => {
 		} else {
 			cast.push(bake(new RoundedBoxGeometry(half - 0.25, 0.08, 1.5, 2, 0.03), [0, -0.86, -0.1]));
 		}
-		if (b.cooling === "water") {
+		if (bores.length === 0) {
+			cast.push(bake(new RoundedBoxGeometry(half * 2 - 0.4, 1.3, 1.2, 4, 0.12), [0, 0, s * 1.4]));
+		}
+		if (b.cooling === "water" && bores.length > 0) {
 			const depth = deck - 0.9;
 			cast.push(
 				bake(new RoundedBoxGeometry(half * 2 - 0.3, 1.36, depth, 4, 0.08), [
@@ -65,7 +69,7 @@ export const crankcase = (b: Build): Built => {
 		const face = [
 			bake(new RoundedBoxGeometry(half * 2 + 0.16, 1.62, 0.06, 2, 0.02), [0, -0.08, s * 0.03]),
 		];
-		for (const x of mine) {
+		for (const x of bores) {
 			face.push(bake(ring(0.62, bore + 0.05, 0.02), [x, 0, s * 1.025]));
 		}
 		merged(face, surface.machined, p.group);

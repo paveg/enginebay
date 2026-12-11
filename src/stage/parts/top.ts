@@ -1,7 +1,7 @@
 import { CatmullRomCurve3, CylinderGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, faint, hex, lathe, merged, mesh } from "../kit";
-import { BANKS, alongShift, deckShift, part, still, xOf } from "../rig";
+import { BANKS, alongShift, banksOf, deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
 
 const COVER_RIBS = 12;
@@ -10,7 +10,7 @@ export const camHousings = (b: Build): Built => {
 	const { surface } = b;
 	const at = deckShift(b);
 	const ax = alongShift(b);
-	const parts = BANKS.map((s) => {
+	const parts = banksOf(b.places).map((s) => {
 		const p = part("cam", [0, 0.9, s * 4.6]);
 		mesh(new RoundedBoxGeometry(ax(4.0), 0.6, 0.24, 4, 0.08), surface.cast, p.group, [
 			0,
