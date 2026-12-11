@@ -45,7 +45,9 @@ const GalleryPage = () => {
 				spec={{
 					layout: "flat",
 					cylinders: 4,
-					firingOrder: [1, 4, 3, 2],
+					numbering: "alternate",
+					cooling: "water",
+					firingOrder: [1, 3, 2, 4],
 					boreMm: 90,
 					strokeMm: 70,
 					rodMm: 130,

@@ -97,3 +97,45 @@ export const exhaust = (b: Build): Built => {
 	}
 	return { parts: [p], turn: still };
 };
+
+export const headers = (b: Build): Built => {
+	const { places, surface } = b;
+	const at = deckShift(b);
+	const p = part("exhaust", [0, -3.0, 0]);
+	const pipes = [];
+	const xs = places.map(xOf);
+	const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+	const back = -Math.max(...xs.map(Math.abs)) - 1.6;
+	for (const c of places) {
+		const s = c.bank;
+		const x = xOf(c);
+		pipes.push(
+			tube(
+				[
+					[x, -0.7, s * at(2.22)],
+					[x, -1.05, s * at(2.1)],
+					[x + (mid - x) * 0.4, -1.35, s * 1.1],
+					[mid + 0.2, -1.45, s * 0.25],
+				],
+				0.085,
+				32,
+			),
+			bake(new TorusGeometry(0.095, 0.02, 8, 24), [x, -0.72, s * at(2.22)], ALONG_Z),
+		);
+	}
+	pipes.push(
+		bake(new RoundedBoxGeometry(0.6, 0.36, 0.7, 4, 0.14), [mid, -1.48, 0]),
+		tube(
+			[
+				[mid - 0.2, -1.5, 0],
+				[mid - 1.0, -1.55, 0.05],
+				[back, -1.55, 0.1],
+			],
+			0.13,
+			24,
+		),
+		bake(new RoundedBoxGeometry(0.9, 0.42, 0.5, 4, 0.16), [back + 0.9, -1.55, 0.1]),
+	);
+	merged(pipes, surface.pipe, p.group);
+	return { parts: [p], turn: still };
+};

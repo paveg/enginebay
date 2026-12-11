@@ -14,15 +14,37 @@ export type SectionDrawingProps = {
 	callouts?: ReadonlyArray<Callout>;
 	label: string;
 	half?: boolean;
+	cooling?: "air" | "water";
 };
 
 const ARROW = 0.035;
 
-const Bank = ({ s, bore }: { s: SectionLayout; bore: number }) => {
+type BankProps = { s: SectionLayout; bore: number; water: boolean };
+
+const jacket = (s: SectionLayout, half: number) => {
+	const outer = half + s.finDepth;
+	const inner = half + s.finDepth * 0.3;
+	const wall = half + s.finDepth * 0.75;
+	const from = s.cylinder.from;
+	const to = s.cylinder.to;
+	const gap = s.finDepth * 0.35;
+	return [1, -1].map((side) => (
+		<path
+			key={side}
+			d={`M${from} ${side * half}V${side * outer}H${to}V${side * half}M${from + gap} ${side * inner}H${to - gap}V${side * wall}H${from + gap}Z`}
+		/>
+	));
+};
+
+const Bank = ({ s, bore, water }: BankProps) => {
 	const half = bore / 2;
 	const fins = [];
 	const pitch = bore * 0.07;
-	for (let x = s.cylinder.from + pitch / 2, i = 0; x < s.cylinder.to; x += pitch, i += 1) {
+	for (
+		let x = s.cylinder.from + pitch / 2, i = 0;
+		!water && x < s.cylinder.to;
+		x += pitch, i += 1
+	) {
 		const depth = i % 2 === 0 ? s.finDepth : s.finDepth * 0.85;
 		fins.push(<path key={x} d={`M${x} ${-half}V${-half - depth}M${x} ${half}V${half + depth}`} />);
 	}
@@ -36,12 +58,12 @@ const Bank = ({ s, bore }: { s: SectionLayout; bore: number }) => {
 		/>
 	));
 	const headFins = [];
-	for (let y = -headH + bore * 0.08; y < headH; y += bore * 0.1) {
+	for (let y = -headH + bore * 0.08; !water && y < headH; y += bore * 0.1) {
 		headFins.push(<path key={y} d={`M${s.head.to - bore * 0.12} ${y}H${s.head.to}`} />);
 	}
 	return (
 		<g>
-			<g className={styles.part}>{fins}</g>
+			<g className={styles.part}>{water ? jacket(s, half) : fins}</g>
 			<path
 				className={styles.part}
 				d={`M${s.cylinder.from} ${-half}H${s.cylinder.to}M${s.cylinder.from} ${half}H${s.cylinder.to}`}
@@ -104,6 +126,7 @@ export const SectionDrawing = ({
 	callouts = [],
 	label,
 	half = false,
+	cooling = "air",
 }: SectionDrawingProps) => {
 	const angle = (crankDegrees * Math.PI) / 180;
 	const right = sectionLayout(boreMm, strokeMm, rodMm, angle);
@@ -133,10 +156,10 @@ export const SectionDrawing = ({
 				/>
 				<circle cx={0} cy={0} r={right.crankRadius} />
 			</g>
-			<Bank s={right} bore={boreMm} />
+			<Bank s={right} bore={boreMm} water={cooling === "water"} />
 			{half ? null : (
 				<g transform="scale(-1 1)">
-					<Bank s={left} bore={boreMm} />
+					<Bank s={left} bore={boreMm} water={cooling === "water"} />
 				</g>
 			)}
 			<rect

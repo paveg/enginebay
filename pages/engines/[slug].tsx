@@ -29,6 +29,7 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 							rodMm={engine.rodMm}
 							callouts={callouts}
 							label={drawingLabel}
+							cooling={engine.cooling}
 						/>
 					</div>
 					<div className={styles.narrow}>
@@ -39,6 +40,7 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 							callouts={callouts}
 							label={`${drawingLabel}, half section`}
 							half
+							cooling={engine.cooling}
 						/>
 					</div>
 				</figure>

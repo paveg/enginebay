@@ -226,3 +226,87 @@ export const cooling = (b: Build): Built => {
 		},
 	};
 };
+
+const PUMP_Y = 0.95;
+const ALTERNATOR = { y: 1.55, z: 0.75 } as const;
+
+export const accessories = (b: Build): Built => {
+	const { surface } = b;
+	const pulley = pulleyAt(b);
+	const front = part("belt", [2.2, 0.6, 0]);
+	merged(
+		[
+			bake(new RoundedBoxGeometry(0.12, 2.0, 1.5, 3, 0.1), [pulley - 0.42, 0.45, 0]),
+			bake(new CylinderGeometry(0.22, 0.26, 0.3, 32), [pulley - 0.25, PUMP_Y, 0], ALONG_X),
+		],
+		surface.cast,
+		front.group,
+	);
+	const pump = new Group();
+	pump.position.set(pulley, PUMP_Y, 0);
+	front.group.add(pump);
+	mesh(
+		lathe(
+			[
+				[0, -0.06],
+				[0.24, -0.06],
+				[0.25, -0.04],
+				[0.21, 0],
+				[0.25, 0.04],
+				[0.24, 0.06],
+				[0, 0.06],
+			],
+			48,
+		),
+		surface.machined,
+		pump,
+		[0, 0, 0],
+		ALONG_X,
+	);
+	const alt = part("fan", [2.2, 3.2, 1.4]);
+	faint(
+		merged(
+			[
+				bake(
+					new CylinderGeometry(0.36, 0.36, 0.7, 40),
+					[pulley - 0.5, ALTERNATOR.y, ALTERNATOR.z],
+					ALONG_X,
+				),
+				...Array.from({ length: 10 }, (_, i) => {
+					const a = (i / 10) * Math.PI * 2;
+					return bake(
+						new RoundedBoxGeometry(0.62, 0.04, 0.06, 1, 0.015),
+						[pulley - 0.5, ALTERNATOR.y + Math.cos(a) * 0.37, ALTERNATOR.z + Math.sin(a) * 0.37],
+						[a, 0, 0],
+					);
+				}),
+				bake(
+					new CylinderGeometry(0.15, 0.15, 0.12, 32),
+					[pulley, ALTERNATOR.y, ALTERNATOR.z],
+					ALONG_X,
+				),
+			],
+			surface.paint,
+			alt.group,
+		),
+	);
+	const path = [
+		...circle(0, 0.4),
+		...circle(PUMP_Y, 0.25).map((v) => v.clone()),
+		...circle(0, 0.15).map((v) => new Vector2(v.x + ALTERNATOR.z, v.y + ALTERNATOR.y)),
+	];
+	const inner = [
+		...circle(0, 0.345),
+		...circle(PUMP_Y, 0.195),
+		...circle(0, 0.1).map((v) => new Vector2(v.x + ALTERNATOR.z, v.y + ALTERNATOR.y)),
+	];
+	const belt = new Shape([...hull(path)]);
+	belt.holes.push(new Path([...hull(inner)]));
+	mesh(toYZ(extrude(belt, 0.1, 0.008)), surface.rubber, front.group, [pulley, 0, 0]);
+	return {
+		parts: [front, alt],
+		turn: (deg) => {
+			pump.rotation.x = MathUtils.degToRad(deg * 1.2);
+		},
+	};
+};

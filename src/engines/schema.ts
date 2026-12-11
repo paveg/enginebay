@@ -41,6 +41,7 @@ export const engineSchema = pipe(
 		layout: picklist(["flat", "inline", "v"]),
 		cooling: picklist(["air", "water"]),
 		cylinders: pipe(count, maxValue(16)),
+		numbering: optional(picklist(["halves", "alternate"]), "halves"),
 		valvesPerCylinder: pipe(count, maxValue(5)),
 		boreMm: positive,
 		strokeMm: positive,
