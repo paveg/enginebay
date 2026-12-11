@@ -20,6 +20,19 @@ const EXPECTATIONS: ReadonlyArray<Expectation> = [
 	},
 	{ path: "/engines/flat-six-993", status: 200, contains: "Parts list" },
 	{ path: "/api/health", status: 200, contains: '"ok":true' },
+	{
+		path: "/robots.txt",
+		status: 200,
+		contains: "Disallow: /",
+		header: ["x-robots-tag", "noindex"],
+	},
+	{
+		path: "/sitemap.xml",
+		status: 200,
+		contains: "https://enginebay.pavegy.workers.dev/engines/13b-rew",
+		type: "application/xml",
+	},
+	{ path: "/og.png", status: 200, type: "image/png" },
 	{ path: "/dev/gallery", status: 404 },
 	{ path: "/no-such-page", status: 404 },
 ];

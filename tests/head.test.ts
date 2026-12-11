@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { DESCRIPTION_MAX, pageMeta } from "../src/lib/head";
+import { SITE_IMAGE, SITE_ORIGIN } from "../src/lib/site";
 
 const page = {
 	title: "Notes",
 	description: "All notes",
-	url: "https://example.com/",
-	image: "/og/home",
+	url: "http://localhost/engines/fa20?tab=parts",
+	image: "https://example.com/og/fa20.png",
 };
 
 const content = (tags: ReturnType<typeof pageMeta>, key: string) =>
@@ -15,17 +16,19 @@ describe("pageMeta", () => {
 	it("H1 sets the Open Graph tags from the page", () => {
 		const tags = pageMeta(page);
 		expect(content(tags, "og:title")).toBe("Notes");
-		expect(content(tags, "og:url")).toBe("https://example.com/");
-		expect(content(tags, "og:image")).toBe("/og/home");
+		expect(content(tags, "og:url")).toBe(`${SITE_ORIGIN}/engines/fa20`);
+		expect(content(tags, "og:site_name")).toBe("enginebay");
+		expect(content(tags, "og:image")).toBe("https://example.com/og/fa20.png");
 		expect(content(tags, "og:type")).toBe("website");
 		expect(content(tags, "og:image:width")).toBe("1200");
 		expect(content(tags, "og:image:height")).toBe("630");
 		expect(content(tags, "twitter:card")).toBe("summary_large_image");
 	});
-	it("H4 asks for a small card and sends no image tags when the page has no image", () => {
-		const tags = pageMeta({ title: "Engines", description: "All", url: "https://example.com/" });
-		expect(content(tags, "og:image")).toBeUndefined();
-		expect(content(tags, "twitter:card")).toBe("summary");
+	it("H4 falls back to the site's card when the page has no image", () => {
+		const tags = pageMeta({ title: "Engines", description: "All", url: "http://localhost/" });
+		expect(content(tags, "og:image")).toBe(SITE_IMAGE);
+		expect(content(tags, "og:url")).toBe(`${SITE_ORIGIN}/`);
+		expect(content(tags, "twitter:card")).toBe("summary_large_image");
 	});
 	it("H2 shortens the description to the preview limit in both places", () => {
 		const tags = pageMeta({ ...page, description: "word ".repeat(100) });

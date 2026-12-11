@@ -1,0 +1,4 @@
+account_id        = "0123456789abcdef0123456789abcdef"
+workers_subdomain = "pavegy"
+worker_name       = "enginebay"
+allowed_emails    = ["you@example.com"]
