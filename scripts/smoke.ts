@@ -34,7 +34,7 @@ const EXPECTATIONS: ReadonlyArray<Expectation> = [
 	{ path: "/og.png", status: 200, type: "image/png" },
 	{ path: "/llms.txt", status: 200, contains: "/engines/13b-rew)", type: "text/plain" },
 	{ path: "/dev/gallery", status: 404 },
-	{ path: "/no-such-page", status: 404 },
+	{ path: "/no-such-page", status: 404, contains: '<meta name="robots" content="noindex"' },
 ];
 
 const { base, stop } = await startPreview(PORT);
