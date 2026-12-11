@@ -8,6 +8,7 @@
 	"cylinders": 4,
 	"numbering": "alternate",
 	"valvesPerCylinder": 4,
+	"follower": "rocker",
 	"boreMm": 86,
 	"strokeMm": 86,
 	"rodMm": 129.3,
@@ -65,7 +66,7 @@
 			"item": 7,
 			"name": "Timing chain",
 			"role": "valvetrain",
-			"stage": "belt",
+			"stage": "camdrive",
 			"qty": 1
 		},
 		{
@@ -80,14 +81,14 @@
 			"item": 9,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 4
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 16
 		},
 		{

@@ -11,6 +11,7 @@ import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
 import { buildRotary } from "./parts/rotary";
 import type { RotarySpec } from "./parts/rotary";
+import { valvetrain } from "./parts/valvetrain";
 import { drySump, vHeaders, valleyIntake } from "./parts/vee";
 import type { Build, Built, Part, PartName } from "./rig";
 import type { Role } from "./theme";
@@ -20,6 +21,8 @@ export type PistonSpec = {
 	cylinders: number;
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
+	valvesPerCylinder: number;
+	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	induction: "natural" | "turbo";
 	firingOrder: ReadonlyArray<number>;
@@ -47,8 +50,8 @@ const upright =
 	};
 
 const FLAT: Readonly<Record<PistonSpec["cooling"], ReadonlyArray<Builder>>> = {
-	air: [crankcase, crankshaft, cylinders, camHousings, intake, exhaust, cooling],
-	water: [crankcase, crankshaft, cylinders, camHousings, intake, headers, accessories],
+	air: [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, exhaust, cooling],
+	water: [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, headers, accessories],
 };
 
 const INLINE_EXHAUST: Readonly<Record<PistonSpec["induction"], Builder>> = {
@@ -61,6 +64,7 @@ const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	crankshaft,
 	cylinders,
 	camHousings,
+	valvetrain,
 	sideIntake,
 	INLINE_EXHAUST[spec.induction],
 	upright(accessories),
@@ -72,6 +76,7 @@ const VEE: ReadonlyArray<Builder> = [
 	crankshaft,
 	cylinders,
 	camHousings,
+	valvetrain,
 	valleyIntake,
 	vHeaders,
 	accessories,
@@ -133,6 +138,8 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 		places,
 		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
 		boreMm: spec.boreMm,
+		valvesPerCylinder: spec.valvesPerCylinder,
+		follower: spec.follower,
 		cooling: spec.cooling,
 		surface,
 	};

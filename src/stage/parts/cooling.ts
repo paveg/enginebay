@@ -268,15 +268,15 @@ export const accessories = (b: Build): Built => {
 		merged(
 			[
 				bake(
-					new CylinderGeometry(0.36, 0.36, 0.7, 40),
-					[pulley - 0.5, ALTERNATOR.y, ALTERNATOR.z],
+					new CylinderGeometry(0.36, 0.36, 0.46, 40),
+					[pulley - 0.38, ALTERNATOR.y, ALTERNATOR.z],
 					ALONG_X,
 				),
 				...Array.from({ length: 10 }, (_, i) => {
 					const a = (i / 10) * Math.PI * 2;
 					return bake(
-						new RoundedBoxGeometry(0.62, 0.04, 0.06, 1, 0.015),
-						[pulley - 0.5, ALTERNATOR.y + Math.cos(a) * 0.37, ALTERNATOR.z + Math.sin(a) * 0.37],
+						new RoundedBoxGeometry(0.4, 0.04, 0.06, 1, 0.015),
+						[pulley - 0.38, ALTERNATOR.y + Math.cos(a) * 0.37, ALTERNATOR.z + Math.sin(a) * 0.37],
 						[a, 0, 0],
 					);
 				}),

@@ -8,6 +8,7 @@
 	"cooling": "water",
 	"cylinders": 10,
 	"valvesPerCylinder": 4,
+	"follower": "rocker",
 	"boreMm": 88,
 	"strokeMm": 79,
 	"rodMm": 140,
@@ -60,25 +61,32 @@
 			"item": 6,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 4
 		},
 		{
 			"item": 7,
-			"name": "Rocker arm, diamond-like coated",
+			"name": "Timing chain",
 			"role": "valvetrain",
-			"stage": "cam",
-			"qty": 40
+			"stage": "camdrive",
+			"qty": 2
 		},
 		{
 			"item": 8,
-			"name": "Titanium valve",
+			"name": "Rocker arm, diamond-like coated",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 40
 		},
 		{
 			"item": 9,
+			"name": "Titanium valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 40
+		},
+		{
+			"item": 10,
 			"name": "Cylinder head",
 			"role": "head",
 			"section": "head",
@@ -86,7 +94,7 @@
 			"qty": 2
 		},
 		{
-			"item": 10,
+			"item": 11,
 			"name": "Cylinder bore",
 			"role": "case",
 			"section": "cylinder",
@@ -94,7 +102,7 @@
 			"qty": 10
 		},
 		{
-			"item": 11,
+			"item": 12,
 			"name": "Piston",
 			"role": "piston",
 			"section": "piston",
@@ -102,7 +110,7 @@
 			"qty": 10
 		},
 		{
-			"item": 12,
+			"item": 13,
 			"name": "Titanium connecting rod",
 			"role": "rod",
 			"section": "rod",
@@ -111,7 +119,7 @@
 			"note": "Light titanium rods help the engine reach its 9,000 rpm redline."
 		},
 		{
-			"item": 13,
+			"item": 14,
 			"name": "Crankshaft, five throws",
 			"role": "crank",
 			"section": "crank",
@@ -119,7 +127,7 @@
 			"qty": 1
 		},
 		{
-			"item": 14,
+			"item": 15,
 			"name": "Aluminium block",
 			"role": "case",
 			"section": "case",
@@ -127,7 +135,7 @@
 			"qty": 1
 		},
 		{
-			"item": 15,
+			"item": 16,
 			"name": "Dry-sump pan and scavenge pumps",
 			"role": "oil",
 			"stage": "sump",
@@ -135,21 +143,21 @@
 			"note": "A dry sump lets the engine sit low and keeps oil fed in hard corners."
 		},
 		{
-			"item": 16,
+			"item": 17,
 			"name": "Oil tank",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
 		},
 		{
-			"item": 17,
+			"item": 18,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
 			"qty": 1
 		},
 		{
-			"item": 18,
+			"item": 19,
 			"name": "Equal-length headers",
 			"role": "exhaust",
 			"stage": "exhaust",
