@@ -132,4 +132,20 @@ describe("stage balloons (src/lib/balloons)", () => {
 			[[50, 10]],
 		]);
 	});
+
+	it("BL4 lets two balloons sit exactly one balloon apart", () => {
+		const field = { width: 400, height: 400, radius: 10, reach: 20, gap: 0, rings: 1 };
+		expect(
+			placeBalloons(
+				[
+					[200, 100],
+					[200, 80],
+				],
+				field,
+			),
+		).toEqual([
+			[200, 80],
+			[200, 60],
+		]);
+	});
 });
