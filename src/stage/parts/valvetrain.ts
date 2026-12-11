@@ -31,13 +31,13 @@ export const valvetrain = (b: Build): Built => {
 	const stagger = 0.12 * bore;
 	const lanes = [pitch, -pitch];
 	const camYs = twin ? lanes : [0];
-	const nose = -(span(b.places) + 0.7);
+	const nose = span(b.places) + 0.7;
 	const spins: Array<Group> = [];
 	const parts = banksOf(b.places).flatMap((s): Array<Part> => {
 		const xs = onBank(b.places, s);
 		const camZ = s * at(CAM_Z);
-		const front = nose - (s === 1 ? 0 : CHAIN_GAP);
-		const rear = Math.max(...xs) + bore * 0.6;
+		const front = nose + (s === 1 ? 0 : CHAIN_GAP);
+		const rear = Math.min(...xs) - bore * 0.6;
 
 		const shafts = part("camshaft", [0, 0.35, s * 5.2], s);
 		for (const y of camYs) {
@@ -47,7 +47,7 @@ export const valvetrain = (b: Build): Built => {
 			spins.push(spin);
 			const pieces = [
 				bake(
-					new CylinderGeometry(0.035, 0.035, rear - front, 16),
+					new CylinderGeometry(0.035, 0.035, front - rear, 16),
 					[(rear + front) / 2, 0, 0],
 					ALONG_X,
 				),
@@ -77,7 +77,7 @@ export const valvetrain = (b: Build): Built => {
 			merged(pieces, surface.machined, spin);
 		}
 
-		const drive = part("camdrive", [-1.8, 0, s * 3.2], s);
+		const drive = part("camdrive", [1.8, 0, s * 3.2], s);
 		const top = Math.max(...camYs) + SPROCKET_R;
 		const loop = new CatmullRomCurve3(
 			[
