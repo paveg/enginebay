@@ -42,7 +42,7 @@ const model = (cards: Array<Card>): Array<Row> => {
 
 describe("register laws", () => {
 	oracle({
-		id: "RL1",
+		id: "RG1",
 		law: "lists flat, inline, V, then rotary, oldest first, numbering sheets 1..n down the list",
 		histories,
 		run: (h) => flatten(register(h)),
@@ -64,7 +64,7 @@ describe("register laws", () => {
 	});
 
 	oracle({
-		id: "RL2",
+		id: "RG2",
 		law: "holds one group per layout present, never an empty one",
 		histories,
 		run: (h) => register(h).map((g) => [g.layout, g.entries.length] as const),
@@ -82,7 +82,7 @@ describe("register laws", () => {
 		],
 	});
 
-	it("RL3 hands back the very engine objects it was given", () => {
+	it("RG3 hands back the very engine objects it was given", () => {
 		const a = { layout: "v" as const, years: { from: 2010 } };
 		expect(register([a])[0]?.entries[0]?.engine).toBe(a);
 	});
