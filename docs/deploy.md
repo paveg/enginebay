@@ -34,15 +34,16 @@ the 1Password CLI `op`. Without `op`, the scripts keep secrets in the git-ignore
 mise install
 
 # 1. Tokens: one for OpenTofu, one for deploys, and the state passphrase.
-#    Borrow a token with "Account API Tokens Edit", such as asset-dashboard's tofu token.
+#    The token below is a one-off bootstrap: create it in the dashboard (My Profile → API Tokens,
+#    permission "Account API Tokens Edit" on this account), run the script, then delete it.
+#    The script stores enginebay's own tokens and passphrase in the 1Password vault "enginebay".
 CLOUDFLARE_ACCOUNT_ID=<id> CLOUDFLARE_API_TOKEN=<token with API Tokens Edit> \
   infra/scripts/create-tokens.sh
 
 # 2. Access before launch, and Web Analytics.
 cp infra/terraform.tfvars.example infra/terraform.tfvars
-#    Fill in account_id and allowed_emails (plan refuses the example values). With asset-dashboard
-#    on the same account, copy its lines, identity_provider_ids included for Google-only sign-in:
-grep -E '^(account_id|allowed_emails|identity_provider_ids)' ../asset-dashboard/infra/terraform.tfvars
+#    Fill in account_id (bunx wrangler whoami) and allowed_emails; plan refuses the example values.
+#    identity_provider_ids (optional) limits the Access sign-in to those login methods.
 infra/scripts/tofu.sh init
 infra/scripts/tofu.sh apply
 
