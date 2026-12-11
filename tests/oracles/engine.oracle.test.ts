@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
 import {
+	bindUnits,
 	displacementCc,
 	formatMm,
 	formatRatio,
@@ -166,6 +167,39 @@ describe("engine maths (src/lib/engine)", () => {
 		calibrations: [
 			{ name: "digits for small counts", corrupt: (e, n) => (n <= 20 ? String(n) : e) },
 			{ name: "lower case", corrupt: (e) => e.toLowerCase() + (/\d/.test(e) ? "x" : "") },
+		],
+	});
+	const phrases = fc.array(
+		fc.oneof(
+			fc.constantFrom("a", "bore", "at", "of", "mm", "cc", "rpm", "mmHg", "ccs", "·"),
+			fc.integer({ min: 0, max: 9999 }).map(String),
+		),
+		{ maxLength: 8 },
+	);
+
+	oracle({
+		id: "EL8",
+		law: "a number never wraps away from its mm, cc or rpm, and no line starts with a separator dot",
+		histories: phrases,
+		run: (words) => bindUnits(words.join(" ")),
+		model: (words) =>
+			words
+				.map((w, i) =>
+					i > 0 &&
+					(w === "·" || (["mm", "cc", "rpm"].includes(w) && /\d$/.test(words[i - 1] ?? "")))
+						? `\u00a0${w}`
+						: i > 0
+							? ` ${w}`
+							: w,
+				)
+				.join(""),
+		calibrations: [
+			{ name: "plain spaces kept", corrupt: (_e, words) => words.join(" ") },
+			{ name: "a dot left free to start a line", corrupt: (e) => e.replaceAll("\u00a0·", " ·") },
+			{
+				name: "a unit bound inside a longer word",
+				corrupt: (e) => e.replaceAll(/(\d) (mmHg|ccs)/g, "$1\u00a0$2"),
+			},
 		],
 	});
 });

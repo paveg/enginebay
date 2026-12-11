@@ -39,6 +39,11 @@
 	gap: var(--space-6);
 }
 
+.trait {
+	display: inline-block;
+	text-wrap: balance;
+}
+
 .word {
 	white-space: nowrap;
 }
@@ -145,5 +150,11 @@
 		padding-bottom: var(--space-6);
 		overflow-y: auto;
 		overscroll-behavior: contain;
+	}
+}
+
+@media (max-width: 24em) {
+	.display {
+		font-size: var(--text-heading);
 	}
 }

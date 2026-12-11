@@ -1,4 +1,4 @@
-import { spelledCount } from "../src/lib/engine";
+import { bindUnits, spelledCount } from "../src/lib/engine";
 import { EngineIndex, EngineIndexMark, Stack, TitleBlock } from "../src/ui";
 import styles from "./index.module.css";
 import type { Props } from "./index.server";
@@ -22,7 +22,7 @@ const HomePage = ({ total, groups }: Props) => (
 				<TitleBlock
 					rows={[
 						{ label: "Register", value: `${total} engines` },
-						{ label: "Layouts", value: groups.map((g) => g.title).join(" · ") },
+						{ label: "Layouts", value: bindUnits(groups.map((g) => g.title).join(" · ")) },
 						{ label: "Units", value: "mm" },
 						{ label: "Source", value: "Published figures" },
 					]}

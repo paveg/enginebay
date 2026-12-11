@@ -16,7 +16,7 @@ import {
 	Stack,
 	TitleBlock,
 } from "../../src/ui";
-import { formatMm, formatRatio, layoutLabel, yearRange } from "../../src/lib/engine";
+import { bindUnits, formatMm, formatRatio, layoutLabel, yearRange } from "../../src/lib/engine";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
@@ -91,8 +91,8 @@ const pistonRows = (engine: PistonEngine) => {
 		layout: `${layoutLabel(engine)}${angle}`,
 		rows: [
 			{
-				label: "Bore × stroke",
-				value: `${formatMm(engine.boreMm)} × ${formatMm(engine.strokeMm)} mm`,
+				label: "Bore\u00a0×\u00a0stroke",
+				value: `${formatMm(engine.boreMm)}\u00a0×\u00a0${formatMm(engine.strokeMm)}\u00a0mm`,
 			},
 			{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
 			{ label: "Rod", value: `${formatMm(engine.rodMm)} mm${est("rodMm")}` },
@@ -105,10 +105,28 @@ const rotaryRows = (engine: RotaryEngine) => ({
 	rows: [
 		{
 			label: "Rotor",
-			value: `R ${formatMm(engine.radiusMm)} · e ${formatMm(engine.eccentricityMm)} · ${formatMm(engine.rotorWidthMm)} mm wide`,
+			value: `R\u00a0${formatMm(engine.radiusMm)}\u00a0· e\u00a0${formatMm(engine.eccentricityMm)}\u00a0· ${formatMm(engine.rotorWidthMm)}\u00a0mm\u00a0wide`,
 		},
 	],
 });
+
+const Traits = ({ name }: { name: string }) => {
+	const traits = name.split(" · ");
+	return traits.map((trait, i) => (
+		<span key={trait}>
+			<span className={styles.trait}>
+				{trait.split(" ").map((word, w) => (
+					<span key={word}>
+						{w > 0 ? " " : ""}
+						<span className={styles.word}>{word}</span>
+					</span>
+				))}
+				{i < traits.length - 1 ? "\u00a0·" : ""}
+			</span>
+			{i < traits.length - 1 ? " " : ""}
+		</span>
+	));
+};
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -127,18 +145,10 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.code}
 						</p>
 						<h1 className={styles.display}>
-							{engine.name
-								.replaceAll(" · ", "\u00a0· ")
-								.split(" ")
-								.map((word, i) => (
-									<span key={word}>
-										{i > 0 ? " " : ""}
-										<span className={styles.word}>{word}</span>
-									</span>
-								))}
+							<Traits name={engine.name} />
 						</h1>
 					</div>
-					<p className={styles.lead}>{engine.summary}</p>
+					<p className={styles.lead}>{bindUnits(engine.summary)}</p>
 				</div>
 				<p className={styles.eyebrow}>01 · Section</p>
 				<figure className={styles.figure}>
@@ -150,7 +160,7 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 					{engine.layout !== "rotary" && engine.estimated.includes("rodMm") ? (
 						<figcaption className={styles.caption}>
 							Note: connecting rod length is unpublished; drawn at an estimated{" "}
-							{formatMm(engine.rodMm)} mm.
+							{`${formatMm(engine.rodMm)}\u00a0mm.`}
 						</figcaption>
 					) : null}
 				</figure>

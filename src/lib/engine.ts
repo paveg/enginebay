@@ -55,3 +55,6 @@ const SMALL = [
 ] as const;
 
 export const spelledCount = (n: number): string => SMALL[n] ?? String(n);
+
+export const bindUnits = (text: string): string =>
+	text.replaceAll(/(\d) (mm|cc|rpm)\b/g, "$1\u00a0$2").replaceAll(" ·", "\u00a0·");
