@@ -1,71 +1,92 @@
-# enginebay
+<div align="center">
+    <a href="https://enginebay.pavegy.workers.dev"><img src="public/og.png" alt="enginebay: an inspection sheet with the section drawing of a flat six" width="640"></a>
+    <h1>enginebay</h1>
+</div>
 
-[![CI](https://github.com/paveg/enginebay/actions/workflows/ci.yml/badge.svg)](https://github.com/paveg/enginebay/actions/workflows/ci.yml)
-[![Node 26](https://img.shields.io/badge/node-26-5fa04e?logo=nodedotjs&logoColor=white)](.node-version)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<p align="center">
+    <a href="https://github.com/paveg/enginebay/actions/workflows/ci.yml"><img src="https://github.com/paveg/enginebay/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/paveg/enginebay/actions/workflows/deploy.yml"><img src="https://github.com/paveg/enginebay/actions/workflows/deploy.yml/badge.svg" alt="Deploy"></a>
+    <a href=".node-version"><img src="https://img.shields.io/badge/node-26-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 26"></a>
+    <a href="https://workers.cloudflare.com"><img src="https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers"></a>
+    <a href="https://enginebay.pavegy.workers.dev/llms.txt"><img src="https://img.shields.io/badge/llms.txt-available-2346c8" alt="llms.txt"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
+
+<div align="center">
+    <img src="docs/images/exploded.png" alt="The 2JZ-GTE coming apart in 3D next to its numbered parts list">
+</div>
 
 > Real engines, drawn from their published dimensions and taken apart one part at a time.
 
-[![enginebay: an inspection sheet with the section drawing of a flat six](public/og.png)](https://enginebay.pavegy.workers.dev)
+## Open it
 
 **<https://enginebay.pavegy.workers.dev>**
 
-Each engine is a set of inspection sheets: a section drawing dimensioned from its bore and stroke,
-a 3D model you scroll apart part by part, and a numbered parts list that matches the drawing.
+Every engine is a set of three inspection sheets:
 
-| Layout | Engines         |
-| ------ | --------------- |
-| Flat   | 993, FA20       |
-| Inline | 2JZ-GTE, 1FZ-FE |
-| V      | 1LR-GUE         |
-| Rotary | 13B-REW         |
+1. **Overview**: a section drawn to scale from bore, stroke and rod length, with its title block.
+2. **Assembly**: the engine in 3D. Scroll, and it comes apart along the lines its parts were fitted on.
+3. **Parts**: a numbered list that matches the balloons on the drawing and lights the part in 3D.
 
-## Add an engine
+## Engines
 
-An engine is one JSON file. The site draws everything else from it: the section drawing, the 3D
-stage, the title block, the parts list.
+| Layout | Engine                                                           | Displacement | Years     |
+| ------ | ---------------------------------------------------------------- | -----------: | --------- |
+| Flat   | [993](https://enginebay.pavegy.workers.dev/engines/flat-six-993) |     3,600 cc | 1993–1998 |
+| Flat   | [FA20](https://enginebay.pavegy.workers.dev/engines/fa20)        |     1,998 cc | 2012–2020 |
+| Inline | [2JZ-GTE](https://enginebay.pavegy.workers.dev/engines/2jz-gte)  |     2,997 cc | 1991–2005 |
+| Inline | [1FZ-FE](https://enginebay.pavegy.workers.dev/engines/1fz-fe)    |     4,477 cc | 1992–2008 |
+| V      | [1LR-GUE](https://enginebay.pavegy.workers.dev/engines/1lr-gue)  |     4,805 cc | 2010–2012 |
+| Rotary | [13B-REW](https://enginebay.pavegy.workers.dev/engines/13b-rew)  |     1,308 cc | 1992–2002 |
 
-```json
-{
-	"slug": "flat-six-993",
-	"layout": "flat",
-	"cylinders": 6,
-	"boreMm": 100,
-	"strokeMm": 76.4,
-	"rodMm": 127,
-	"firingOrder": [1, 6, 2, 4, 3, 5]
-}
-```
-
-`src/engines/schema.ts` (valibot) checks every file at build time: a firing order that repeats a
-cylinder, a rod shorter than the crank throw or a file named after the wrong slug fails the build.
+<div align="center">
+    <img src="docs/images/register.png" alt="The register of drawings: one sheet per engine, grouped by layout">
+</div>
 
 ## Features
 
-- 📐 **Drawn from data**: section drawings and dimension lines computed from bore, stroke and rod length
+- 📐 **Drawn from data**: section drawings and dimension lines computed from each engine's figures
 - 🧩 **3D on paper**: three.js clay parts with ink outlines, lazy-loaded so the sheet paints first
-- 🧪 **Maths that checks itself**: law tests against a naive model, mutation testing with a 95% gate
-- 📦 **Light pages**: every page prerendered; JS weighed per page on each build
-- 🔎 **Link previews and search**: Open Graph card, `sitemap.xml`, `robots.txt`; previews are `noindex`
+- 🔢 **One numbering**: drawing balloons, 3D parts and the parts list share item numbers
+- 🧪 **Maths that checks itself**: law tests against naive models, mutation testing with a 95% gate
+- 📦 **Light pages**: every page prerendered; browser JS weighed per page on each build
+- 🤖 **Readable by machines**: [`/llms.txt`](https://enginebay.pavegy.workers.dev/llms.txt), `sitemap.xml`, Open Graph cards
 - 📊 **Cookieless analytics**: Cloudflare Web Analytics, production only
 - 🚀 **Preview per pull request**: CI deploys green `main`; every PR gets its own URL
 
-## Setup
+## Add an engine
+
+An engine is one JSON file in [`engines/`](engines). The site draws everything else from it.
+
+```json
+{
+	"slug": "2jz-gte",
+	"name": "Twin-turbo straight six",
+	"code": "2JZ-GTE",
+	"layout": "inline",
+	"cylinders": 6,
+	"boreMm": 86,
+	"strokeMm": 86,
+	"rodMm": 142,
+	"firingOrder": [1, 5, 3, 6, 2, 4],
+	"years": { "from": 1991, "to": 2005 }
+}
+```
+
+[`src/engines/schema.ts`](src/engines/schema.ts) (valibot) checks every file at build time: a firing
+order that repeats a cylinder, a rod shorter than the crank throw or a file named after the wrong
+slug fails the build.
+
+## Development
 
 ```sh
 mise install   # Node, Bun, OpenTofu, actionlint, similarity-ts
 bun install
-bun run dev
+bun run dev    # http://localhost:5173, design system at /dev/gallery
 ```
-
-Open <http://localhost:5173>, and <http://localhost:5173/dev/gallery> for the design system.
-
-## Commands
 
 | Command            | What it does                                                           |
 | ------------------ | ---------------------------------------------------------------------- |
-| `bun run dev`      | Dev server                                                             |
 | `bun run check`    | Format, type-aware lint with the `app/*` rules, and the type check     |
 | `bun run test`     | Unit, law and lint-rule tests (`bun run coverage`: 100% on pure logic) |
 | `bun run mutation` | Mutation testing of `src/lib` and `src/engines`; fails under 95%       |
@@ -73,7 +94,8 @@ Open <http://localhost:5173>, and <http://localhost:5173/dev/gallery> for the de
 | `bun run budget`   | Browser JS per page (gzip)                                             |
 | `bun run smoke`    | Serves the build in workerd and checks every route                     |
 
-## Layout
+<details>
+<summary><strong>Project layout</strong></summary>
 
 ```text
 engines/       one JSON file per engine
@@ -82,13 +104,26 @@ src/lib/       pure maths and site rules (law + mutation tested)
 src/stage/     the three.js stage and its parts library
 src/ui/        the inspection-sheet design system
 pages/         index and /engines/[slug], prerendered (output: "static")
-routes/        /api/health, /robots.txt, /sitemap.xml
+routes/        /api/health, /llms.txt, /robots.txt, /sitemap.xml
 infra/         OpenTofu: Cloudflare Access before launch, Web Analytics
 ```
 
+</details>
+
+## Stack
+
+| Layer       | Tools                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| **Site**    | [Void](https://void.cloud) (React pages, `output: "static"`), [Base UI](https://base-ui.com)      |
+| **3D**      | [three.js](https://threejs.org)                                                                   |
+| **Data**    | [valibot](https://valibot.dev)                                                                    |
+| **Tooling** | [Vite+](https://viteplus.dev), Bun, [mise](https://mise.jdx.dev)                                  |
+| **Testing** | Vitest, [fast-check](https://fast-check.dev), [mizchi/mutator](https://github.com/mizchi/mutator) |
+| **Hosting** | Cloudflare Workers, [OpenTofu](https://opentofu.org)                                              |
+
 ## Documentation
 
-- [docs/deploy.md](docs/deploy.md): first deploy, previews, launch
+- [docs/deploy.md](docs/deploy.md): deploys, previews, first deploy, launch
 - [docs/law-tests.md](docs/law-tests.md): writing law tests
 
 ## Disclaimer
