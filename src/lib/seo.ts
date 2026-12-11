@@ -9,9 +9,7 @@ export type EngineFacts = {
 	displacementCc: number;
 	compression: number;
 	years: { from: number; to: number };
-	boreMm?: number;
-	strokeMm?: number;
-	firingOrder?: ReadonlyArray<number>;
+	piston?: { boreMm: number; strokeMm: number; firingOrder: ReadonlyArray<number> };
 };
 
 export const engineTitle = (e: Pick<EngineFacts, "code" | "name">): string =>
@@ -20,11 +18,9 @@ export const engineTitle = (e: Pick<EngineFacts, "code" | "name">): string =>
 const specs = (e: EngineFacts): Array<string> => [
 	e.layout,
 	`${e.displacementCc.toLocaleString("en")} cc`,
-	...(e.boreMm === undefined || e.strokeMm === undefined
-		? []
-		: [`bore ${e.boreMm} × stroke ${e.strokeMm} mm`]),
+	...(e.piston === undefined ? [] : [`bore ${e.piston.boreMm} × stroke ${e.piston.strokeMm} mm`]),
 	`${e.compression}:1`,
-	...(e.firingOrder === undefined ? [] : [`firing order ${e.firingOrder.join("-")}`]),
+	...(e.piston === undefined ? [] : [`firing order ${e.piston.firingOrder.join("-")}`]),
 ];
 
 export const engineDescription = (e: EngineFacts): string =>
@@ -52,7 +48,7 @@ export const engineGraph = (e: EngineFacts) => ({
 				{ "@type": "ListItem", position: 2, name: e.code, item: enginePath(e.slug) },
 			],
 		},
-	],
+	] as const,
 });
 
 export const indexGraph = (

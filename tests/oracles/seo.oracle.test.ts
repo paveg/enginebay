@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
 import { SITE_ORIGIN } from "../../src/lib/site";
-import { engineDescription, engineTitle, indexGraph, jsonLd } from "../../src/lib/seo";
+import { engineDescription, engineGraph, engineTitle, indexGraph, jsonLd } from "../../src/lib/seo";
 import type { EngineFacts } from "../../src/lib/seo";
 import { oracle } from "./oracle";
 
@@ -39,7 +39,7 @@ const facts: fc.Arbitrary<EngineFacts> = fc
 		years: fc.constant({ from: 1990, to: 2000 }),
 		piston: fc.option(piston, { nil: undefined }),
 	})
-	.map(({ piston: p, ...rest }) => ({ ...rest, ...p }));
+	.map(({ piston: p, ...rest }) => (p === undefined ? rest : { ...rest, piston: p }));
 
 const thousands = (n: number): string => {
 	const digits = String(n);
@@ -73,12 +73,13 @@ describe("seo laws", () => {
 		run: (h) => engineDescription(h),
 		model: (h) => {
 			let out = `${h.code} specs: ${h.layout}, ${thousands(h.displacementCc)} cc`;
-			if (h.boreMm !== undefined && h.strokeMm !== undefined) {
-				out += `, bore ${h.boreMm} × stroke ${h.strokeMm} mm`;
+			const p = h.piston;
+			if (p) {
+				out += `, bore ${p.boreMm} × stroke ${p.strokeMm} mm`;
 			}
 			out += `, ${h.compression}:1`;
-			if (h.firingOrder !== undefined) {
-				out += `, firing order ${h.firingOrder.map(String).join("-")}`;
+			if (p) {
+				out += `, firing order ${p.firingOrder.map(String).join("-")}`;
 			}
 			return `${out}. ${h.summary}`;
 		},
@@ -110,6 +111,37 @@ describe("seo laws", () => {
 		calibrations: [
 			{ name: "numbered from 0", corrupt: (e) => e.map(([p, u, n]) => [p - 1, u, n] as const) },
 			{ name: "relative URLs", corrupt: (e) => e.map(([p, , n]) => [p, "/x", n] as const) },
+		],
+	});
+
+	oracle({
+		id: "SEL4",
+		law: "an engine page's article and breadcrumb both point at its own URL, titled by its code",
+		histories: facts,
+		run: (h) => {
+			const [article, crumbs] = engineGraph(h)["@graph"];
+			return {
+				headline: article.headline,
+				url: article.url,
+				description: article.description,
+				trail: crumbs.itemListElement.map((i) => [i.position, i.name, i.item] as const),
+			};
+		},
+		model: (h) => ({
+			headline: `${h.code} engine: ${h.name}`,
+			url: SITE_ORIGIN + "/engines/" + h.slug,
+			description: engineDescription(h),
+			trail: [
+				[1, "Engines", SITE_ORIGIN + "/"] as const,
+				[2, h.code, SITE_ORIGIN + "/engines/" + h.slug] as const,
+			],
+		}),
+		calibrations: [
+			{ name: "the name as headline", corrupt: (e, h) => ({ ...e, headline: h.name }) },
+			{
+				name: "a breadcrumb to the index only",
+				corrupt: (e) => ({ ...e, trail: e.trail.slice(0, 1) }),
+			},
 		],
 	});
 });

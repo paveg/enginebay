@@ -48,9 +48,11 @@ const facts = (engine: Engine, displacementCc: number): EngineFacts => ({
 		? { layout: `${engine.rotors}-rotor rotary` }
 		: {
 				layout: `${LAYOUT[engine.layout]}-${engine.cylinders}`,
-				boreMm: engine.boreMm,
-				strokeMm: engine.strokeMm,
-				firingOrder: engine.firingOrder,
+				piston: {
+					boreMm: engine.boreMm,
+					strokeMm: engine.strokeMm,
+					firingOrder: engine.firingOrder,
+				},
 			}),
 });
 
