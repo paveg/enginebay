@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, parseEngines } from "../src/engines";
+import { pinDeg, vLayout } from "../src/lib/cylinders";
 import { displacementCc } from "../src/lib/engine";
 
 const valid = structuredClone(findEngine("flat-six-993"));
@@ -40,6 +41,16 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(findEngine("2jz-gte")?.induction).toBe("turbo");
 	});
 
+	it("E12 gives the 1LR-GUE its published 4,805 cc and an even-firing crank of five throws", () => {
+		const e = findEngine("1lr-gue");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(4805);
+		expect(e?.bankAngleDeg).toBe(72);
+		expect(e?.estimated).toEqual(["firingOrder", "rodMm"]);
+		const places = e ? vLayout(e.cylinders, e.firingOrder, e.boreMm, e.numbering, 72) : [];
+		expect(new Set(places.map((p) => Math.round(pinDeg(p)))).size).toBe(5);
+		expect(findEngine("fa20")?.estimated).toEqual([]);
+	});
+
 	it.each([
 		["a firing order that repeats a cylinder", { firingOrder: [1, 1, 2, 4, 3, 5] }, "firingOrder"],
 		["years that run backwards", { years: { from: 1998, to: 1993 } }, "years.from"],
@@ -55,6 +66,8 @@ describe("engine definitions (engines/*.json)", () => {
 			"item",
 		],
 		["an unknown key", { colour: "red" }, "colour"],
+		["a V engine with no bank angle", { layout: "v" }, "bankAngleDeg"],
+		["a bank angle on a flat engine", { bankAngleDeg: 72 }, "bankAngleDeg"],
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
 		["a slug with trailing junk", { slug: "flat-six!" }, "slug"],
@@ -92,7 +105,7 @@ describe("engine definitions (engines/*.json)", () => {
 
 	it.each([
 		{ layout: "inline" },
-		{ layout: "v" },
+		{ layout: "v", bankAngleDeg: 60 },
 		{ cooling: "water" },
 		{ years: { from: 1993, to: 1993 } },
 		{

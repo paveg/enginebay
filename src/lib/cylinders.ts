@@ -6,6 +6,7 @@ export type CylinderPlace = {
 	alongMm: number;
 	phaseDeg: number;
 	fireAtDeg: number;
+	tiltDeg: number;
 };
 
 export type Numbering = "halves" | "alternate";
@@ -19,31 +20,69 @@ const mod = (a: number, m: number) => ((a % m) + m) % m;
 
 const OPPOSITE_DEG = 180;
 
+export const V_OFFSET_PER_PITCH = 0.2;
+
+type Paired = {
+	offsetPerPitch: number;
+	firstBank: Bank;
+	tiltDeg: (bank: Bank) => number;
+};
+
+const paired =
+	({ offsetPerPitch, firstBank, tiltDeg }: Paired) =>
+	(
+		cylinders: number,
+		firingOrder: ReadonlyArray<number>,
+		boreMm: number,
+		numbering: Numbering,
+	): ReadonlyArray<CylinderPlace> => {
+		const perBank = cylinders / 2;
+		const pitch = boreMm * PITCH_PER_BORE;
+		const offset = pitch * offsetPerPitch;
+		return Array.from({ length: cylinders }, (_, i) => {
+			const n = i + 1;
+			const alternate = numbering === "alternate";
+			const first = alternate ? i % 2 === 0 : i < perBank;
+			const bank: Bank = first ? firstBank : firstBank === 1 ? -1 : 1;
+			const slot = alternate ? Math.floor(i / 2) : i % perBank;
+			const fireAtDeg = (firingOrder.indexOf(n) * 720) / cylinders;
+			return {
+				n,
+				bank,
+				alongMm: (slot - (perBank - 1) / 2) * pitch - (bank * offset) / 2,
+				phaseDeg: (fireAtDeg + (bank === 1 ? 0 : OPPOSITE_DEG)) % 360,
+				fireAtDeg,
+				tiltDeg: tiltDeg(bank),
+			};
+		});
+	};
+
+const flat = paired({ offsetPerPitch: BANK_OFFSET_PER_PITCH, firstBank: 1, tiltDeg: () => 0 });
+
 export const flatLayout = (
 	cylinders: number,
 	firingOrder: ReadonlyArray<number>,
 	boreMm: number,
 	numbering: Numbering = "halves",
-): ReadonlyArray<CylinderPlace> => {
-	const perBank = cylinders / 2;
-	const pitch = boreMm * PITCH_PER_BORE;
-	const offset = pitch * BANK_OFFSET_PER_PITCH;
-	return Array.from({ length: cylinders }, (_, i) => {
-		const n = i + 1;
-		const alternate = numbering === "alternate";
-		const first = alternate ? i % 2 === 0 : i < perBank;
-		const bank: Bank = first ? 1 : -1;
-		const slot = alternate ? Math.floor(i / 2) : i % perBank;
-		const fireAtDeg = (firingOrder.indexOf(n) * 720) / cylinders;
-		return {
-			n,
-			bank,
-			alongMm: (slot - (perBank - 1) / 2) * pitch - (bank * offset) / 2,
-			phaseDeg: (fireAtDeg + (bank === 1 ? 0 : OPPOSITE_DEG)) % 360,
-			fireAtDeg,
-		};
-	});
-};
+): ReadonlyArray<CylinderPlace> => flat(cylinders, firingOrder, boreMm, numbering);
+
+export const vLayout = (
+	cylinders: number,
+	firingOrder: ReadonlyArray<number>,
+	boreMm: number,
+	numbering: Numbering,
+	bankAngleDeg: number,
+): ReadonlyArray<CylinderPlace> =>
+	paired({
+		offsetPerPitch: V_OFFSET_PER_PITCH,
+		firstBank: -1,
+		tiltDeg: (bank) => -bank * (90 - bankAngleDeg / 2),
+	})(cylinders, firingOrder, boreMm, numbering);
+
+export const pinDeg = (place: CylinderPlace): number => mod(place.phaseDeg - place.tiltDeg, 360);
+
+export const axisDeg = (place: CylinderPlace): number =>
+	mod((place.bank === 1 ? 0 : OPPOSITE_DEG) - place.tiltDeg, 360);
 
 export type PistonPose = { pinRadialMm: number; pinLateralMm: number; reachMm: number };
 
@@ -77,6 +116,7 @@ export const inlineLayout = (
 			alongMm: (i - (cylinders - 1) / 2) * pitch,
 			phaseDeg: fireAtDeg % 360,
 			fireAtDeg,
+			tiltDeg: 0,
 		};
 	});
 };

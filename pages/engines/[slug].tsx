@@ -10,7 +10,10 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
 	);
 	const legend = engine.parts.filter((p) => p.section !== undefined);
-	const single = engine.layout === "inline";
+	const single = engine.layout !== "flat";
+	const est = (field: "firingOrder" | "rodMm") =>
+		engine.estimated.includes(field) ? " (estimated)" : "";
+	const angle = engine.bankAngleDeg === undefined ? "" : ` at ${engine.bankAngleDeg}°`;
 	const drawingLabel = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
 	return (
 		<Stack gap={8}>
@@ -59,7 +62,7 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 						rows={[
 							{
 								label: "Engine",
-								value: `${LAYOUT[engine.layout]} ${engine.cylinders}, ${COOLING[engine.cooling]}`,
+								value: `${LAYOUT[engine.layout]} ${engine.cylinders}${angle}, ${COOLING[engine.cooling]}`,
 							},
 							{
 								label: "Type",
@@ -67,7 +70,8 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 							},
 							{ label: "Years", value: `${engine.years.from}–${engine.years.to}` },
 							{ label: "Compression", value: `${engine.compression} : 1` },
-							{ label: "Firing", value: engine.firingOrder.join("-") },
+							{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
+							{ label: "Rod", value: `${engine.rodMm} mm${est("rodMm")}` },
 						]}
 					/>
 				</div>

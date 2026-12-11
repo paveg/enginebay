@@ -1,5 +1,7 @@
 import { CylinderGeometry, Group, MathUtils, Shape } from "three";
 import { ALONG_X, bake, extrude, hex, hole, lathe, merged, toYZ } from "../kit";
+import { PITCH_PER_BORE, pinDeg } from "../../lib/cylinders";
+import type { CylinderPlace } from "../../lib/cylinders";
 import { MM, part, span, xOf } from "../rig";
 import type { Build, Built } from "../rig";
 
@@ -32,7 +34,23 @@ const ringGear = () => {
 
 const PULLEY_REACH = 0.51;
 
-export const crankshaft = ({ places, crank: dims, surface }: Build): Built => {
+type Throw = { from: number; to: number; pinDeg: number };
+
+const throwsOf = (places: ReadonlyArray<CylinderPlace>, pitch: number) =>
+	places
+		.map((c) => ({ x: xOf(c), pin: pinDeg(c) }))
+		.toSorted((a, b) => a.x - b.x)
+		.reduce<Array<Throw>>((out, c) => {
+			const last = out.at(-1);
+			if (last && Math.abs(last.pinDeg - c.pin) < 1e-6 && c.x - last.to < pitch / 2) {
+				last.to = c.x;
+			} else {
+				out.push({ from: c.x, to: c.x, pinDeg: c.pin });
+			}
+			return out;
+		}, []);
+
+export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Built => {
 	const r = dims.strokeMm / 2 / MM;
 	const end = span(places) + 0.93;
 	const p = part("crank", [0, -2.3, 0]);
@@ -46,26 +64,28 @@ export const crankshaft = ({ places, crank: dims, surface }: Build): Built => {
 	const webGeo = toYZ(extrude(web, 0.09, 0.014));
 	const body = [bake(new CylinderGeometry(0.24, 0.24, end * 2 + 0.3, 48), [0.17, 0, 0], ALONG_X)];
 	const pins = [];
-	for (const c of places) {
-		const a = MathUtils.degToRad(c.phaseDeg);
-		const x = xOf(c);
+	const throws = throwsOf(places, (boreMm * PITCH_PER_BORE) / MM);
+	for (const t of throws) {
+		const a = MathUtils.degToRad(t.pinDeg);
 		pins.push(
 			bake(
-				new CylinderGeometry(0.21, 0.21, 0.32, 32),
-				[x, r * Math.sin(a), r * Math.cos(a)],
+				new CylinderGeometry(0.21, 0.21, t.to - t.from + 0.32, 32),
+				[(t.from + t.to) / 2, r * Math.sin(a), r * Math.cos(a)],
 				ALONG_X,
 			),
 		);
-		for (const d of [-0.205, 0.205]) {
-			body.push(bake(webGeo, [x + d, 0, 0], [Math.PI / 2 - a, 0, 0]));
+		for (const x of [t.from - 0.205, t.to + 0.205]) {
+			body.push(bake(webGeo, [x, 0, 0], [Math.PI / 2 - a, 0, 0]));
 		}
 	}
 	webGeo.dispose();
 	const xs = places.map(xOf).toSorted((a, b) => a - b);
-	const mains = xs
-		.slice(1)
-		.map((x, i) => (x + (xs[i] ?? x)) / 2)
-		.filter((_, i) => i % 2 === 1);
+	const mains = throws.slice(1).flatMap((t, i) => {
+		const before = throws[i] ?? t;
+		return t.from - before.to > (boreMm * PITCH_PER_BORE) / MM / 2
+			? [(t.from + before.to) / 2]
+			: [];
+	});
 	for (const x of [xs[0] ?? 0, xs.at(-1) ?? 0].map((x) => x + Math.sign(x) * 0.41).concat(mains)) {
 		pins.push(bake(new CylinderGeometry(0.27, 0.27, 0.16, 40), [x, 0, 0], ALONG_X));
 	}

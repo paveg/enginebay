@@ -1,4 +1,5 @@
 import {
+	CatmullRomCurve3,
 	CylinderGeometry,
 	Euler,
 	ExtrudeGeometry,
@@ -8,6 +9,7 @@ import {
 	Path,
 	Quaternion,
 	Shape,
+	TubeGeometry,
 	Vector2,
 	Vector3,
 } from "three";
@@ -173,4 +175,14 @@ export const circle = (cy: number, r: number, n = 64) =>
 		{ length: n },
 		(_, i) =>
 			new Vector2(Math.cos((i / n) * Math.PI * 2) * r, cy + Math.sin((i / n) * Math.PI * 2) * r),
+	);
+
+export const tube = (pts: ReadonlyArray<Triple>, r: number, segments = 24) =>
+	bake(
+		new TubeGeometry(
+			new CatmullRomCurve3(pts.map(([x, y, z]) => new Vector3(x, y, z))),
+			segments,
+			r,
+			18,
+		),
 	);

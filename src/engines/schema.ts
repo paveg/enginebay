@@ -43,6 +43,8 @@ export const engineSchema = pipe(
 		induction: optional(picklist(["natural", "turbo"]), "natural"),
 		cylinders: pipe(count, maxValue(16)),
 		numbering: optional(picklist(["halves", "alternate"]), "halves"),
+		bankAngleDeg: optional(pipe(positive, maxValue(180))),
+		estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
 		valvesPerCylinder: pipe(count, maxValue(5)),
 		boreMm: positive,
 		strokeMm: positive,
@@ -55,6 +57,10 @@ export const engineSchema = pipe(
 	check(
 		(e) => isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
+	),
+	check(
+		(e) => (e.layout === "v") === (e.bankAngleDeg !== undefined),
+		"bankAngleDeg is required for a V engine and only for one",
 	),
 	check((e) => e.years.from <= e.years.to, "years.from must not be after years.to"),
 	check((e) => e.rodMm > e.strokeMm / 2, "rodMm must be longer than the crank radius"),

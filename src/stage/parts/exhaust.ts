@@ -1,18 +1,8 @@
-import { CatmullRomCurve3, CylinderGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
+import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { ALONG_Z, bake, lathe, merged, mesh } from "../kit";
+import { ALONG_Z, bake, lathe, merged, mesh, tube } from "../kit";
 import { BANKS, alongShift, deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
-
-const tube = (pts: ReadonlyArray<readonly [number, number, number]>, r: number, segments = 24) =>
-	bake(
-		new TubeGeometry(
-			new CatmullRomCurve3(pts.map(([x, y, z]) => new Vector3(x, y, z))),
-			segments,
-			r,
-			18,
-		),
-	);
 
 export const exhaust = (b: Build): Built => {
 	const { places, surface } = b;

@@ -1,19 +1,8 @@
-import { CatmullRomCurve3, CylinderGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
+import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { ALONG_X, ALONG_Z, bake, lathe, merged } from "../kit";
-import type { Triple } from "../kit";
+import { ALONG_X, ALONG_Z, bake, lathe, merged, tube } from "../kit";
 import { deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
-
-const tube = (pts: ReadonlyArray<Triple>, r: number, segments = 28) =>
-	bake(
-		new TubeGeometry(
-			new CatmullRomCurve3(pts.map(([x, y, z]) => new Vector3(x, y, z))),
-			segments,
-			r,
-			18,
-		),
-	);
 
 const along = (from: number, to: number, r: number, y: number, z: number) =>
 	bake(
