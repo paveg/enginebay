@@ -83,11 +83,9 @@ const turbo = (x: number, y: number, z: number) => [
 	bake(new CylinderGeometry(0.13, 0.15, 0.3, 32), [x + 0.84, y, z], ALONG_X),
 ];
 
-export const turboExhaust = (b: Build): Built => {
-	const { places, surface } = b;
+const manifold = (b: Build) => {
 	const at = deckShift(b);
-	const p = part("exhaust", [0, -2.8, 0]);
-	const xs = places.map(xOf);
+	const xs = b.places.map(xOf);
 	const lo = Math.min(...xs);
 	const hi = Math.max(...xs);
 	const pipes = [];
@@ -105,6 +103,13 @@ export const turboExhaust = (b: Build): Built => {
 		);
 	}
 	pipes.push(along(lo - 0.15, hi + 0.15, 0.17, -1.36, at(1.98)));
+	return { at, lo, hi, pipes };
+};
+
+export const turboExhaust = (b: Build): Built => {
+	const { surface } = b;
+	const p = part("exhaust", [0, -2.8, 0]);
+	const { at, lo, hi, pipes } = manifold(b);
 	const units = [lo * 0.45 - 0.4, hi * 0.45 - 0.4];
 	const housings = units.flatMap((tx) => turbo(tx, -1.85, at(1.7)));
 	for (const tx of units) {
@@ -132,5 +137,27 @@ export const turboExhaust = (b: Build): Built => {
 	);
 	merged(pipes, surface.pipe, p.group);
 	merged(housings, surface.cast, p.group);
+	return { parts: [p], turn: still };
+};
+
+export const plainExhaust = (b: Build): Built => {
+	const { surface } = b;
+	const p = part("exhaust", [0, -2.8, 0]);
+	const { at, lo, pipes } = manifold(b);
+	const out = lo * 0.2;
+	pipes.push(
+		tube(
+			[
+				[out, -1.48, at(1.94)],
+				[out, -1.72, at(1.6)],
+				[out - 0.05, -1.8, at(0.9)],
+				[out - 0.1, -1.7, at(0.2)],
+			],
+			0.15,
+		),
+		bake(new TorusGeometry(0.16, 0.03, 8, 28), [out, -1.5, at(1.92)], [Math.PI / 2, 0, 0]),
+		bake(new RoundedBoxGeometry(0.6, 0.46, 0.8, 4, 0.2), [out - 0.1, -1.72, at(0.05)]),
+	);
+	merged(pipes, surface.pipe, p.group);
 	return { parts: [p], turn: still };
 };

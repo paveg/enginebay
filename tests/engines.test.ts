@@ -33,6 +33,13 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(e?.layout).toBe("inline");
 	});
 
+	it("E11 gives the 1FZ-FE its published 4,477 cc and the 2JZ-GTE its turbos", () => {
+		const e = findEngine("1fz-fe");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(4477);
+		expect(e?.induction).toBe("natural");
+		expect(findEngine("2jz-gte")?.induction).toBe("turbo");
+	});
+
 	it.each([
 		["a firing order that repeats a cylinder", { firingOrder: [1, 1, 2, 4, 3, 5] }, "firingOrder"],
 		["years that run backwards", { years: { from: 1998, to: 1993 } }, "years.from"],
