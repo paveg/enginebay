@@ -2,8 +2,32 @@ import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, parseEngines } from "../src/engines";
 import { pinDeg, vLayout } from "../src/lib/cylinders";
 import { displacementCc } from "../src/lib/engine";
+import { rotaryDisplacementCc } from "../src/lib/rotary";
+
+const piston = (slug: string) => {
+	const e = findEngine(slug);
+	return e?.layout === "rotary" ? undefined : e;
+};
 
 const valid = structuredClone(findEngine("flat-six-993"));
+
+const rotaryValid = {
+	slug: valid?.slug,
+	name: "Rotary",
+	code: "R2",
+	summary: "Two rotors.",
+	layout: "rotary",
+	cooling: "water",
+	rotors: 2,
+	radiusMm: 105,
+	eccentricityMm: 15,
+	rotorWidthMm: 80,
+	compression: 9,
+	years: { from: 1992, to: 2002 },
+	parts: [{ item: 1, name: "Rotor", qty: 2, section: "rotor" }],
+};
+
+const parseOne = (data: unknown) => parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
 
 describe("engine definitions (engines/*.json)", () => {
 	it("E1 loads every engine file and gives each a unique slug", () => {
@@ -17,38 +41,45 @@ describe("engine definitions (engines/*.json)", () => {
 	});
 
 	it("E3 gives the 993 its published 3,600 cc", () => {
-		const e = findEngine("flat-six-993");
+		const e = piston("flat-six-993");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(3600);
 	});
 
 	it("E9 gives the FA20 its published 1,998 cc on alternating banks", () => {
-		const e = findEngine("fa20");
+		const e = piston("fa20");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(1998);
 		expect(e?.numbering).toBe("alternate");
-		expect(findEngine("flat-six-993")?.numbering).toBe("halves");
+		expect(piston("flat-six-993")?.numbering).toBe("halves");
 	});
 
 	it("E10 gives the 2JZ-GTE its published 2,997 cc in one row", () => {
-		const e = findEngine("2jz-gte");
+		const e = piston("2jz-gte");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(2997);
 		expect(e?.layout).toBe("inline");
 	});
 
 	it("E11 gives the 1FZ-FE its published 4,477 cc and the 2JZ-GTE its turbos", () => {
-		const e = findEngine("1fz-fe");
+		const e = piston("1fz-fe");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(4477);
 		expect(e?.induction).toBe("natural");
 		expect(findEngine("2jz-gte")?.induction).toBe("turbo");
 	});
 
 	it("E12 gives the 1LR-GUE its published 4,805 cc and an even-firing crank of five throws", () => {
-		const e = findEngine("1lr-gue");
+		const e = piston("1lr-gue");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(4805);
 		expect(e?.bankAngleDeg).toBe(72);
 		expect(e?.estimated).toEqual(["firingOrder", "rodMm"]);
 		const places = e ? vLayout(e.cylinders, e.firingOrder, e.boreMm, e.numbering, 72) : [];
 		expect(new Set(places.map((p) => Math.round(pinDeg(p)))).size).toBe(5);
-		expect(findEngine("fa20")?.estimated).toEqual([]);
+		expect(piston("fa20")?.estimated).toEqual([]);
+	});
+
+	it("E13 gives the 13B-REW its published 654 cc a chamber, 1,308 cc in all", () => {
+		const e = findEngine("13b-rew");
+		const rotary = e?.layout === "rotary" ? e : undefined;
+		expect(rotary && rotaryDisplacementCc(rotary.rotors, rotary, rotary.rotorWidthMm)).toBe(1308);
+		expect(rotary?.induction).toBe("turbo");
 	});
 
 	it.each([
@@ -68,6 +99,7 @@ describe("engine definitions (engines/*.json)", () => {
 		["an unknown key", { colour: "red" }, "colour"],
 		["a V engine with no bank angle", { layout: "v" }, "bankAngleDeg"],
 		["a bank angle on a flat engine", { bankAngleDeg: 72 }, "bankAngleDeg"],
+
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
 		["a slug with trailing junk", { slug: "flat-six!" }, "slug"],
@@ -118,6 +150,13 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(
 			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
 		).toHaveLength(1);
+	});
+
+	it("E14 accepts a rotary and rejects piston figures or an oversized shaft throw on one", () => {
+		expect(parseOne(rotaryValid)).toHaveLength(1);
+		expect(() => parseOne({ ...rotaryValid, boreMm: 86 })).toThrow("boreMm");
+		expect(() => parseOne({ ...rotaryValid, eccentricityMm: 35 })).toThrow("eccentricityMm");
+		expect(() => parseOne({ ...rotaryValid, eccentricityMm: 34.9 })).not.toThrow();
 	});
 
 	it("E8 lists every problem on its own line, with the path or (root)", () => {

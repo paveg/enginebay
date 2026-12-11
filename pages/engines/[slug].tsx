@@ -1,20 +1,106 @@
-import { EngineStage, PartsList, SectionDrawing, Sheet, Stack, TitleBlock } from "../../src/ui";
+import type {
+	PistonEngine,
+	PistonSpot,
+	RotaryEngine,
+	RotorSpot,
+	SectionSpot,
+} from "../../src/engines";
+import {
+	EngineStage,
+	PartsList,
+	RotorDrawing,
+	SectionDrawing,
+	Sheet,
+	Stack,
+	TitleBlock,
+} from "../../src/ui";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
-const LAYOUT = { flat: "Flat", inline: "Inline", v: "V" } as const;
+const LAYOUT = { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } as const;
 const COOLING = { air: "air-cooled", water: "water-cooled" } as const;
+const ROTOR_SPOTS: ReadonlySet<SectionSpot> = new Set<SectionSpot>(["housing", "rotor", "shaft"]);
 
-const EnginePage = ({ engine, displacementCc }: Props) => {
-	const callouts = engine.parts.flatMap((p) =>
-		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
+const isRotorSpot = (spot: SectionSpot): spot is RotorSpot => ROTOR_SPOTS.has(spot);
+const isPistonSpot = (spot: SectionSpot): spot is PistonSpot => !isRotorSpot(spot);
+
+type Pin = { item: number; spot: SectionSpot };
+
+const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
+	const callouts = pins.flatMap((p) =>
+		isPistonSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : [],
 	);
-	const legend = engine.parts.filter((p) => p.section !== undefined);
 	const single = engine.layout !== "flat";
+	const label = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
+	return (
+		<>
+			<div className={styles.wide}>
+				<SectionDrawing
+					boreMm={engine.boreMm}
+					strokeMm={engine.strokeMm}
+					rodMm={engine.rodMm}
+					callouts={callouts}
+					label={label}
+					cooling={engine.cooling}
+					half={single}
+				/>
+			</div>
+			<div className={styles.narrow}>
+				<SectionDrawing
+					boreMm={engine.boreMm}
+					strokeMm={engine.strokeMm}
+					rodMm={engine.rodMm}
+					callouts={callouts}
+					label={`${label}, half section`}
+					half
+					cooling={engine.cooling}
+				/>
+			</div>
+		</>
+	);
+};
+
+const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyArray<Pin> }) => (
+	<div className={styles.square}>
+		<RotorDrawing
+			radiusMm={engine.radiusMm}
+			eccentricityMm={engine.eccentricityMm}
+			widthMm={engine.rotorWidthMm}
+			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
+			label={`Section through one rotor housing, rotor radius ${engine.radiusMm} mm and eccentricity ${engine.eccentricityMm} mm`}
+		/>
+	</div>
+);
+
+const pistonRows = (engine: PistonEngine) => {
 	const est = (field: "firingOrder" | "rodMm") =>
 		engine.estimated.includes(field) ? " (estimated)" : "";
 	const angle = engine.bankAngleDeg === undefined ? "" : ` at ${engine.bankAngleDeg}°`;
-	const drawingLabel = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
+	return {
+		layout: `${LAYOUT[engine.layout]} ${engine.cylinders}${angle}`,
+		rows: [
+			{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
+			{ label: "Rod", value: `${engine.rodMm} mm${est("rodMm")}` },
+		],
+	};
+};
+
+const rotaryRows = (engine: RotaryEngine) => ({
+	layout: `${LAYOUT.rotary} ${engine.rotors}`,
+	rows: [
+		{
+			label: "Rotor",
+			value: `R ${engine.radiusMm} · e ${engine.eccentricityMm} · ${engine.rotorWidthMm} mm wide`,
+		},
+	],
+});
+
+const EnginePage = ({ engine, displacementCc }: Props) => {
+	const pins = engine.parts.flatMap((p) =>
+		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
+	);
+	const legend = engine.parts.filter((p) => p.section !== undefined);
+	const kind = engine.layout === "rotary" ? rotaryRows(engine) : pistonRows(engine);
 	return (
 		<Stack gap={8}>
 			<Sheet>
@@ -26,28 +112,11 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 					<p className={styles.lead}>{engine.summary}</p>
 				</div>
 				<figure className={styles.figure}>
-					<div className={styles.wide}>
-						<SectionDrawing
-							boreMm={engine.boreMm}
-							strokeMm={engine.strokeMm}
-							rodMm={engine.rodMm}
-							callouts={callouts}
-							label={drawingLabel}
-							cooling={engine.cooling}
-							half={single}
-						/>
-					</div>
-					<div className={styles.narrow}>
-						<SectionDrawing
-							boreMm={engine.boreMm}
-							strokeMm={engine.strokeMm}
-							rodMm={engine.rodMm}
-							callouts={callouts}
-							label={`${drawingLabel}, half section`}
-							half
-							cooling={engine.cooling}
-						/>
-					</div>
+					{engine.layout === "rotary" ? (
+						<RotaryFigure engine={engine} pins={pins} />
+					) : (
+						<PistonFigure engine={engine} pins={pins} />
+					)}
 				</figure>
 				<div className={styles.foot}>
 					<ol className={styles.legend}>
@@ -60,18 +129,14 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 					</ol>
 					<TitleBlock
 						rows={[
-							{
-								label: "Engine",
-								value: `${LAYOUT[engine.layout]} ${engine.cylinders}${angle}, ${COOLING[engine.cooling]}`,
-							},
+							{ label: "Engine", value: `${kind.layout}, ${COOLING[engine.cooling]}` },
 							{
 								label: "Type",
 								value: `${engine.code} · ${displacementCc.toLocaleString("en")} cc`,
 							},
 							{ label: "Years", value: `${engine.years.from}–${engine.years.to}` },
 							{ label: "Compression", value: `${engine.compression} : 1` },
-							{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
-							{ label: "Rod", value: `${engine.rodMm} mm${est("rodMm")}` },
+							...kind.rows,
 						]}
 					/>
 				</div>

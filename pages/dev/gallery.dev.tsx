@@ -8,6 +8,7 @@ import {
 	EngineStage,
 	Masthead,
 	PartsList,
+	RotorDrawing,
 	SectionDrawing,
 	Sheet,
 	Stack,
@@ -39,6 +40,19 @@ const GalleryPage = () => {
 						{ label: "Engine", value: "Sample" },
 						{ label: "Firing", value: "1-2-3" },
 					]}
+				/>
+			</Sheet>
+			<Sheet>
+				<RotorDrawing
+					radiusMm={105}
+					eccentricityMm={15}
+					widthMm={80}
+					callouts={[
+						{ item: 1, spot: "housing" },
+						{ item: 2, spot: "rotor" },
+						{ item: 3, spot: "shaft" },
+					]}
+					label="Sample rotor drawing"
 				/>
 			</Sheet>
 			<EngineStage
