@@ -5,7 +5,8 @@ import { describe, expect, it } from "vite-plus/test";
 const root = join(import.meta.dirname, "..", "..");
 
 const NO_LAW = {
-	"head.ts": "a fixed tag list; its one computed value is summarize(), which SL1 covers",
+	"head.ts":
+		"a fixed tag list; its computed values come from summarize() (SL1) and canonicalUrl() (WL1)",
 } satisfies Record<string, string>;
 
 describe("law tests", () => {

@@ -1,3 +1,4 @@
+import { SITE_IMAGE, SITE_NAME, canonicalUrl } from "./site";
 import { summarize } from "./summarize";
 
 export type PageMeta = {
@@ -16,16 +17,13 @@ export const pageMeta = (page: PageMeta): Array<MetaTag> => {
 	return [
 		{ name: "description", content: description },
 		{ property: "og:type", content: "website" },
+		{ property: "og:site_name", content: SITE_NAME },
 		{ property: "og:title", content: page.title },
 		{ property: "og:description", content: description },
-		{ property: "og:url", content: page.url },
-		...(page.image === undefined
-			? [{ name: "twitter:card", content: "summary" }]
-			: [
-					{ property: "og:image", content: page.image },
-					{ property: "og:image:width", content: "1200" },
-					{ property: "og:image:height", content: "630" },
-					{ name: "twitter:card", content: "summary_large_image" },
-				]),
+		{ property: "og:url", content: canonicalUrl(page.url) },
+		{ property: "og:image", content: page.image ?? SITE_IMAGE },
+		{ property: "og:image:width", content: "1200" },
+		{ property: "og:image:height", content: "630" },
+		{ name: "twitter:card", content: "summary_large_image" },
 	];
 };
