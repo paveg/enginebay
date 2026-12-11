@@ -81,7 +81,12 @@ const GalleryPage = () => {
 				parts={[
 					{ item: 1, name: "Crankcase", qty: 2, stage: "case" },
 					{ item: 2, name: "Crankshaft", qty: 1, stage: "crank" },
-					{ item: 3, name: "Gasket set", qty: 1 },
+					{
+						item: 3,
+						name: "Oil pump",
+						qty: 1,
+						note: "Shown as the second line of a signature part.",
+					},
 				]}
 			/>
 			<EngineNav

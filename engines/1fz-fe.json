@@ -13,23 +13,152 @@
 	"rodMm": 154,
 	"compression": 9,
 	"firingOrder": [1, 5, 3, 6, 2, 4],
-	"years": { "from": 1992, "to": 2008 },
+	"years": {
+		"from": 1992,
+		"to": 2008
+	},
 	"parts": [
-		{ "item": 1, "name": "Intake plenum", "stage": "intake", "qty": 1 },
-		{ "item": 2, "name": "Cam cover, twin cam", "section": "cam", "stage": "cam", "qty": 1 },
-		{ "item": 3, "name": "Cylinder head", "section": "head", "stage": "head", "qty": 1 },
-		{ "item": 4, "name": "Cylinder bore", "section": "cylinder", "stage": "barrel", "qty": 6 },
-		{ "item": 5, "name": "Piston", "section": "piston", "stage": "piston", "qty": 6 },
-		{ "item": 6, "name": "Cast-iron block", "section": "case", "stage": "case", "qty": 1 },
+		{
+			"item": 1,
+			"name": "Intake plenum",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 4,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 6,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 1
+		},
 		{
 			"item": 7,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 8,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 24
+		},
+		{
+			"item": 9,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 10,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6
+		},
+		{
+			"item": 11,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 12,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 13,
 			"name": "Crankshaft, seven main bearings",
+			"role": "crank",
 			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"note": "Seven main bearings carry a long 95 mm stroke built for torque low in the rev range."
+		},
+		{
+			"item": 14,
+			"name": "Cast-iron block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "A heavy iron block made for towing and long service, not for revs."
+		},
+		{
+			"item": 15,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Oil pan",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Flywheel",
+			"role": "drive",
 			"stage": "crank",
 			"qty": 1
 		},
-		{ "item": 8, "name": "Connecting rod", "section": "rod", "stage": "rod", "qty": 6 },
-		{ "item": 9, "name": "Exhaust manifold", "stage": "exhaust", "qty": 1 },
-		{ "item": 10, "name": "Oil pan", "stage": "sump", "qty": 1 }
+		{
+			"item": 19,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		}
 	]
 }

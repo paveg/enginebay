@@ -12,16 +12,188 @@
 	"rodMm": 127,
 	"compression": 11.3,
 	"firingOrder": [1, 6, 2, 4, 3, 5],
-	"years": { "from": 1993, "to": 1998 },
+	"years": {
+		"from": 1993,
+		"to": 1998
+	},
 	"parts": [
-		{ "item": 1, "name": "Shroud and fan", "stage": "shroud", "qty": 1 },
-		{ "item": 2, "name": "Resonance intake", "stage": "intake", "qty": 1 },
-		{ "item": 3, "name": "Camshaft housing", "section": "cam", "stage": "cam", "qty": 2 },
-		{ "item": 4, "name": "Cylinder head", "section": "head", "stage": "head", "qty": 6 },
-		{ "item": 5, "name": "Finned cylinder", "section": "cylinder", "stage": "barrel", "qty": 6 },
-		{ "item": 6, "name": "Piston", "section": "piston", "stage": "piston", "qty": 6 },
-		{ "item": 7, "name": "Crankcase half", "section": "case", "stage": "case", "qty": 2 },
-		{ "item": 8, "name": "Crankshaft", "section": "crank", "stage": "crank", "qty": 1 },
-		{ "item": 9, "name": "Connecting rod", "section": "rod", "stage": "rod", "qty": 6 }
+		{
+			"item": 1,
+			"name": "Shroud and fan",
+			"role": "cooling",
+			"stage": "shroud",
+			"qty": 1,
+			"note": "The fan sits on the alternator shaft and blows air over every head and cylinder."
+		},
+		{
+			"item": 2,
+			"name": "Resonance intake",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Distributor, primary and secondary",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 2,
+			"note": "Twin-plug ignition: two distributors fire two plugs per cylinder across the 100 mm bore."
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 12
+		},
+		{
+			"item": 7,
+			"name": "Camshaft housing",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 8,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 9,
+			"name": "Cam chain",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Rocker arm, hydraulic adjuster",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 12
+		},
+		{
+			"item": 11,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 12
+		},
+		{
+			"item": 12,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 13,
+			"name": "Finned cylinder",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6,
+			"note": "Each cylinder is its own finned barrel; moving air, not water, carries the heat away."
+		},
+		{
+			"item": 14,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 15,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 16,
+			"name": "Crankshaft, eight main bearings",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Crankcase half",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 2
+		},
+		{
+			"item": 18,
+			"name": "Oil pump, pressure and scavenge",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Oil tank, dry sump",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Oil cooler",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 22,
+			"name": "Heat exchanger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2
+		},
+		{
+			"item": 23,
+			"name": "Catalytic converter",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		},
+		{
+			"item": 24,
+			"name": "Muffler",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		}
 	]
 }

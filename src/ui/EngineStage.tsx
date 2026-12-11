@@ -7,7 +7,12 @@ import styles from "./EngineStage.module.css";
 export type EngineStageProps = {
 	spec: EngineSpec;
 	label: string;
-	parts: ReadonlyArray<{ item: number; name: string; stage?: StagePart | undefined }>;
+	parts: ReadonlyArray<{
+		item: number;
+		name: string;
+		stage?: StagePart | undefined;
+		section?: string | undefined;
+	}>;
 	children: ReactNode;
 };
 
@@ -21,6 +26,10 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 	const pins = parts.flatMap((p): Array<Pin> =>
 		p.stage === undefined ? [] : [{ item: p.item, name: p.name, stage: p.stage }],
 	);
+	const drawn = new Set(parts.flatMap((p) => (p.section === undefined ? [] : [p.item])));
+	const anchor = (stage: StagePart) =>
+		pins.find((q) => q.stage === stage && drawn.has(q.item)) ?? pins.find((q) => q.stage === stage);
+	const balloons = pins.filter((p) => anchor(p.stage) === p);
 	const attach = (canvas: HTMLCanvasElement | null) => {
 		const host = canvas?.closest("section");
 		if (canvas === null || host === null || host === undefined) {
@@ -66,7 +75,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 				<div className={styles.frame}>
 					<canvas ref={attach} className={styles.canvas} role="img" aria-label={label} />
 					<svg className={styles.balloons} aria-hidden="true" data-balloons>
-						{pins.map((p) => (
+						{balloons.map((p) => (
 							<g key={p.item} className={styles.pin} data-balloon={p.item} visibility="hidden">
 								<line className={styles.leader} />
 								<circle className={styles.dot} r={2} />

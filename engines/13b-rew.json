@@ -11,15 +11,135 @@
 	"eccentricityMm": 15,
 	"rotorWidthMm": 80,
 	"compression": 9,
-	"years": { "from": 1992, "to": 2002 },
+	"years": {
+		"from": 1992,
+		"to": 2002
+	},
 	"parts": [
-		{ "item": 1, "name": "Intake manifold", "stage": "intake", "qty": 1 },
-		{ "item": 2, "name": "Sequential turbocharger", "stage": "exhaust", "qty": 2 },
-		{ "item": 3, "name": "Rotor housing", "section": "housing", "stage": "barrel", "qty": 2 },
-		{ "item": 4, "name": "Rotor", "section": "rotor", "stage": "piston", "qty": 2 },
-		{ "item": 5, "name": "Eccentric shaft", "section": "shaft", "stage": "crank", "qty": 1 },
-		{ "item": 6, "name": "Front, intermediate and rear housing", "stage": "case", "qty": 3 },
-		{ "item": 7, "name": "Spark plug, leading and trailing", "stage": "barrel", "qty": 4 },
-		{ "item": 8, "name": "Oil pan", "stage": "sump", "qty": 1 }
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector, primary and secondary",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 4
+		},
+		{
+			"item": 5,
+			"name": "Spark plug, leading and trailing",
+			"role": "ignition",
+			"stage": "barrel",
+			"qty": 4
+		},
+		{
+			"item": 6,
+			"name": "Rotor housing",
+			"role": "case",
+			"section": "housing",
+			"stage": "barrel",
+			"qty": 2
+		},
+		{
+			"item": 7,
+			"name": "Rotor",
+			"role": "rotor",
+			"section": "rotor",
+			"stage": "piston",
+			"qty": 2
+		},
+		{
+			"item": 8,
+			"name": "Apex seal",
+			"role": "rotor",
+			"stage": "piston",
+			"qty": 6,
+			"note": "A seal at each rotor tip slides on the housing; its wear sets the life of the engine."
+		},
+		{
+			"item": 9,
+			"name": "Stationary gear",
+			"role": "rotor",
+			"stage": "piston",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Eccentric shaft",
+			"role": "crank",
+			"section": "shaft",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 11,
+			"name": "Front, intermediate and rear housing",
+			"role": "case",
+			"stage": "case",
+			"qty": 3
+		},
+		{
+			"item": 12,
+			"name": "Oil metering pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1,
+			"note": "It feeds a little oil into the chambers to keep the seals wet."
+		},
+		{
+			"item": 13,
+			"name": "Oil pan",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 14,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 15,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Sequential turbocharger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2,
+			"note": "One turbo works alone low in the rev range; the second joins in above about 4,500 rpm."
+		}
 	]
 }

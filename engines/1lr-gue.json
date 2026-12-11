@@ -14,23 +14,146 @@
 	"compression": 12,
 	"firingOrder": [1, 6, 5, 10, 2, 7, 3, 8, 4, 9],
 	"estimated": ["firingOrder", "rodMm"],
-	"years": { "from": 2010, "to": 2012 },
+	"years": {
+		"from": 2010,
+		"to": 2012
+	},
 	"parts": [
-		{ "item": 1, "name": "Airbox, individual throttles", "stage": "intake", "qty": 1 },
-		{ "item": 2, "name": "Cam cover, twin cam", "section": "cam", "stage": "cam", "qty": 2 },
-		{ "item": 3, "name": "Cylinder head", "section": "head", "stage": "head", "qty": 2 },
-		{ "item": 4, "name": "Cylinder bore", "section": "cylinder", "stage": "barrel", "qty": 10 },
-		{ "item": 5, "name": "Piston", "section": "piston", "stage": "piston", "qty": 10 },
-		{ "item": 6, "name": "Aluminium block", "section": "case", "stage": "case", "qty": 1 },
+		{
+			"item": 1,
+			"name": "Airbox",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Individual throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 10,
+			"note": "One throttle per cylinder, so each cylinder breathes on its own and the engine answers the pedal at once."
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 10
+		},
+		{
+			"item": 4,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 10
+		},
+		{
+			"item": 5,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 6,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 4
+		},
 		{
 			"item": 7,
+			"name": "Rocker arm, diamond-like coated",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 40
+		},
+		{
+			"item": 8,
+			"name": "Titanium valve",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 40
+		},
+		{
+			"item": 9,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 10
+		},
+		{
+			"item": 11,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 10
+		},
+		{
+			"item": 12,
+			"name": "Titanium connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 10,
+			"note": "Light titanium rods help the engine reach its 9,000 rpm redline."
+		},
+		{
+			"item": 13,
 			"name": "Crankshaft, five throws",
+			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
 			"qty": 1
 		},
-		{ "item": 8, "name": "Titanium connecting rod", "section": "rod", "stage": "rod", "qty": 10 },
-		{ "item": 9, "name": "Equal-length headers", "stage": "exhaust", "qty": 2 },
-		{ "item": 10, "name": "Dry-sump pan and scavenge pumps", "stage": "sump", "qty": 1 }
+		{
+			"item": 14,
+			"name": "Aluminium block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 15,
+			"name": "Dry-sump pan and scavenge pumps",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1,
+			"note": "A dry sump lets the engine sit low and keeps oil fed in hard corners."
+		},
+		{
+			"item": 16,
+			"name": "Oil tank",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Equal-length headers",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2
+		}
 	]
 }
