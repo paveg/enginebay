@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
-import { LAYOUT_ORDER, register } from "../../src/lib/register";
+import { LAYOUT_ORDER, register, sheetOrder } from "../../src/lib/register";
 import type { Layout } from "../../src/lib/register";
 import { oracle } from "./oracle";
 
@@ -79,6 +79,18 @@ describe("register laws", () => {
 				corrupt: (_e, h) =>
 					LAYOUT_ORDER.map((l) => [l, h.filter((c) => c.layout === l).length] as const),
 			},
+		],
+	});
+
+	oracle({
+		id: "RG4",
+		law: "puts engines in sheet order, so a page's previous and next sheets match the register",
+		histories,
+		run: (h) => sheetOrder(h).map((c) => c.id),
+		model: (h) => model(h).map((r) => r.id),
+		calibrations: [
+			{ name: "file order instead of sheet order", corrupt: (_e, h) => h.map((c) => c.id) },
+			{ name: "sheets reversed", corrupt: (e) => e.toReversed() },
 		],
 	});
 

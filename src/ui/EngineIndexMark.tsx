@@ -24,7 +24,7 @@ export const EngineIndexMark = ({ label }: EngineIndexMarkProps) => (
 			<path d="M268 57H292M268 103H292M286 57V103" />
 			<path d="M283 63L286 57L289 63M283 97L286 103L289 97" />
 		</g>
-		<g className={styles.dimensionText} fontSize={14}>
+		<g className={styles.dimensionText} fontSize={15}>
 			<text x={174} y={156} textAnchor="middle">
 				Stroke
 			</text>

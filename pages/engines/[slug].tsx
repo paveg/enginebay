@@ -55,7 +55,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 					callouts={callouts}
 					label={`${label}, half section`}
 					half
-					lettering={2.1}
+					lettering={2.6}
 					cooling={engine.cooling}
 				/>
 			</div>
@@ -70,7 +70,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			eccentricityMm={engine.eccentricityMm}
 			widthMm={engine.rotorWidthMm}
 			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
-			lettering={1.3}
+			lettering={1.6}
 			label={`Section through one rotor housing, rotor radius ${engine.radiusMm} mm and eccentricity ${engine.eccentricityMm} mm`}
 		/>
 	</div>
@@ -121,6 +121,12 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					) : (
 						<PistonFigure engine={engine} pins={pins} />
 					)}
+					{engine.layout !== "rotary" && engine.estimated.includes("rodMm") ? (
+						<figcaption className={styles.caption}>
+							Rod length estimated: the sources do not give it, so the rod is drawn at{" "}
+							{engine.rodMm} mm.
+						</figcaption>
+					) : null}
 				</figure>
 				<div className={styles.foot}>
 					<ol className={styles.legend}>
@@ -150,7 +156,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					key={engine.slug}
 					spec={engine}
 					parts={engine.parts}
-					label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}
+					label={`Assembled ${engine.name.toLowerCase()}; scroll to take it apart`}
 				>
 					<p className={styles.eyebrow}>Sheet 02 · Assembly</p>
 					<h2 className={styles.heading}>Exploded view</h2>
@@ -160,7 +166,9 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					<h2 id="parts" className={styles.heading}>
 						Parts list
 					</h2>
-					<PartsList parts={engine.parts} />
+					<div className={styles.partsScroll}>
+						<PartsList parts={engine.parts} />
+					</div>
 				</section>
 			</div>
 			<section className={styles.sources} aria-labelledby="references">

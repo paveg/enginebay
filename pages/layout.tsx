@@ -12,7 +12,9 @@ const Layout = ({ children }: { children: ReactNode }) => (
 		<main className={styles.main}>{children}</main>
 		<Colophon>
 			<span>Unofficial fan site. Not affiliated with any manufacturer.</span>
-			<span>Drawn from published dimensions.</span>
+			<span>
+				Drawn from published dimensions; values the sources do not give are marked estimated.
+			</span>
 		</Colophon>
 	</div>
 );

@@ -149,6 +149,16 @@ describe("engine definitions (engines/*.json)", () => {
 			},
 			"section spot",
 		],
+		[
+			"a rotor spot on a piston engine",
+			{
+				parts: [
+					{ item: 1, name: "A", role: "case", qty: 1, section: "case" },
+					{ item: 2, name: "B", role: "case", qty: 1, section: "housing" },
+				],
+			},
+			"rotor spots on a rotary",
+		],
 	])("E4 rejects %s and names the problem", (_name, change, words) => {
 		expect(() =>
 			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
@@ -245,6 +255,12 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(() => parseOne({ ...rotaryValid, boreMm: 86 })).toThrow("boreMm");
 		expect(() => parseOne({ ...rotaryValid, eccentricityMm: 35 })).toThrow("eccentricityMm");
 		expect(() => parseOne({ ...rotaryValid, eccentricityMm: 34.9 })).not.toThrow();
+		expect(() =>
+			parseOne({
+				...rotaryValid,
+				parts: [{ item: 1, name: "Head", role: "head", qty: 1, section: "head" }],
+			}),
+		).toThrow("rotor spots on a rotary");
 	});
 
 	it("E8 lists every problem on its own line, with the path or (root)", () => {

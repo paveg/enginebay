@@ -66,6 +66,7 @@ type Balloon = {
 	circle: SVGCircleElement;
 	hit: SVGCircleElement;
 	text: SVGTextElement;
+	at: Point | null;
 };
 
 const balloonsOf = (host: HTMLElement, pins: ReadonlyArray<Pin>, parts: ReadonlyArray<Part>) =>
@@ -78,30 +79,52 @@ const balloonsOf = (host: HTMLElement, pins: ReadonlyArray<Pin>, parts: Readonly
 		if (part === undefined || g === null || !line || !dot || !circle || !hit || !text) {
 			return [];
 		}
-		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, hit, text }];
+		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, hit, text, at: null }];
 	});
 
-const hover = (item: number | null) => (e: PointerEvent) => {
+const nearestTo = (balloons: ReadonlyArray<Balloon>, layer: Element, e: PointerEvent) => {
+	const box = layer.getBoundingClientRect();
+	const x = e.clientX - box.left;
+	const y = e.clientY - box.top;
+	let best: Balloon | undefined;
+	let bestD = Number.POSITIVE_INFINITY;
+	for (const b of balloons) {
+		if (b.at !== null) {
+			const d = Math.hypot(b.at[0] - x, b.at[1] - y);
+			if (d < bestD) {
+				best = b;
+				bestD = d;
+			}
+		}
+	}
+	return best?.pin.item ?? null;
+};
+
+const leave = (e: PointerEvent) => {
 	if (e.pointerType === "mouse") {
-		spotlight.set(item);
+		spotlight.set(null);
 	}
 };
 
-const tap = (item: number) => (e: PointerEvent) => {
-	if (e.pointerType !== "mouse") {
-		spotlight.set(spotlight.get() === item ? null : item);
-	}
-};
-
-const listen = (b: Balloon) => {
-	const enter = hover(b.pin.item);
-	const leave = hover(null);
-	const up = tap(b.pin.item);
-	b.g.addEventListener("pointerenter", enter);
+const listenNearest = (b: Balloon, balloons: ReadonlyArray<Balloon>, layer: Element) => {
+	const point = (e: PointerEvent) => {
+		if (e.pointerType === "mouse") {
+			spotlight.set(nearestTo(balloons, layer, e));
+		}
+	};
+	const up = (e: PointerEvent) => {
+		if (e.pointerType !== "mouse") {
+			const item = nearestTo(balloons, layer, e);
+			spotlight.set(spotlight.get() === item ? null : item);
+		}
+	};
+	b.g.addEventListener("pointerenter", point);
+	b.g.addEventListener("pointermove", point);
 	b.g.addEventListener("pointerleave", leave);
 	b.g.addEventListener("pointerup", up);
 	return () => {
-		b.g.removeEventListener("pointerenter", enter);
+		b.g.removeEventListener("pointerenter", point);
+		b.g.removeEventListener("pointermove", point);
 		b.g.removeEventListener("pointerleave", leave);
 		b.g.removeEventListener("pointerup", up);
 	};
@@ -179,7 +202,9 @@ export const mountStage = (
 			theme.paint(p.group, pin === undefined ? "plain" : p.name === pin.stage ? "lit" : "dim");
 		}
 		for (const b of balloons) {
-			b.g.toggleAttribute("data-lit", b.pin.stage === pin?.stage);
+			const lit = b.pin.stage === pin?.stage;
+			b.g.toggleAttribute("data-lit", lit);
+			b.text.textContent = String(lit && pin !== undefined ? pin.item : b.pin.item);
 		}
 		if (readout !== null) {
 			readout.textContent = pin === undefined ? "" : `${pad(pin.item)}  ${pin.name}`;
@@ -188,7 +213,7 @@ export const mountStage = (
 	const unsubscribe = spotlight.subscribe(light);
 	light(spotlight.get());
 
-	const unlisten = balloons.map(listen);
+	const unlisten = layer === null ? [] : balloons.map((b) => listenNearest(b, balloons, layer));
 
 	let width = 1;
 	let height = 1;
@@ -251,6 +276,9 @@ export const mountStage = (
 		layer?.style.setProperty("opacity", fade.toFixed(3));
 		layer?.style.setProperty("visibility", fade > 0 ? "visible" : "hidden");
 		if (fade <= 0) {
+			for (const b of balloons) {
+				b.at = null;
+			}
 			return;
 		}
 		const anchors = balloons.map((b): Point => {
@@ -263,6 +291,7 @@ export const mountStage = (
 			const at = spots[i];
 			const [ax, ay] = anchors[i] ?? [0, 0];
 			b.g.setAttribute("visibility", at ? "visible" : "hidden");
+			b.at = at ?? null;
 			if (at) {
 				const [bx, by] = at;
 				const d = Math.hypot(bx - ax, by - ay) || 1;
@@ -296,7 +325,8 @@ export const mountStage = (
 		}
 		const intro = reduce ? 0 : (now - introStart) / 1000;
 		const rect = host.getBoundingClientRect();
-		explode = damp(explode, explodeAt(scrollProgress(rect.top, rect.height, innerHeight)), 6, dt);
+		const target = explodeAt(scrollProgress(rect.top, rect.height, innerHeight));
+		explode = reduce ? target : damp(explode, target, 6, dt);
 		if (!reduce) {
 			crankDeg = (crankDeg + CRANK_DEG_PER_S * dt) % 720;
 			spin += TURNTABLE_RAD_PER_S * dt;
