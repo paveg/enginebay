@@ -47,6 +47,9 @@ infra/scripts/tofu.sh init
 infra/scripts/tofu.sh apply
 
 # 3. Copy the deploy settings into the GitHub environments production and preview.
+#    Needs a gh login that may write environments and secrets. A GitHub App token (ghu_, such as
+#    a ghtkn wrapper's) gets 403 "Resource not accessible by integration": point GH at the real
+#    gh binary, signed in with gh auth login, and run without GH_TOKEN.
 infra/scripts/sync-github.sh
 
 # 4. Turn deploys on, deploy main, and check that Access guards it.
