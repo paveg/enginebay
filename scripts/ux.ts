@@ -14,6 +14,11 @@ const VIEWPORTS: ReadonlyArray<Viewport> = [
 		options: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 },
 		minTarget: 44,
 	},
+	{
+		name: "smallest phone",
+		options: { ...devices["Pixel 7"], viewport: { width: 320, height: 640 }, deviceScaleFactor: 1 },
+		minTarget: 44,
+	},
 	{ name: "desktop", options: { viewport: { width: 1280, height: 900 } }, minTarget: 24 },
 ];
 const IGNORED_CONSOLE = /GPU stall|WebGL|GL Driver Message/;

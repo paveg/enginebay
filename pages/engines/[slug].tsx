@@ -55,7 +55,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 					callouts={callouts}
 					label={`${label}, half section`}
 					half
-					lettering={2.1}
+					lettering={2.6}
 					cooling={engine.cooling}
 				/>
 			</div>
@@ -70,7 +70,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			eccentricityMm={engine.eccentricityMm}
 			widthMm={engine.rotorWidthMm}
 			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
-			lettering={1.3}
+			lettering={1.6}
 			label={`Section through one rotor housing, rotor radius ${engine.radiusMm} mm and eccentricity ${engine.eccentricityMm} mm`}
 		/>
 	</div>
@@ -121,6 +121,12 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					) : (
 						<PistonFigure engine={engine} pins={pins} />
 					)}
+					{engine.layout !== "rotary" && engine.estimated.includes("rodMm") ? (
+						<figcaption className={styles.caption}>
+							Rod length estimated: the sources do not give it, so the rod is drawn at{" "}
+							{engine.rodMm} mm.
+						</figcaption>
+					) : null}
 				</figure>
 				<div className={styles.foot}>
 					<ol className={styles.legend}>

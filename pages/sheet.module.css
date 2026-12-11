@@ -45,6 +45,13 @@
 	margin: 0 auto;
 }
 
+.caption {
+	margin-top: var(--space-3);
+	color: var(--color-text-sub);
+	font-size: var(--text-small);
+	text-align: center;
+}
+
 .wide {
 	display: none;
 }

@@ -30,3 +30,6 @@ export const register = <E extends Registrable>(
 		];
 	});
 };
+
+export const sheetOrder = <E extends Registrable>(engines: ReadonlyArray<E>): ReadonlyArray<E> =>
+	register(engines).flatMap((g) => g.entries.map((e) => e.engine));

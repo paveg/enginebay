@@ -142,6 +142,10 @@ export const engineSchema = pipe(
 		const spots = e.parts.flatMap((p) => (p.section === undefined ? [] : [p.section]));
 		return new Set(spots).size === spots.length;
 	}, "parts must not point two items at one section spot"),
+	check((e) => {
+		const family: ReadonlyArray<string> = e.layout === "rotary" ? ROTOR_SPOTS : PISTON_SPOTS;
+		return e.parts.every((p) => p.section === undefined || family.includes(p.section));
+	}, "a part's section spot must be drawn for this engine: piston spots on a piston engine, rotor spots on a rotary"),
 );
 
 export type Engine = InferOutput<typeof engineSchema>;

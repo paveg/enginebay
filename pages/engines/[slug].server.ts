@@ -6,6 +6,7 @@ import type { Engine } from "../../src/engines";
 import { displacementCc } from "../../src/lib/engine";
 import { rotaryDisplacementCc } from "../../src/lib/rotary";
 import { pageMeta } from "../../src/lib/head";
+import { sheetOrder } from "../../src/lib/register";
 
 export type Props = InferProps<typeof loader>;
 
@@ -17,7 +18,7 @@ const linkTo = (e: Engine) => ({ slug: e.slug, name: e.name, code: e.code });
 export const loader = defineHandler((c) => {
 	const slug = c.req.param("slug") ?? "";
 	const engine = findEngine(slug);
-	const around = neighbours(engines, slug);
+	const around = neighbours(sheetOrder(engines), slug);
 	if (engine === undefined || around === undefined) {
 		return c.notFound();
 	}
