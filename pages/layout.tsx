@@ -16,6 +16,7 @@ const Layout = ({ children }: { children: ReactNode }) => (
 			<span>
 				Drawn from published dimensions; values the sources do not give are marked estimated.
 			</span>
+			<span>© 2026 Ryota Ikezawa</span>
 			<nav className={styles.links} aria-label="Site">
 				<Link href="/privacy">Privacy</Link>
 				<Link href="/licenses">Licenses</Link>
