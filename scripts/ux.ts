@@ -131,10 +131,16 @@ const assemblyProblems = async (page: Page) => {
 	if (!settled) {
 		return ["the engine did not reassemble after scrolling back to the stage"];
 	}
-	const toggle = page.getByRole("button", { name: "Parts list" });
+	const toggle = page.getByRole("button", { name: "Open parts list" });
 	const panel = await toggle.isVisible();
+	const canvasHeight = () =>
+		page.evaluate(
+			() =>
+				document.querySelector("section[data-chapter] canvas")?.getBoundingClientRect().height ?? 0,
+		);
+	const closedHeight = panel ? await canvasHeight() : 0;
 	if (panel) {
-		await toggle.click();
+		await toggle.tap();
 	}
 	const scope = panel ? "section[data-chapter]" : "section[aria-labelledby='parts']";
 	await page.locator(`${scope} tbody tr[tabindex='0']`).last().focus();
@@ -153,6 +159,20 @@ const assemblyProblems = async (page: Page) => {
 		problems.push(
 			`the engine is off screen (${Math.round(seen.shown)}px) beside the last parts row`,
 		);
+	}
+	if (panel) {
+		await page.getByRole("button", { name: "Close parts list" }).tap();
+		await page.waitForTimeout(300);
+		const rows = await page.locator("section[data-chapter] tbody tr").count();
+		const reopened = await canvasHeight();
+		if (rows > 0) {
+			problems.push(`closing the parts list left ${rows} rows on screen`);
+		}
+		if (Math.abs(reopened - closedHeight) > 1) {
+			problems.push(
+				`closing the parts list did not give the engine its height back (${Math.round(closedHeight)}px -> ${Math.round(reopened)}px)`,
+			);
+		}
 	}
 	return problems;
 };
