@@ -1,0 +1,67 @@
+.drawing {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.part,
+.solid,
+.centre,
+.dimension,
+.leader,
+.balloon {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.part path,
+.part circle,
+.part rect,
+.centre path,
+.centre circle,
+.dimension path {
+	vector-effect: non-scaling-stroke;
+}
+
+.part,
+.solid,
+.leader,
+.balloon {
+	stroke: var(--color-text);
+	stroke-width: var(--line-width);
+}
+
+.solid {
+	fill: var(--color-bg);
+}
+
+.centre {
+	stroke: var(--color-text-sub);
+	stroke-width: var(--line-width);
+	stroke-dasharray: 14 3 2 3;
+	opacity: 0.5;
+}
+
+.dimension {
+	stroke: var(--color-dimension);
+	stroke-width: var(--line-width);
+}
+
+.balloon {
+	fill: var(--color-bg);
+}
+
+.dimensionText,
+.balloonText {
+	font-family: var(--font-mono);
+}
+
+.dimensionText {
+	fill: var(--color-dimension);
+}
+
+.balloonText {
+	fill: var(--color-text);
+}

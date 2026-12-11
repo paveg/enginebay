@@ -1,0 +1,10 @@
+.colophon {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-6) var(--gutter) var(--space-10);
+	border-top: var(--line-width) solid var(--color-rule);
+	color: var(--color-text-sub);
+	font-size: var(--text-caption);
+}

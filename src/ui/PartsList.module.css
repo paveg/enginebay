@@ -1,0 +1,45 @@
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--text-small);
+}
+
+.table th {
+	padding: var(--space-2);
+	border-bottom: var(--line-width) solid var(--color-rule);
+	color: var(--color-text-sub);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-weight: 500;
+	letter-spacing: var(--tracking-label);
+	text-align: left;
+	text-transform: uppercase;
+}
+
+.table td {
+	padding: var(--space-3) var(--space-2);
+	border-bottom: var(--line-width) solid var(--color-line);
+}
+
+.table tr:last-child td {
+	border-bottom-color: var(--color-rule);
+}
+
+.table th:first-child,
+.table td:first-child {
+	padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+	padding-right: 0;
+}
+
+.num,
+.qty {
+	font-family: var(--font-mono);
+}
+
+.table .qty {
+	text-align: right;
+}

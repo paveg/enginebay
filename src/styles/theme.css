@@ -1,0 +1,88 @@
+:root {
+	color-scheme: light;
+	--color-bg: #f4f2ec;
+	--color-surface: #f4f2ec;
+	--color-soft: #ebe8e0;
+	--color-grid: #e4e1d8;
+	--color-text: #16181c;
+	--color-text-sub: #4a4d55;
+	--color-line: #cfccc3;
+	--color-rule: #16181c;
+	/* Control outlines: 3:1 on every surface, https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast */
+	--color-control-border: #16181c;
+	--color-primary: #2346c8;
+	--color-primary-strong: #1a3699;
+	--color-on-primary: #f4f2ec;
+	--color-dimension: #2346c8;
+	--color-error: #b42318;
+	--color-scrim: #16181c;
+
+	--font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+	--text-caption: 13px;
+	--text-small: 14px;
+	--text-body: 16px;
+	--text-lead: 18px;
+	--text-title: 24px;
+	--text-heading: 32px;
+	--text-display: 44px;
+	--text-display-wide: 80px;
+	--tracking-display: -0.035em;
+	--tracking-label: 0.12em;
+	--leading-body: 1.6;
+	--leading-heading: 1.3;
+
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-10: 40px;
+	--space-12: 48px;
+	--space-16: 64px;
+	--space-24: 96px;
+	--grid-cell: 16px;
+	--grid-cell-wide: 24px;
+	--page-max: 1440px;
+	--drawing-max: 980px;
+
+	--radius-card: 0;
+	--radius-control: 0;
+	--radius-pill: 999px;
+	--line-width: 1px;
+	--focus-width: 2px;
+	--shadow-raised: 0 1px 2px rgb(31 35 40 / 12%);
+	--shadow-overlay: 0 8px 32px rgb(31 35 40 / 24%);
+
+	--target: 48px;
+	--target-min: 44px;
+	--measure: 40em;
+	--display-measure: 16em;
+	--gutter: 16px;
+
+	--motion-short: 150ms;
+	--motion-medium: 250ms;
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+	:root {
+		--target: 40px;
+		--target-min: 24px;
+	}
+}
+
+@media (min-width: 48em) {
+	:root {
+		--gutter: 32px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--motion-short: 0ms;
+		--motion-medium: 0ms;
+	}
+}

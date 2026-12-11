@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vite-plus/test";
+import { engines, findEngine, parseEngines } from "../src/engines";
+import { displacementCc } from "../src/lib/engine";
+
+const valid = structuredClone(engines[0]);
+
+describe("engine definitions (engines/*.json)", () => {
+	it("E1 loads every engine file and gives each a unique slug", () => {
+		expect(engines.length).toBeGreaterThan(0);
+		expect(new Set(engines.map((e) => e.slug)).size).toBe(engines.length);
+	});
+
+	it("E2 finds an engine by slug and nothing for an unknown one", () => {
+		expect(findEngine("flat-six-993")?.code).toBe("993");
+		expect(findEngine("no-such-engine")).toBeUndefined();
+	});
+
+	it("E3 gives the 993 its published 3,600 cc", () => {
+		const e = findEngine("flat-six-993");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(3600);
+	});
+
+	it.each([
+		["a firing order that repeats a cylinder", { firingOrder: [1, 1, 2, 4, 3, 5] }, "firingOrder"],
+		["years that run backwards", { years: { from: 1998, to: 1993 } }, "years.from"],
+		["a rod shorter than the crank radius", { rodMm: 30 }, "rodMm"],
+		[
+			"a repeated part number",
+			{
+				parts: [
+					{ item: 1, name: "A", qty: 1 },
+					{ item: 1, name: "B", qty: 1 },
+				],
+			},
+			"item",
+		],
+		["an unknown key", { colour: "red" }, "colour"],
+		["a slug with capitals", { slug: "Flat-six" }, "slug"],
+		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
+		["a slug with trailing junk", { slug: "flat-six!" }, "slug"],
+		["a rod as long as the crank radius", { rodMm: 38.2 }, "rodMm"],
+		[
+			"two parts on one section spot",
+			{
+				parts: [
+					{ item: 1, name: "A", qty: 1, section: "case" },
+					{ item: 2, name: "B", qty: 1, section: "case" },
+				],
+			},
+			"section spot",
+		],
+	])("E4 rejects %s and names the problem", (_name, change, words) => {
+		expect(() =>
+			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
+		).toThrow(words);
+	});
+
+	it("E5 requires the file name to match the slug", () =>
+		expect(() => parseEngines([{ file: "engines/other.json", data: valid }])).toThrow(
+			"must be named",
+		));
+
+	it("E6 lists engines in file-name order, whatever order the files arrive in", () => {
+		const b = { ...valid, slug: "b-engine" };
+		const a = { ...valid, slug: "a-engine" };
+		const parsed = parseEngines([
+			{ file: "engines/b-engine.json", data: b },
+			{ file: "engines/a-engine.json", data: a },
+		]);
+		expect(parsed.map((e) => e.slug)).toEqual(["a-engine", "b-engine"]);
+	});
+
+	it.each([
+		{ layout: "inline" },
+		{ layout: "v" },
+		{ cooling: "water" },
+		{ years: { from: 1993, to: 1993 } },
+		{
+			parts: [
+				{ item: 1, name: "A", qty: 1 },
+				{ item: 2, name: "B", qty: 1 },
+			],
+		},
+	])("E7 accepts %o", (change) => {
+		expect(
+			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
+		).toHaveLength(1);
+	});
+
+	it("E8 lists every problem on its own line, with the path or (root)", () => {
+		const data = { ...valid, compression: 0, years: { from: 1998, to: 1993 } };
+		expect(() => parseEngines([{ file: `engines/${valid?.slug}.json`, data }])).toThrow(
+			`engines/${valid?.slug}.json is not a valid engine:\ncompression: `,
+		);
+		try {
+			parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
+		} catch (error) {
+			expect(String(error)).toContain("\n(root): years.from must not be after years.to");
+		}
+	});
+});
