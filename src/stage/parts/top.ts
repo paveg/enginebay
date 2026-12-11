@@ -11,7 +11,7 @@ export const camHousings = (b: Build): Built => {
 	const at = deckShift(b);
 	const ax = alongShift(b);
 	const parts = banksOf(b.places).map((s) => {
-		const p = part("cam", [0, 0.9, s * 4.6], s);
+		const p = part("cam", [0, 0.9, s * 5.7], s);
 		mesh(new RoundedBoxGeometry(ax(4.0), 0.6, 0.24, 4, 0.08), surface.cast, p.group, [
 			0,
 			0,

@@ -44,6 +44,9 @@ export const STAGE_PARTS = [
 	"shroud",
 	"fan",
 	"belt",
+	"valves",
+	"camshaft",
+	"camdrive",
 ] as const;
 
 export const PART_ROLES = [
@@ -100,6 +103,7 @@ const pistonEngine = strictObject({
 	bankAngleDeg: optional(pipe(positive, maxValue(180))),
 	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
 	valvesPerCylinder: pipe(count, maxValue(5)),
+	follower: picklist(["bucket", "rocker"]),
 	boreMm: positive,
 	strokeMm: positive,
 	rodMm: positive,

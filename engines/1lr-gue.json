@@ -8,6 +8,7 @@
 	"cooling": "water",
 	"cylinders": 10,
 	"valvesPerCylinder": 4,
+	"follower": "rocker",
 	"boreMm": 88,
 	"strokeMm": 79,
 	"rodMm": 140,
@@ -60,21 +61,21 @@
 			"item": 6,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 4
 		},
 		{
 			"item": 7,
 			"name": "Rocker arm, diamond-like coated",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 40
 		},
 		{
 			"item": 8,
 			"name": "Titanium valve",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 40
 		},
 		{

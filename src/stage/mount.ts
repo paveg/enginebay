@@ -32,6 +32,9 @@ const ORDER: Readonly<Record<PartName, number>> = {
 	piston: 2.6,
 	barrel: 3.3,
 	head: 4,
+	valves: 4.3,
+	camshaft: 4.5,
+	camdrive: 4.65,
 	cam: 4.8,
 	intake: 5.6,
 	exhaust: 5.9,
@@ -161,6 +164,14 @@ export const mountStage = (
 
 	const rest = model.parts.map((p) => p.group.position.clone());
 	const offset = new Vector3();
+	for (const [i, p] of model.parts.entries()) {
+		p.group.position.copy(rest[i] ?? offset).add(p.explode);
+	}
+	const spread = new Box3().setFromObject(model.root).getBoundingSphere(new Sphere());
+	for (const [i, p] of model.parts.entries()) {
+		p.group.position.copy(rest[i] ?? offset);
+	}
+	const centre = new Vector3();
 
 	model.root.updateMatrixWorld(true);
 	const balloons = balloonsOf(host, pins, model.parts);
@@ -308,16 +319,16 @@ export const mountStage = (
 			p.group.position.copy(rest[i] ?? offset).add(offset);
 		}
 		floor.position.y = floorY - explode * FLOOR_DROP;
-		const radius = sphere.radius * (1 + explode * 0.75);
+		const radius = sphere.radius + (spread.radius - sphere.radius) * explode;
+		centre.lerpVectors(sphere.center, spread.center, explode);
 		const dist = fitDistance(radius);
 		const az = AZIMUTH + yaw + spin;
-		const cy = sphere.center.y + explode * 0.6;
 		camera.position.set(
-			sphere.center.x + dist * Math.cos(ELEVATION) * Math.sin(az),
-			cy + dist * Math.sin(ELEVATION),
-			sphere.center.z + dist * Math.cos(ELEVATION) * Math.cos(az),
+			centre.x + dist * Math.cos(ELEVATION) * Math.sin(az),
+			centre.y + dist * Math.sin(ELEVATION),
+			centre.z + dist * Math.cos(ELEVATION) * Math.cos(az),
 		);
-		camera.lookAt(sphere.center.x, cy, sphere.center.z);
+		camera.lookAt(centre);
 		camera.updateMatrixWorld();
 		model.root.updateMatrixWorld();
 		if (chapterAt(explode) !== chapter) {

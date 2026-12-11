@@ -8,6 +8,7 @@
 	"induction": "natural",
 	"cylinders": 6,
 	"valvesPerCylinder": 4,
+	"follower": "bucket",
 	"boreMm": 100,
 	"strokeMm": 95,
 	"rodMm": 154,
@@ -50,7 +51,7 @@
 			"item": 5,
 			"name": "Timing chain",
 			"role": "valvetrain",
-			"stage": "belt",
+			"stage": "camdrive",
 			"qty": 1
 		},
 		{
@@ -65,14 +66,14 @@
 			"item": 7,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 2
 		},
 		{
 			"item": 8,
 			"name": "Valve",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 24
 		},
 		{

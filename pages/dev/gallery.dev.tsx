@@ -66,6 +66,8 @@ const GalleryPage = () => {
 					cooling: "water",
 					induction: "natural",
 					firingOrder: [1, 3, 2, 4],
+					valvesPerCylinder: 4,
+					follower: "bucket",
 					boreMm: 90,
 					strokeMm: 70,
 					rodMm: 130,

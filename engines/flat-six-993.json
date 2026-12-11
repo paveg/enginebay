@@ -7,6 +7,7 @@
 	"cooling": "air",
 	"cylinders": 6,
 	"valvesPerCylinder": 2,
+	"follower": "rocker",
 	"boreMm": 100,
 	"strokeMm": 76.4,
 	"rodMm": 127,
@@ -73,28 +74,28 @@
 			"item": 8,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 2
 		},
 		{
 			"item": 9,
 			"name": "Cam chain",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camdrive",
 			"qty": 2
 		},
 		{
 			"item": 10,
 			"name": "Rocker arm, hydraulic adjuster",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 12
 		},
 		{
 			"item": 11,
 			"name": "Valve",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 12
 		},
 		{

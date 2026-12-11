@@ -8,6 +8,7 @@
 	"induction": "turbo",
 	"cylinders": 6,
 	"valvesPerCylinder": 4,
+	"follower": "bucket",
 	"boreMm": 86,
 	"strokeMm": 86,
 	"rodMm": 142,
@@ -64,7 +65,7 @@
 			"item": 7,
 			"name": "Timing belt",
 			"role": "valvetrain",
-			"stage": "belt",
+			"stage": "camdrive",
 			"qty": 1
 		},
 		{
@@ -79,14 +80,14 @@
 			"item": 9,
 			"name": "Camshaft",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "camshaft",
 			"qty": 2
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
-			"stage": "cam",
+			"stage": "valves",
 			"qty": 24
 		},
 		{

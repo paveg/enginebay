@@ -13,6 +13,8 @@ export type Build = {
 	places: ReadonlyArray<CylinderPlace>;
 	crank: Crank;
 	boreMm: number;
+	valvesPerCylinder: number;
+	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	surface: Readonly<Record<Role, Material>>;
 };
