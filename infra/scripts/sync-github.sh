@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+cd "$(dirname "$self")/.."
 
 if [ -z "${CLOUDFLARE_DEPLOY_API_TOKEN:-}" ]; then
   if [ -e .env.local ]; then
@@ -9,7 +10,7 @@ if [ -z "${CLOUDFLARE_DEPLOY_API_TOKEN:-}" ]; then
     . ./.env.local
     set +a
   elif command -v op >/dev/null; then
-    exec op run --env-file=op.env -- "$0" "$@"
+    exec op run --env-file=op.env -- "$self" "$@"
   else
     echo "sync-github.sh: no infra/.env.local and no 1Password CLI; run infra/scripts/create-tokens.sh first." >&2
     exit 1

@@ -2,7 +2,7 @@ import { defineConfig } from "void/config";
 
 export default defineConfig({
 	output: "static",
-	routing: { typedRoutes: true },
+	routing: { typedRoutes: true, isr: false },
 	cloudflare: { name: "enginebay" },
 	worker: { compatibility_date: "2026-03-24" },
 	head: {
