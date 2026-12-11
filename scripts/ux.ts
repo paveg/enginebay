@@ -1,0 +1,164 @@
+import { readdirSync } from "node:fs";
+import { chromium, devices } from "playwright";
+import type { Browser, BrowserContextOptions, Page } from "playwright";
+import { startPreview } from "./preview.ts";
+
+type Viewport = { name: string; options: BrowserContextOptions; minTarget: number };
+
+const PORT = 4174;
+const MIN_TEXT_PX = 13;
+const VIEWPORTS: ReadonlyArray<Viewport> = [
+	{ name: "phone", options: { ...devices["Pixel 7"], deviceScaleFactor: 1 }, minTarget: 44 },
+	{
+		name: "small phone",
+		options: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 },
+		minTarget: 44,
+	},
+	{ name: "desktop", options: { viewport: { width: 1280, height: 900 } }, minTarget: 24 },
+];
+const IGNORED_CONSOLE = /GPU stall|WebGL|GL Driver Message/;
+
+const slugs = readdirSync("engines")
+	.filter((f) => f.endsWith(".json"))
+	.map((f) => f.replace(/\.json$/, ""))
+	.toSorted();
+const PATHS = ["/", ...slugs.map((s) => `/engines/${s}`), "/no-such-page"];
+
+const layoutProblems = (page: Page, minTarget: number) =>
+	page.evaluate(
+		({ minText, minTarget }) => {
+			const problems: Array<string> = [];
+			const doc = document.documentElement;
+			if (doc.scrollWidth > doc.clientWidth) {
+				problems.push(`page is ${doc.scrollWidth}px wide in a ${doc.clientWidth}px view`);
+			}
+			for (const el of document.querySelectorAll("body *")) {
+				const box = el.getBoundingClientRect();
+				const style = getComputedStyle(el);
+				const shown =
+					box.width > 0 &&
+					box.height > 0 &&
+					style.visibility !== "hidden" &&
+					el.closest("[aria-hidden='true'], [visibility='hidden']") === null;
+				if (!shown) {
+					continue;
+				}
+				const label = (el.textContent ?? "").trim().slice(0, 40);
+				const text = [...el.childNodes].some(
+					(n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+				);
+				const ctm = el.closest("svg")?.getScreenCTM() ?? null;
+				const size =
+					Number.parseFloat(style.fontSize) * (ctm === null ? 1 : Math.hypot(ctm.a, ctm.b));
+				if (text && size < minText) {
+					problems.push(`${size.toFixed(1)}px text: "${label}"`);
+				}
+				const target = el.matches("a[href], button, [tabindex='0']") && el.closest("p") === null;
+				if (target && (box.height < minTarget || box.width < minTarget)) {
+					problems.push(`${Math.round(box.width)}x${Math.round(box.height)} target: "${label}"`);
+				}
+			}
+			return problems;
+		},
+		{ minText: MIN_TEXT_PX, minTarget },
+	);
+
+const focusProblems = async (page: Page) => {
+	const problems: Array<string> = [];
+	for (let i = 0; i < 6; i++) {
+		await page.keyboard.press("Tab");
+		const seen = await page.evaluate(() => {
+			const el = document.activeElement;
+			if (el === null || el === document.body) {
+				return null;
+			}
+			const style = getComputedStyle(el);
+			const ring = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+			return { ring, label: (el.textContent ?? "").trim().slice(0, 40) };
+		});
+		if (seen !== null && !seen.ring) {
+			problems.push(`no focus ring on "${seen.label}"`);
+		}
+	}
+	return problems;
+};
+
+const stageProblems = async (page: Page) => {
+	const problems: Array<string> = [];
+	const stage = page.locator("section[data-chapter]");
+	await stage.scrollIntoViewIfNeeded();
+	const canvas = page.locator("section[data-chapter] canvas");
+	await page
+		.waitForFunction(() => document.querySelector("[data-balloons]") !== null, null, {
+			timeout: 15_000,
+		})
+		.catch(() => problems.push("stage did not mount"));
+	const box = await canvas.boundingBox();
+	if (box === null || box.width < 100 || box.height < 100) {
+		problems.push("3D canvas is missing or tiny");
+	}
+	const row = page.locator("tbody tr[tabindex='0']").nth(1);
+	await row.focus();
+	const lit = await page.locator("[data-balloon][data-lit]").count();
+	if (lit !== 1) {
+		problems.push(`focusing a parts row lit ${lit} balloons, expected 1`);
+	}
+	await page.keyboard.press("Tab");
+	return problems;
+};
+
+const navProblems = async (page: Page) => {
+	await page.locator("section[data-chapter]").scrollIntoViewIfNeeded();
+	await page.mouse.wheel(0, 2000);
+	const next = page.locator("a[rel='next']").first();
+	const href = await next.getAttribute("href");
+	await next.click();
+	await page.waitForURL(`**${href ?? ""}`);
+	const chapter = await page.locator("section[data-chapter]").getAttribute("data-chapter");
+	return chapter === "0" ? [] : [`chapter ${chapter} carried over to ${href}`];
+};
+
+const visit = async (browser: Browser, base: string, v: Viewport, path: string) => {
+	const context = await browser.newContext(v.options);
+	const page = await context.newPage();
+	const errors: Array<string> = [];
+	page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
+	page.on("console", (m) => {
+		const own = m.location().url === page.url() && m.text().includes("404");
+		if (m.type() === "error" && !own && !IGNORED_CONSOLE.test(m.text())) {
+			errors.push(`console: ${m.text()}`);
+		}
+	});
+	try {
+		await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
+		const problems = [...(await layoutProblems(page, v.minTarget)), ...(await focusProblems(page))];
+		if (path.startsWith("/engines/")) {
+			problems.push(...(await stageProblems(page)), ...(await navProblems(page)));
+		}
+		return [...problems, ...errors].map((p) => `${v.name} ${path}: ${p}`);
+	} finally {
+		await context.close();
+	}
+};
+
+const { base, stop } = await startPreview(PORT);
+const browser = await chromium.launch({
+	executablePath: globalThis.process.env["UX_CHROMIUM"],
+	args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+try {
+	const failures: Array<string> = [];
+	for (const v of VIEWPORTS) {
+		for (const path of PATHS) {
+			failures.push(...(await visit(browser, base, v, path)));
+		}
+	}
+	const runs = VIEWPORTS.length * PATHS.length;
+	console.log(`ux: ${runs} page views on phones and desktop, ${failures.length} problems`);
+	if (failures.length > 0) {
+		throw new Error(`UX check failed:\n- ${failures.join("\n- ")}`);
+	}
+} finally {
+	await browser.close();
+	await stop();
+}

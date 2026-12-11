@@ -15,6 +15,7 @@ export type RotorDrawingProps = {
 	callouts?: ReadonlyArray<RotorCallout>;
 	label: string;
 	dimensions?: boolean;
+	lettering?: number;
 };
 
 const WALL = 1.28;
@@ -37,6 +38,7 @@ export const RotorDrawing = ({
 	callouts = [],
 	label,
 	dimensions = true,
+	lettering = 1,
 }: RotorDrawingProps) => {
 	const rotor = { radiusMm, eccentricityMm };
 	const pose = rotorPose(rotor, shaftDegrees);
@@ -93,7 +95,7 @@ export const RotorDrawing = ({
 						<path d={`M${cx} ${cy}L${tx} ${ty}${head(tx, ty, along)}`} />
 						<path d={`M0 0L${cx} ${cy}`} />
 					</g>
-					<g className={styles.dimensionText} fontSize={radiusMm * 0.11}>
+					<g className={styles.dimensionText} fontSize={radiusMm * 0.11 * lettering}>
 						<text x={(cx + tx) / 2} y={(cy + ty) / 2 - radiusMm * 0.06} textAnchor="middle">
 							R {formatMm(radiusMm)}
 						</text>
@@ -110,6 +112,7 @@ export const RotorDrawing = ({
 				pinned={callouts.map(({ item, spot }) => ({ item, at: anchors[spot] }))}
 				view={view}
 				unit={radiusMm}
+				lettering={lettering}
 			/>
 		</svg>
 	);

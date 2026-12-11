@@ -36,6 +36,8 @@ jobs:
       - run: bun run build
       - run: bun run budget
       - run: bun run smoke
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run ux
 
   mutation:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}

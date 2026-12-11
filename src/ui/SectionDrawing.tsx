@@ -15,6 +15,7 @@ export type SectionDrawingProps = {
 	callouts?: ReadonlyArray<Callout>;
 	label: string;
 	dimensions?: boolean;
+	lettering?: number;
 	half?: boolean;
 	cooling?: "air" | "water";
 };
@@ -130,13 +131,21 @@ export const SectionDrawing = ({
 	half = false,
 	cooling = "air",
 	dimensions = true,
+	lettering = 1,
 }: SectionDrawingProps) => {
 	const angle = (crankDegrees * Math.PI) / 180;
 	const right = sectionLayout(boreMm, strokeMm, rodMm, angle);
 	const left = sectionLayout(boreMm, strokeMm, rodMm, -angle);
 	const full = right.view;
 	const fromX = half ? -right.caseHalf - boreMm * 0.15 : full.x;
-	const view = { ...full, x: fromX, width: full.x + full.width - fromX };
+	const grow = lettering - 1;
+	const padY = boreMm * 0.32 * grow;
+	const view = {
+		x: fromX,
+		y: full.y - padY,
+		width: full.x + full.width - fromX + boreMm * 0.65 * grow,
+		height: full.height + padY * 2,
+	};
 	const caseH = boreMm * 0.9;
 	const arrow = boreMm * ARROW;
 	const at = anchors(right, boreMm, half ? 1 : -1);
@@ -187,7 +196,7 @@ export const SectionDrawing = ({
 							d={`M${sd.x.from + arrow * 2} ${sd.y - arrow}L${sd.x.from} ${sd.y}L${sd.x.from + arrow * 2} ${sd.y + arrow}M${sd.x.to - arrow * 2} ${sd.y - arrow}L${sd.x.to} ${sd.y}L${sd.x.to - arrow * 2} ${sd.y + arrow}`}
 						/>
 					</g>
-					<g className={styles.dimensionText} fontSize={boreMm * 0.13}>
+					<g className={styles.dimensionText} fontSize={boreMm * 0.13 * lettering}>
 						<text x={bd.x + arrow * 3} y={boreMm * 0.045}>
 							Ø {formatMm(boreMm)}
 						</text>
@@ -201,6 +210,7 @@ export const SectionDrawing = ({
 				pinned={callouts.map(({ item, spot }) => ({ item, at: at[spot] }))}
 				view={view}
 				unit={boreMm}
+				lettering={lettering}
 			/>
 		</svg>
 	);
