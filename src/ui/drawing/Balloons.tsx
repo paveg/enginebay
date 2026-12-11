@@ -6,16 +6,20 @@ export type BalloonsProps = {
 	pinned: ReadonlyArray<Pinned>;
 	view: { x: number; y: number; width: number; height: number };
 	unit: number;
+	lettering?: number;
 };
 
-export const Balloons = ({ pinned, view, unit }: BalloonsProps) => {
-	const top = view.y + unit * 0.14;
-	const bottom = view.y + view.height - unit * 0.14;
-	const r = unit * 0.1;
+export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) => {
+	const r = unit * 0.105 * lettering;
+	const top = view.y + r * 1.4;
+	const bottom = view.y + view.height - r * 1.4;
 	const sorted = pinned.toSorted((a, b) => a.at[0] - b.at[0]);
-	return sorted.map(({ item, at: [ax, ay] }, i) => {
+	const row = (ay: number) => sorted.filter((p) => p.at[1] < 0 === ay < 0);
+	return sorted.map(({ item, at: [ax, ay] }) => {
 		const by = ay < 0 ? top : bottom;
-		const slot = view.x + ((i + 0.5) * view.width) / sorted.length;
+		const mates = row(ay);
+		const i = mates.findIndex((p) => p.item === item);
+		const slot = view.x + ((i + 0.5) * view.width) / mates.length;
 		const bx = (slot + ax) / 2;
 		return (
 			<g key={item}>
@@ -24,9 +28,9 @@ export const Balloons = ({ pinned, view, unit }: BalloonsProps) => {
 				<text
 					className={styles.balloonText}
 					x={bx}
-					y={by + unit * 0.04}
+					y={by + r * 0.42}
 					textAnchor="middle"
-					fontSize={unit * 0.11}
+					fontSize={r * 1.2}
 				>
 					{item}
 				</text>

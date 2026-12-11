@@ -17,7 +17,7 @@ rule becomes a check (add-a-check skill), not prose here or in a code comment.
 ## Notes the checks cannot hold
 
 - Pages named `*.dev.tsx` (pages/dev/) exist only in `vp dev`; use them for dev-only tools.
-- `bun run budget` and `bun run smoke` need `bun run build` first.
+- `bun run budget`, `smoke` and `ux` (phone + desktop checks of every page) need `bun run build` first.
 - Before writing a small helper, look for an existing one: similarity-ts (Stop hook) misses
   copies under about 18 lines.
 - Fan site: no maker names, logos or brand styling; dimensions only from published figures.

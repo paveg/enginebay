@@ -54,6 +54,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 					callouts={callouts}
 					label={`${label}, half section`}
 					half
+					lettering={1.8}
 					cooling={engine.cooling}
 				/>
 			</div>
@@ -68,6 +69,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			eccentricityMm={engine.eccentricityMm}
 			widthMm={engine.rotorWidthMm}
 			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
+			lettering={1.15}
 			label={`Section through one rotor housing, rotor radius ${engine.radiusMm} mm and eccentricity ${engine.eccentricityMm} mm`}
 		/>
 	</div>
