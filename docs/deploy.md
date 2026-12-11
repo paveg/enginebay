@@ -39,7 +39,10 @@ CLOUDFLARE_ACCOUNT_ID=<id> CLOUDFLARE_API_TOKEN=<token with API Tokens Edit> \
   infra/scripts/create-tokens.sh
 
 # 2. Access before launch, and Web Analytics.
-cp infra/terraform.tfvars.example infra/terraform.tfvars   # account_id, allowed_emails
+cp infra/terraform.tfvars.example infra/terraform.tfvars
+#    Fill in account_id and allowed_emails (plan refuses the example values). With asset-dashboard
+#    on the same account, copy its lines, identity_provider_ids included for Google-only sign-in:
+grep -E '^(account_id|allowed_emails|identity_provider_ids)' ../asset-dashboard/infra/terraform.tfvars
 infra/scripts/tofu.sh init
 infra/scripts/tofu.sh apply
 
