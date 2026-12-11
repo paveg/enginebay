@@ -1,17 +1,52 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 import { engines } from "../src/engines";
+import type { Engine } from "../src/engines";
+import { displacementCc } from "../src/lib/engine";
 import { pageMeta } from "../src/lib/head";
+import { register } from "../src/lib/register";
+import { rotaryDisplacementCc } from "../src/lib/rotary";
+import type { EngineCard } from "../src/ui";
 
 export type Props = InferProps<typeof loader>;
 
 const LAYOUTS = { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } as const;
 
+const card = (sheet: number, e: Engine): EngineCard => ({
+	slug: e.slug,
+	sheet,
+	code: e.code,
+	name: e.name,
+	years: e.years,
+	...(e.layout === "rotary"
+		? {
+				layout: `${LAYOUTS.rotary} ${e.rotors}`,
+				displacementCc: rotaryDisplacementCc(e.rotors, e, e.rotorWidthMm),
+				drawing: {
+					kind: "rotor",
+					radiusMm: e.radiusMm,
+					eccentricityMm: e.eccentricityMm,
+					widthMm: e.rotorWidthMm,
+				},
+			}
+		: {
+				layout: `${LAYOUTS[e.layout]} ${e.cylinders}`,
+				displacementCc: displacementCc(e.cylinders, e.boreMm, e.strokeMm),
+				drawing: {
+					kind: "piston",
+					boreMm: e.boreMm,
+					strokeMm: e.strokeMm,
+					rodMm: e.rodMm,
+					cooling: e.cooling,
+				},
+			}),
+});
+
 export const loader = defineHandler(() => ({
-	engines: engines.map((e) => ({
-		slug: e.slug,
-		name: e.name,
-		layout: `${LAYOUTS[e.layout]} ${e.layout === "rotary" ? e.rotors : e.cylinders} · ${e.years.from}–${e.years.to}`,
+	total: engines.length,
+	groups: register(engines).map((g) => ({
+		title: LAYOUTS[g.layout],
+		engines: g.entries.map((entry) => card(entry.sheet, entry.engine)),
 	})),
 }));
 

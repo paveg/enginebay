@@ -1,7 +1,14 @@
 export { Button, type ButtonProps } from "./Button";
 export { Colophon, type ColophonProps } from "./Colophon";
 export { Dialog, type DialogProps } from "./Dialog";
-export { EngineIndex, type EngineIndexProps, type EngineRow } from "./EngineIndex";
+export {
+	EngineIndex,
+	type CardDrawing,
+	type EngineCard,
+	type EngineGroup,
+	type EngineIndexProps,
+} from "./EngineIndex";
+export { EngineIndexMark, type EngineIndexMarkProps } from "./EngineIndexMark";
 export { EngineNav, type EngineNavLink, type EngineNavProps } from "./EngineNav";
 export { EngineStage, type EngineStageProps } from "./EngineStage";
 export { Masthead, type MastheadProps } from "./Masthead";

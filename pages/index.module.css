@@ -1,0 +1,41 @@
+.hero {
+	display: grid;
+	gap: var(--space-8);
+	padding-top: var(--space-8);
+}
+
+.copy {
+	display: grid;
+	align-content: start;
+	gap: var(--space-4);
+}
+
+.display {
+	max-width: var(--display-measure);
+	font-size: var(--text-heading);
+	font-weight: 500;
+	letter-spacing: var(--tracking-display);
+	line-height: var(--leading-heading);
+}
+
+.plate {
+	display: grid;
+	align-content: start;
+	gap: var(--space-4);
+	width: 100%;
+	max-width: var(--measure);
+}
+
+@media (min-width: 48em) {
+	.display {
+		font-size: var(--text-display);
+	}
+}
+
+@media (min-width: 72em) {
+	.hero {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		align-items: end;
+		gap: var(--space-16);
+	}
+}

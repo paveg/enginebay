@@ -49,6 +49,13 @@ describe("design-system parts", () => {
 			"B",
 		]));
 
+	it("U5 lets both section drawings drop their dimensions, and only with a boolean", () => {
+		const off: Array<Ui.SectionDrawingProps["dimensions"]> = [false, true, undefined];
+		// @ts-expect-error -- dimensions is a switch, not a list of which ones to draw
+		const wrong: Ui.SectionDrawingProps["dimensions"] = ["bore"];
+		expect([off, wrong].length).toBe(2);
+	});
+
 	it("U4 gives no part a className or style prop", () =>
 		expect(noPartTakesClassNameOrStyle).toBe("none"));
 });

@@ -14,6 +14,7 @@ export type RotorDrawingProps = {
 	shaftDegrees?: number;
 	callouts?: ReadonlyArray<RotorCallout>;
 	label: string;
+	dimensions?: boolean;
 };
 
 const WALL = 1.28;
@@ -35,6 +36,7 @@ export const RotorDrawing = ({
 	shaftDegrees = 60,
 	callouts = [],
 	label,
+	dimensions = true,
 }: RotorDrawingProps) => {
 	const rotor = { radiusMm, eccentricityMm };
 	const pose = rotorPose(rotor, shaftDegrees);
@@ -85,21 +87,25 @@ export const RotorDrawing = ({
 			<circle className={styles.part} cx={0} cy={0} r={radiusMm * 0.28} />
 			<circle className={styles.solid} cx={cx} cy={cy} r={radiusMm * 0.3} />
 			<circle className={styles.solid} cx={0} cy={0} r={radiusMm * 0.16} />
-			<g className={styles.dimension}>
-				<path d={`M${cx} ${cy}L${tx} ${ty}${head(tx, ty, along)}`} />
-				<path d={`M0 0L${cx} ${cy}`} />
-			</g>
-			<g className={styles.dimensionText} fontSize={radiusMm * 0.11}>
-				<text x={(cx + tx) / 2} y={(cy + ty) / 2 - radiusMm * 0.06} textAnchor="middle">
-					R {formatMm(radiusMm)}
-				</text>
-				<text x={cx + radiusMm * 0.06} y={cy + radiusMm * 0.26}>
-					e {formatMm(eccentricityMm)}
-				</text>
-				<text x={view.x + radiusMm * 0.12} y={reach - radiusMm * 0.05}>
-					Width {formatMm(widthMm)}
-				</text>
-			</g>
+			{dimensions ? (
+				<>
+					<g className={styles.dimension}>
+						<path d={`M${cx} ${cy}L${tx} ${ty}${head(tx, ty, along)}`} />
+						<path d={`M0 0L${cx} ${cy}`} />
+					</g>
+					<g className={styles.dimensionText} fontSize={radiusMm * 0.11}>
+						<text x={(cx + tx) / 2} y={(cy + ty) / 2 - radiusMm * 0.06} textAnchor="middle">
+							R {formatMm(radiusMm)}
+						</text>
+						<text x={cx + radiusMm * 0.06} y={cy + radiusMm * 0.26}>
+							e {formatMm(eccentricityMm)}
+						</text>
+						<text x={view.x + radiusMm * 0.12} y={reach - radiusMm * 0.05}>
+							Width {formatMm(widthMm)}
+						</text>
+					</g>
+				</>
+			) : null}
 			<Balloons
 				pinned={callouts.map(({ item, spot }) => ({ item, at: anchors[spot] }))}
 				view={view}
