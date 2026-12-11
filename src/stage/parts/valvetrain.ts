@@ -22,6 +22,9 @@ const SPROCKET_R = 0.18;
 const CRANK_SPROCKET_R = 0.3;
 const CHAIN_GAP = 0.1;
 
+export const driveX = (b: Build, bank: number) =>
+	span(b.places) + 0.7 + (bank === 1 ? 0 : CHAIN_GAP);
+
 export const valvetrain = (b: Build): Built => {
 	const { surface } = b;
 	const at = deckShift(b);
@@ -31,12 +34,11 @@ export const valvetrain = (b: Build): Built => {
 	const stagger = 0.12 * bore;
 	const lanes = [pitch, -pitch];
 	const camYs = twin ? lanes : [0];
-	const nose = span(b.places) + 0.7;
 	const spins: Array<Group> = [];
 	const parts = banksOf(b.places).flatMap((s): Array<Part> => {
 		const xs = onBank(b.places, s);
 		const camZ = s * at(CAM_Z);
-		const front = nose + (s === 1 ? 0 : CHAIN_GAP);
+		const front = driveX(b, s);
 		const rear = Math.min(...xs) - bore * 0.6;
 
 		const shafts = part("camshaft", [0, 0.35, s * 5.2], s);

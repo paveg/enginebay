@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { ALONG_X, ALONG_Z, bake, faint, hex, lathe, merged, mesh } from "../kit";
 import { BANKS, alongShift, banksOf, deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
+import { driveX } from "./valvetrain";
 
 const COVER_RIBS = 12;
 
@@ -31,7 +32,7 @@ export const camHousings = (b: Build): Built => {
 			}
 		}
 		cover.push(
-			bake(new RoundedBoxGeometry(0.32, 1.5, 1.0, 4, 0.12), [ax(2.2), -0.05, s * at(2.35)]),
+			bake(new RoundedBoxGeometry(0.16, 1.5, 1.0, 4, 0.06), [driveX(b, s), -0.05, s * at(2.35)]),
 		);
 		faint(merged(cover, surface.paint, p.group));
 		const bolts = [];
