@@ -179,7 +179,7 @@ export const mountStage = (
 			theme.paint(p.group, pin === undefined ? "plain" : p.name === pin.stage ? "lit" : "dim");
 		}
 		for (const b of balloons) {
-			b.g.toggleAttribute("data-lit", b.pin.item === item);
+			b.g.toggleAttribute("data-lit", b.pin.stage === pin?.stage);
 		}
 		if (readout !== null) {
 			readout.textContent = pin === undefined ? "" : `${pad(pin.item)}  ${pin.name}`;

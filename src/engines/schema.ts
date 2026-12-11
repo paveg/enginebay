@@ -43,12 +43,31 @@ export const STAGE_PARTS = [
 	"belt",
 ] as const;
 
+export const PART_ROLES = [
+	"case",
+	"head",
+	"crank",
+	"rod",
+	"piston",
+	"rotor",
+	"valvetrain",
+	"intake",
+	"fuel",
+	"ignition",
+	"exhaust",
+	"cooling",
+	"oil",
+	"drive",
+] as const;
+
 export const partSchema = strictObject({
 	item: count,
 	name: pipe(string(), nonEmpty()),
+	role: picklist(PART_ROLES),
 	qty: count,
 	section: optional(picklist(SECTION_SPOTS)),
 	stage: optional(picklist(STAGE_PARTS)),
+	note: optional(pipe(string(), nonEmpty(), maxLength(110))),
 });
 
 const common = {
@@ -123,3 +142,4 @@ export type SectionSpot = (typeof SECTION_SPOTS)[number];
 export type PistonSpot = (typeof PISTON_SPOTS)[number];
 export type RotorSpot = (typeof ROTOR_SPOTS)[number];
 export type StagePart = (typeof STAGE_PARTS)[number];
+export type PartRole = (typeof PART_ROLES)[number];

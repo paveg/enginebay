@@ -44,6 +44,15 @@
 	text-align: right;
 }
 
+.note {
+	display: block;
+	max-width: var(--measure);
+	margin-top: var(--space-1);
+	color: var(--color-text-sub);
+	font-size: var(--text-small);
+	line-height: var(--leading-body);
+}
+
 .linked {
 	cursor: default;
 	transition: background-color var(--motion-short) var(--ease-out);

@@ -21,6 +21,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 	const pins = parts.flatMap((p): Array<Pin> =>
 		p.stage === undefined ? [] : [{ item: p.item, name: p.name, stage: p.stage }],
 	);
+	const balloons = pins.filter((p, i) => pins.findIndex((q) => q.stage === p.stage) === i);
 	const attach = (canvas: HTMLCanvasElement | null) => {
 		const host = canvas?.closest("section");
 		if (canvas === null || host === null || host === undefined) {
@@ -66,7 +67,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 				<div className={styles.frame}>
 					<canvas ref={attach} className={styles.canvas} role="img" aria-label={label} />
 					<svg className={styles.balloons} aria-hidden="true" data-balloons>
-						{pins.map((p) => (
+						{balloons.map((p) => (
 							<g key={p.item} className={styles.pin} data-balloon={p.item} visibility="hidden">
 								<line className={styles.leader} />
 								<circle className={styles.dot} r={2} />

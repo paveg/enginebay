@@ -13,18 +13,173 @@
 	"rodMm": 142,
 	"compression": 8.5,
 	"firingOrder": [1, 5, 3, 6, 2, 4],
-	"years": { "from": 1991, "to": 2005 },
+	"years": {
+		"from": 1991,
+		"to": 2005
+	},
 	"parts": [
-		{ "item": 1, "name": "Intake plenum", "stage": "intake", "qty": 1 },
-		{ "item": 2, "name": "Sequential turbocharger", "stage": "exhaust", "qty": 2 },
-		{ "item": 3, "name": "Cam cover, twin cam", "section": "cam", "stage": "cam", "qty": 1 },
-		{ "item": 4, "name": "Cylinder head", "section": "head", "stage": "head", "qty": 1 },
-		{ "item": 5, "name": "Cylinder bore", "section": "cylinder", "stage": "barrel", "qty": 6 },
-		{ "item": 6, "name": "Piston", "section": "piston", "stage": "piston", "qty": 6 },
-		{ "item": 7, "name": "Cast-iron block", "section": "case", "stage": "case", "qty": 1 },
-		{ "item": 8, "name": "Crankshaft", "section": "crank", "stage": "crank", "qty": 1 },
-		{ "item": 9, "name": "Connecting rod", "section": "rod", "stage": "rod", "qty": 6 },
-		{ "item": 10, "name": "Exhaust manifold", "stage": "exhaust", "qty": 1 },
-		{ "item": 11, "name": "Oil pan", "stage": "sump", "qty": 1 }
+		{
+			"item": 1,
+			"name": "Intake plenum",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil pack",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 3
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 7,
+			"name": "Timing belt",
+			"role": "valvetrain",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 8,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 24
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6
+		},
+		{
+			"item": 13,
+			"name": "Piston, oil-jet cooled",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft, seven main bearings",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Closed-deck iron block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "A closed-deck iron block with seven main bearings, the reason it holds far more boost than stock."
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Oil pan",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		},
+		{
+			"item": 22,
+			"name": "Sequential turbocharger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2,
+			"note": "One turbo works alone low in the rev range; the second joins in higher up."
+		}
 	]
 }

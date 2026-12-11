@@ -3,7 +3,13 @@ import { spotlight } from "../stage/spotlight";
 import styles from "./PartsList.module.css";
 
 export type PartsListProps = {
-	parts: ReadonlyArray<{ item: number; name: string; qty: number; stage?: string | undefined }>;
+	parts: ReadonlyArray<{
+		item: number;
+		name: string;
+		qty: number;
+		stage?: string | undefined;
+		note?: string | undefined;
+	}>;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -45,7 +51,10 @@ export const PartsList = ({ parts }: PartsListProps) => {
 				{parts.map((p) => (
 					<tr key={p.item} {...(p.stage === undefined ? {} : link(p.item))}>
 						<td className={styles.num}>{pad(p.item)}</td>
-						<td>{p.name}</td>
+						<td>
+							{p.name}
+							{p.note === undefined ? null : <span className={styles.note}>{p.note}</span>}
+						</td>
 						<td className={styles.qty}>{p.qty}</td>
 					</tr>
 				))}

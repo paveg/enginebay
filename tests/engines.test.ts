@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
+import type { PartRole } from "../src/engines/schema";
 import { pinDeg, vLayout } from "../src/lib/cylinders";
 import { displacementCc } from "../src/lib/engine";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
@@ -24,7 +25,7 @@ const rotaryValid = {
 	rotorWidthMm: 80,
 	compression: 9,
 	years: { from: 1992, to: 2002 },
-	parts: [{ item: 1, name: "Rotor", qty: 2, section: "rotor" }],
+	parts: [{ item: 1, name: "Rotor", role: "rotor", qty: 2, section: "rotor" }],
 };
 
 const parseOne = (data: unknown) => parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
@@ -104,13 +105,19 @@ describe("engine definitions (engines/*.json)", () => {
 			"a repeated part number",
 			{
 				parts: [
-					{ item: 1, name: "A", qty: 1 },
-					{ item: 1, name: "B", qty: 1 },
+					{ item: 1, name: "A", role: "case", qty: 1 },
+					{ item: 1, name: "B", role: "case", qty: 1 },
 				],
 			},
 			"item",
 		],
 		["an unknown key", { colour: "red" }, "colour"],
+		["a part with no role", { parts: [{ item: 1, name: "A", qty: 1 }] }, "role"],
+		[
+			"an empty part note",
+			{ parts: [{ item: 1, name: "A", role: "case", qty: 1, note: "" }] },
+			"note",
+		],
 		["a V engine with no bank angle", { layout: "v" }, "bankAngleDeg"],
 		["a bank angle on a flat engine", { bankAngleDeg: 72 }, "bankAngleDeg"],
 
@@ -122,8 +129,8 @@ describe("engine definitions (engines/*.json)", () => {
 			"two parts on one section spot",
 			{
 				parts: [
-					{ item: 1, name: "A", qty: 1, section: "case" },
-					{ item: 2, name: "B", qty: 1, section: "case" },
+					{ item: 1, name: "A", role: "case", qty: 1, section: "case" },
+					{ item: 2, name: "B", role: "case", qty: 1, section: "case" },
 				],
 			},
 			"section spot",
@@ -156,14 +163,49 @@ describe("engine definitions (engines/*.json)", () => {
 		{ years: { from: 1993, to: 1993 } },
 		{
 			parts: [
-				{ item: 1, name: "A", qty: 1 },
-				{ item: 2, name: "B", qty: 1 },
+				{ item: 1, name: "A", role: "case", qty: 1 },
+				{ item: 2, name: "B", role: "case", qty: 1 },
 			],
 		},
 	])("E7 accepts %o", (change) => {
 		expect(
 			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
 		).toHaveLength(1);
+	});
+
+	const required: Record<"piston" | "rotary", ReadonlyArray<PartRole>> = {
+		piston: [
+			"case",
+			"head",
+			"crank",
+			"rod",
+			"piston",
+			"valvetrain",
+			"intake",
+			"exhaust",
+			"ignition",
+		],
+		rotary: ["case", "rotor", "crank", "intake", "exhaust", "ignition"],
+	};
+
+	it.each(engines.map((e) => [e.slug, e] as const))(
+		"E16 gives %s a parts list of 15 to 25 items, every required system and 2 or 3 notes",
+		(_slug, e) => {
+			const roles = new Set(e.parts.map((p) => p.role));
+			const needed = e.layout === "rotary" ? required.rotary : required.piston;
+			expect(e.parts.length).toBeGreaterThanOrEqual(15);
+			expect(e.parts.length).toBeLessThanOrEqual(25);
+			expect(needed.filter((r) => !roles.has(r))).toEqual([]);
+			const notes = e.parts.filter((p) => p.note !== undefined).length;
+			expect(notes).toBeGreaterThanOrEqual(2);
+			expect(notes).toBeLessThanOrEqual(3);
+		},
+	);
+
+	it("E17 numbers each engine's parts 1, 2, 3 and so on in list order", () => {
+		expect(
+			engines.filter((e) => e.parts.some((p, i) => p.item !== i + 1)).map((e) => e.slug),
+		).toEqual([]);
 	});
 
 	it("E14 accepts a rotary and rejects piston figures or an oversized shaft throw on one", () => {
