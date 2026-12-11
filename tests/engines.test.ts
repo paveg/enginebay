@@ -59,7 +59,7 @@ describe("engine definitions (engines/*.json)", () => {
 	});
 
 	it("E2 finds an engine by slug and nothing for an unknown one", () => {
-		expect(findEngine("flat-six-993")?.code).toBe("993");
+		expect(findEngine("flat-six-993")?.code).toBe("M64");
 		expect(findEngine("no-such-engine")).toBeUndefined();
 	});
 

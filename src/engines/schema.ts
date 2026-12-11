@@ -80,6 +80,7 @@ export const sourceSchema = strictObject({
 	publisher: pipe(string(), nonEmpty(), maxLength(40)),
 	title: pipe(string(), nonEmpty(), maxLength(80)),
 	url: pipe(string(), url(), startsWith("https://")),
+	lang: optional(pipe(string(), regex(/^[a-z]{2}$/))),
 });
 
 const common = {

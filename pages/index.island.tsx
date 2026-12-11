@@ -1,3 +1,4 @@
+import { bindUnits, spelledCount } from "../src/lib/engine";
 import { EngineIndex, EngineIndexMark, Stack, TitleBlock } from "../src/ui";
 import styles from "./index.module.css";
 import type { Props } from "./index.server";
@@ -9,11 +10,11 @@ const HomePage = ({ total, groups }: Props) => (
 			<div className={styles.copy}>
 				<p className={sheet.eyebrow}>Register of drawings</p>
 				<h1 className={styles.display}>
-					Real engines, drawn from published dimensions and taken apart as you scroll.
+					{spelledCount(total)} engines, drawn to scale and stripped down as you scroll.
 				</h1>
 				<p className={sheet.lead}>
-					Each sheet is one engine: a section drawn to scale from its published figures, then the
-					engine in 3D. Scroll, and it comes apart one part at a time.
+					One sheet per engine: a dimensional section followed by a 3D assembly. Scroll to separate
+					each component.
 				</p>
 			</div>
 			<div className={styles.plate}>
@@ -21,8 +22,9 @@ const HomePage = ({ total, groups }: Props) => (
 				<TitleBlock
 					rows={[
 						{ label: "Register", value: `${total} engines` },
-						{ label: "Layouts", value: groups.map((g) => g.title).join(" · ") },
-						{ label: "Source", value: "Published dimensions" },
+						{ label: "Layouts", value: bindUnits(groups.map((g) => g.title).join(" · ")) },
+						{ label: "Units", value: "mm" },
+						{ label: "Source", value: "Published figures" },
 					]}
 				/>
 			</div>

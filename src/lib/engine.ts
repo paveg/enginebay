@@ -10,3 +10,51 @@ export const formatMm = (mm: number): string => mm.toFixed(1);
 
 export const yearRange = (years: { from: number; to?: number }): string =>
 	`${years.from}–${years.to ?? "present"}`;
+
+export const formatRatio = (ratio: number): string => `${ratio.toFixed(1)} : 1`;
+
+export type LayoutOf =
+	| { layout: "flat" | "inline" | "v"; cylinders: number }
+	| { layout: "rotary"; rotors: number };
+
+export const layoutLabel = (e: LayoutOf): string => {
+	switch (e.layout) {
+		case "flat":
+			return `Flat ${e.cylinders}`;
+		case "inline":
+			return `Inline ${e.cylinders}`;
+		case "v":
+			return `V${e.cylinders}`;
+		case "rotary":
+			return `${e.rotors}-rotor`;
+	}
+};
+
+const SMALL = [
+	"Zero",
+	"One",
+	"Two",
+	"Three",
+	"Four",
+	"Five",
+	"Six",
+	"Seven",
+	"Eight",
+	"Nine",
+	"Ten",
+	"Eleven",
+	"Twelve",
+	"Thirteen",
+	"Fourteen",
+	"Fifteen",
+	"Sixteen",
+	"Seventeen",
+	"Eighteen",
+	"Nineteen",
+	"Twenty",
+] as const;
+
+export const spelledCount = (n: number): string => SMALL[n] ?? String(n);
+
+export const bindUnits = (text: string): string =>
+	text.replaceAll(/(\d) (mm|cc|rpm)\b/g, "$1\u00a0$2").replaceAll(" ·", "\u00a0·");

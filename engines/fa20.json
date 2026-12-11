@@ -1,8 +1,8 @@
 {
 	"slug": "fa20",
-	"name": "Square flat four",
+	"name": "Square bore · dual injection",
 	"code": "FA20",
-	"summary": "A square 86 by 86 mm flat four sitting low in the car, with direct and port injection and 12.5 to 1 compression.",
+	"summary": "A two-litre square-bore flat four mounted low in the chassis, with one direct and one port injector per cylinder.",
 	"layout": "flat",
 	"cooling": "water",
 	"cylinders": 4,
@@ -39,7 +39,7 @@
 			"role": "fuel",
 			"stage": "intake",
 			"qty": 8,
-			"note": "Each cylinder has one injector in the chamber and one in the port."
+			"note": "One injector in the chamber and one in the port, per cylinder."
 		},
 		{
 			"item": 4,
@@ -138,7 +138,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 2,
-			"note": "Two halves split at the crank; the flat layout keeps the whole engine short and low in the car."
+			"note": "Split at the crankshaft centreline; the flat layout keeps the engine short and low."
 		},
 		{
 			"item": 17,
@@ -149,7 +149,7 @@
 		},
 		{
 			"item": 18,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "case",
 			"qty": 1
@@ -163,7 +163,7 @@
 		},
 		{
 			"item": 20,
-			"name": "Equal-length exhaust header",
+			"name": "Equal-length exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 1

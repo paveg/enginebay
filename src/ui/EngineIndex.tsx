@@ -1,5 +1,5 @@
 import { Link } from "@void/react";
-import { formatMm, yearRange } from "../lib/engine";
+import { bindUnits, formatMm, yearRange } from "../lib/engine";
 import styles from "./EngineIndex.module.css";
 import { RotorDrawing } from "./RotorDrawing";
 import { SectionDrawing } from "./SectionDrawing";
@@ -64,7 +64,7 @@ const Card = ({ engine, total }: { engine: EngineCard; total: number }) => (
 		</span>
 		<span className={styles.title}>
 			<span className={styles.code}>{engine.code}</span>
-			<span className={styles.name}>{engine.name}</span>
+			<span className={styles.name}>{bindUnits(engine.name)}</span>
 		</span>
 		<span className={styles.specs}>
 			<span className={styles.spec}>

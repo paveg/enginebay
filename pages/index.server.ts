@@ -2,7 +2,7 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 import { engines } from "../src/engines";
 import type { Engine } from "../src/engines";
-import { displacementCc } from "../src/lib/engine";
+import { displacementCc, layoutLabel } from "../src/lib/engine";
 import { canonicalLink, pageMeta } from "../src/lib/head";
 import { register } from "../src/lib/register";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
@@ -21,7 +21,7 @@ const card = (sheet: number, e: Engine): EngineCard => ({
 	years: e.years,
 	...(e.layout === "rotary"
 		? {
-				layout: `${LAYOUTS.rotary} ${e.rotors}`,
+				layout: layoutLabel(e),
 				displacementCc: rotaryDisplacementCc(e.rotors, e, e.rotorWidthMm),
 				drawing: {
 					kind: "rotor",
@@ -31,7 +31,7 @@ const card = (sheet: number, e: Engine): EngineCard => ({
 				},
 			}
 		: {
-				layout: `${LAYOUTS[e.layout]} ${e.cylinders}`,
+				layout: layoutLabel(e),
 				displacementCc: displacementCc(e.cylinders, e.boreMm, e.strokeMm),
 				drawing: {
 					kind: "piston",

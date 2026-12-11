@@ -7,7 +7,7 @@
 		"dev": "vp dev",
 		"build": "vp build",
 		"preview": "vp preview",
-		"check": "vp check",
+		"check": "vp check --deny-warnings",
 		"fix": "vp check --fix",
 		"test": "vp test",
 		"coverage": "vp test --coverage",

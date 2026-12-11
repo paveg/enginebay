@@ -1,3 +1,4 @@
+import { bindUnits } from "../lib/engine";
 import { useSyncExternalStore } from "react";
 import { spotlight } from "../stage/spotlight";
 import styles from "./PartsList.module.css";
@@ -55,7 +56,7 @@ export const PartsList = ({ parts, notes = true }: PartsListProps) => {
 						<td>
 							{p.name}
 							{p.note === undefined || !notes ? null : (
-								<span className={styles.note}>{p.note}</span>
+								<span className={styles.note}>{bindUnits(p.note)}</span>
 							)}
 						</td>
 						<td className={styles.qty}>{p.qty}</td>

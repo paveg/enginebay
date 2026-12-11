@@ -11,18 +11,29 @@ const Layout = ({ children }: { children: ReactNode }) => (
 			<Link href="/">Engines</Link>
 		</Masthead>
 		<main className={styles.main}>{children}</main>
-		<Colophon>
-			<span>Unofficial fan site. Not affiliated with any manufacturer.</span>
-			<span>
-				Drawn from published dimensions; values the sources do not give are marked estimated.
-			</span>
-			<span>© 2026 Ryota Ikezawa</span>
-			<nav className={styles.links} aria-label="Site">
-				<Link href="/privacy">Privacy</Link>
-				<Link href="/licenses">Licenses</Link>
-				<a href={REPO_URL}>GitHub</a>
-			</nav>
-		</Colophon>
+		<Colophon
+			cells={[
+				{
+					label: "Archive",
+					content: "Independent technical archive. Not affiliated with any manufacturer.",
+				},
+				{
+					label: "Units",
+					content: "All dimensions in mm. Unpublished figures are marked estimated.",
+				},
+				{ label: "Drawn by", content: "© 2026 Ryota Ikezawa" },
+				{
+					label: "Index",
+					content: (
+						<nav className={styles.links} aria-label="Site">
+							<Link href="/privacy">Privacy</Link>
+							<Link href="/licenses">Licences</Link>
+							<a href={REPO_URL}>GitHub</a>
+						</nav>
+					),
+				},
+			]}
+		/>
 	</div>
 );
 

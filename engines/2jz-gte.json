@@ -1,8 +1,8 @@
 {
 	"slug": "2jz-gte",
-	"name": "Twin-turbo straight six",
+	"name": "Square bore · sequential turbos",
 	"code": "2JZ-GTE",
-	"summary": "A cast-iron straight six of three litres, square at 86 by 86 mm, with two turbochargers taking turns.",
+	"summary": "A three-litre cast-iron straight six, square in bore and stroke, with two turbochargers in sequence.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -137,7 +137,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A closed-deck iron block with seven main bearings, the reason it holds far more boost than stock."
+			"note": "Closed deck and seven main bearings: the basis of its tolerance for high boost."
 		},
 		{
 			"item": 17,
@@ -148,7 +148,7 @@
 		},
 		{
 			"item": 18,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
@@ -180,7 +180,7 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "One turbo works alone low in the rev range; the second joins in higher up."
+			"note": "The primary turbo runs alone at low engine speed; the secondary joins higher up."
 		}
 	],
 	"sources": [

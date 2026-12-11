@@ -1,8 +1,8 @@
 {
 	"slug": "n54",
-	"name": "Twin-turbo direct-injection straight six",
+	"name": "Twin-turbo · piezo injection",
 	"code": "N54",
-	"summary": "A three-litre aluminium straight six, 84 by 89.6 mm, with two small turbos and piezo direct injection.",
+	"summary": "A three-litre aluminium straight six with two small turbochargers in parallel and piezo direct injection.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -46,7 +46,7 @@
 			"role": "fuel",
 			"stage": "head",
 			"qty": 6,
-			"note": "Piezo injectors in the chamber, opening fast enough for several squirts per stroke."
+			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke."
 		},
 		{
 			"item": 5,
@@ -155,7 +155,7 @@
 		},
 		{
 			"item": 19,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
@@ -187,7 +187,7 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "Two small turbos, each fed by three cylinders, for quick response from low revs."
+			"note": "Two small turbochargers, each fed by three cylinders, for response from low engine speed."
 		}
 	],
 	"sources": [

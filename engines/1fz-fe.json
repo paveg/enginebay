@@ -1,8 +1,8 @@
 {
 	"slug": "1fz-fe",
-	"name": "Long-stroke straight six",
+	"name": "Large bore · cast-iron block",
 	"code": "1FZ-FE",
-	"summary": "A 4.5-litre cast-iron straight six, 100 by 95 mm, built for low-speed pull in heavy four-wheel-drive wagons.",
+	"summary": "A 4.5-litre cast-iron straight six with a 100 mm bore and seven main bearings, tuned for low-speed torque in heavy four-wheel-drive wagons.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "natural",
@@ -115,7 +115,7 @@
 			"section": "crank",
 			"stage": "crank",
 			"qty": 1,
-			"note": "Seven main bearings carry a long 95 mm stroke built for torque low in the rev range."
+			"note": "Seven main bearings support the crankshaft along the full length of the block."
 		},
 		{
 			"item": 14,
@@ -124,7 +124,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A heavy iron block made for towing and long service, not for revs."
+			"note": "A heavy iron block designed for towing and long service life rather than high engine speed."
 		},
 		{
 			"item": 15,
@@ -142,7 +142,7 @@
 		},
 		{
 			"item": 17,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1

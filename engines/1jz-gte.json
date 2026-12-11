@@ -1,8 +1,8 @@
 {
 	"slug": "1jz-gte",
-	"name": "Short-stroke turbo straight six",
+	"name": "Short stroke · twin-turbo",
 	"code": "1JZ-GTE",
-	"summary": "A 2.5-litre iron straight six, 86 by 71.5 mm, short in stroke and fed by two small turbos working side by side.",
+	"summary": "A 2.5-litre iron-block straight six with a short stroke and two small turbochargers working in parallel.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -137,7 +137,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "The same closed-deck iron family as the 3-litre six, with a shorter stroke for the 2.5-litre class."
+			"note": "The closed-deck iron block of the three-litre six, with a shorter stroke for the 2.5-litre class."
 		},
 		{
 			"item": 17,
@@ -148,7 +148,7 @@
 		},
 		{
 			"item": 18,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
@@ -180,7 +180,7 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "Two small turbos, each fed by three cylinders, sharing the work side by side."
+			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel."
 		}
 	],
 	"sources": [

@@ -1,5 +1,6 @@
 .block {
 	display: grid;
+	grid-template-columns: fit-content(40%) minmax(0, 1fr);
 	margin: 0;
 	border: var(--line-width) solid var(--color-rule);
 	background: var(--color-bg);
@@ -9,7 +10,8 @@
 
 .row {
 	display: grid;
-	grid-template-columns: minmax(max-content, 1fr) 2fr;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 }
 
 .row + .row {
@@ -27,4 +29,15 @@
 	color: var(--color-text-sub);
 	letter-spacing: var(--tracking-label);
 	text-transform: uppercase;
+}
+
+@media (max-width: 24em) {
+	.block {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.label {
+		padding-bottom: 0;
+		border-right: 0;
+	}
 }
