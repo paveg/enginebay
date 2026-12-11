@@ -9,12 +9,13 @@ import {
 import type { BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, merged } from "../kit";
-import { MM, alongShift, banksOf, deckShift, onBank, part } from "../rig";
+import { MM, alongShift, banksOf, deckShift, onBank, part, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
 
-const CAM_Z = 2.43;
-const SEAT_Z = 1.72;
-const TIP_Z = 2.3;
+const CAM_Z = 2.56;
+const SEAT_Z = 2.09;
+const TIP_Z = 2.46;
+const EXHAUST_LAG = (110 * Math.PI) / 180;
 const SPRING_COILS = 5;
 const LOBE_LIFT = 0.022;
 const SPROCKET_R = 0.14;
@@ -26,6 +27,7 @@ export const valvetrain = (b: Build): Built => {
 	const bore = b.boreMm / MM;
 	const twin = b.valvesPerCylinder >= 4;
 	const pitch = 0.22 * bore;
+	const stagger = 0.12 * bore;
 	const lanes = [pitch, -pitch];
 	const camYs = twin ? lanes : [0];
 	const front = ax(-2.2) - 0.26;
@@ -49,10 +51,15 @@ export const valvetrain = (b: Build): Built => {
 				),
 				bake(new CylinderGeometry(SPROCKET_R, SPROCKET_R, 0.05, 40), [front, 0, 0], ALONG_X),
 			];
-			for (const [i, x] of xs.entries()) {
-				const phase = (i * Math.PI * 2) / xs.length;
-				const lobes = twin ? [x - pitch, x + pitch] : [x];
-				for (const lx of lobes) {
+			const cams = twin ? [y > 0 ? 0 : EXHAUST_LAG] : [0, EXHAUST_LAG];
+			for (const c of bankPlaces(b, s)) {
+				const x = xOf(c);
+				const lobes = cams.flatMap((lag, k) =>
+					(twin ? [x - pitch, x + pitch] : [x + (k === 0 ? -1 : 1) * stagger]).map(
+						(lx) => [lx, (c.fireAtDeg * Math.PI) / 360 + lag] as const,
+					),
+				);
+				for (const [lx, phase] of lobes) {
 					pieces.push(
 						bake(
 							new CylinderGeometry(0.06, 0.06, 0.07, 28),
@@ -100,7 +107,10 @@ export const valvetrain = (b: Build): Built => {
 						[x - pitch, y],
 						[x + pitch, y],
 					])
-				: lanes.map((y) => [x, y]);
+				: [
+						[x - stagger, pitch],
+						[x + stagger, -pitch],
+					];
 			for (const [vx = 0, vy = 0] of spots) {
 				stems.push(
 					bake(
@@ -112,10 +122,10 @@ export const valvetrain = (b: Build): Built => {
 				);
 				for (let i = 0; i < SPRING_COILS; i++) {
 					springs.push(
-						bake(new TorusGeometry(0.055, 0.009, 6, 20), [vx, vy, s * at(2.06 + i * 0.045)]),
+						bake(new TorusGeometry(0.055, 0.009, 6, 20), [vx, vy, s * at(2.2 + i * 0.04)]),
 					);
 				}
-				followers.push(followerOf(b.follower, twin, vx, vy, s * at(2.35)));
+				followers.push(followerOf(b.follower, twin, vx, vy, s * at(2.48)));
 			}
 		}
 		merged(stems, surface.steel, valves.group);
@@ -128,13 +138,15 @@ export const valvetrain = (b: Build): Built => {
 		parts,
 		turn: (deg) => {
 			for (const spin of spins) {
-				spin.rotation.x = (-deg * Math.PI) / 360;
+				spin.rotation.x = (deg * Math.PI) / 360;
 			}
 		},
 	};
 };
 
 const ARM_REACH = 0.16;
+
+const bankPlaces = (b: Build, s: number) => b.places.filter((c) => c.bank === s);
 
 const followerOf = (
 	kind: Build["follower"],

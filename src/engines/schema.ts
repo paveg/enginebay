@@ -102,7 +102,7 @@ const pistonEngine = strictObject({
 	numbering: optional(picklist(["halves", "alternate"]), "halves"),
 	bankAngleDeg: optional(pipe(positive, maxValue(180))),
 	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
-	valvesPerCylinder: pipe(count, maxValue(5)),
+	valvesPerCylinder: picklist([2, 4]),
 	follower: picklist(["bucket", "rocker"]),
 	boreMm: positive,
 	strokeMm: positive,
