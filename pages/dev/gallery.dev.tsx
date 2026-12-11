@@ -131,7 +131,7 @@ const GalleryPage = () => {
 								sheet: 2,
 								code: "S-2",
 								name: "Sample rotary",
-								layout: "Rotary 2",
+								layout: "2-rotor",
 								displacementCc: 1308,
 								years: { from: 1992, to: 2002 },
 								drawing: { kind: "rotor", radiusMm: 105, eccentricityMm: 15, widthMm: 80 },
@@ -149,9 +149,12 @@ const GalleryPage = () => {
 					<Button onClick={close}>Close</Button>
 				</Dialog>
 			</Stack>
-			<Colophon>
-				<span>Colophon</span>
-			</Colophon>
+			<Colophon
+				cells={[
+					{ label: "Archive", content: "Colophon" },
+					{ label: "Units", content: "All dimensions in mm." },
+				]}
+			/>
 		</Stack>
 	);
 };

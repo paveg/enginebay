@@ -1,8 +1,8 @@
 {
 	"slug": "13b-rew",
-	"name": "Twin-rotor rotary",
+	"name": "Sequential twin-turbo · 654 cc rotors",
 	"code": "13B-REW",
-	"summary": "Two triangular rotors of 654 cc each, turning a third as fast as their shaft, blown by two turbochargers in sequence.",
+	"summary": "Two triangular rotors of 654 cc each, the eccentric shaft turning three times per rotor revolution, pressurised by two turbochargers in sequence.",
 	"layout": "rotary",
 	"cooling": "water",
 	"induction": "turbo",
@@ -73,7 +73,7 @@
 			"role": "rotor",
 			"stage": "piston",
 			"qty": 6,
-			"note": "A seal at each rotor tip slides on the housing; its wear sets the life of the engine."
+			"note": "Seals each rotor tip against the housing; its wear determines engine life."
 		},
 		{
 			"item": 9,
@@ -103,11 +103,11 @@
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1,
-			"note": "It feeds a little oil into the chambers to keep the seals wet."
+			"note": "Meters a small quantity of oil into the chambers to lubricate the seals."
 		},
 		{
 			"item": 13,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
@@ -139,7 +139,7 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "One turbo works alone low in the rev range; the second joins in above about 4,500 rpm."
+			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm."
 		}
 	],
 	"sources": [

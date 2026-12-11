@@ -132,7 +132,7 @@ infra/         OpenTofu: Cloudflare Access before launch, Web Analytics
 
 ## Disclaimer
 
-Unofficial fan site, not affiliated with or endorsed by any manufacturer. Engine codes are used
+Independent technical archive, not affiliated with or endorsed by any manufacturer. Engine codes are used
 only to identify the engines described. Figures come from published sources; values the sources do
 not give are marked as estimated.
 

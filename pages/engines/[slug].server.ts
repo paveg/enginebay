@@ -26,6 +26,7 @@ export const loader = defineHandler((c) => {
 	}
 	return {
 		engine,
+		sheet: { number: sheetOrder(engines).indexOf(engine) + 1, total: engines.length },
 		nav: { prev: linkTo(around.prev), next: linkTo(around.next) },
 		displacementCc:
 			engine.layout === "rotary"

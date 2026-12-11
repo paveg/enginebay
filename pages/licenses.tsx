@@ -7,8 +7,8 @@ import sheet from "./sheet.module.css";
 const LicensesPage = () => (
 	<Stack gap={6}>
 		<div>
-			<p className={sheet.eyebrow}>Sheet L · Licenses</p>
-			<h1 className={sheet.display}>Licenses</h1>
+			<p className={sheet.eyebrow}>Sheet L · Licences</p>
+			<h1 className={sheet.display}>Licences</h1>
 		</div>
 		<div className={styles.body}>
 			<p>
@@ -22,7 +22,7 @@ const LicensesPage = () => (
 				<thead>
 					<tr>
 						<th scope="col">Package</th>
-						<th scope="col">License</th>
+						<th scope="col">Licence</th>
 					</tr>
 				</thead>
 				<tbody>

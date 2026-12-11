@@ -23,13 +23,13 @@ export type EngineStageProps = {
 const CHAPTERS = [
 	{ step: "1 / 3 · Assembled", line: "Every part in place.", moving: " Turning over." },
 	{
-		step: "2 / 3 · Coming apart",
-		line: "Each part lifts away along the line it was fitted on.",
+		step: "2 / 3 · Exploded",
+		line: "Each component withdraws along its assembly axis.",
 		moving: "",
 	},
 	{
 		step: "3 / 3 · Numbered",
-		line: "Balloons carry item numbers; pick a row to find any part.",
+		line: "Balloons carry item numbers; select a row in the parts list to highlight its part.",
 		moving: "",
 	},
 ] as const;

@@ -19,8 +19,7 @@
 
 .links a {
 	display: inline-flex;
-	align-items: center;
-	justify-content: center;
+	align-items: flex-start;
 	min-width: var(--target);
 	min-height: var(--target);
 	color: var(--color-text);

@@ -1,8 +1,8 @@
 {
 	"slug": "b58",
-	"name": "Single-turbo aluminium straight six",
+	"name": "Closed-deck aluminium · twin-scroll turbo",
 	"code": "B58",
-	"summary": "A three-litre aluminium straight six, 82 by 94.6 mm, with one twin-scroll turbo and the intercooler built into the intake.",
+	"summary": "A three-litre aluminium straight six with one twin-scroll turbocharger and a water-cooled charge cooler inside the intake plenum.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -25,7 +25,7 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 1,
-			"note": "The intercooler sits inside the plenum and is cooled by water, keeping the charge path short."
+			"note": "A water-cooled charge cooler inside the plenum keeps the charge path short."
 		},
 		{
 			"item": 2,
@@ -138,7 +138,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A closed deck and a deep skirt keep the bores round under boost."
+			"note": "A closed deck and deep skirt keep the bores round under boost."
 		},
 		{
 			"item": 17,
@@ -149,7 +149,7 @@
 		},
 		{
 			"item": 18,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1

@@ -1,6 +1,14 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
-import { displacementCc, formatMm, isFiringOrder, yearRange } from "../../src/lib/engine";
+import {
+	displacementCc,
+	formatMm,
+	formatRatio,
+	isFiringOrder,
+	layoutLabel,
+	spelledCount,
+	yearRange,
+} from "../../src/lib/engine";
 import { oracle } from "./oracle";
 
 const dimensions = fc.record({
@@ -104,6 +112,60 @@ describe("engine maths (src/lib/engine)", () => {
 				name: "an empty end",
 				corrupt: (e) => e.replace("present", "") + (e.includes("present") ? "" : "?"),
 			},
+		],
+	});
+	oracle({
+		id: "EL5",
+		law: "a compression ratio prints with one decimal, then ' : 1'",
+		histories: fc.integer({ min: 50, max: 250 }),
+		run: (n) => formatRatio(n / 10),
+		model: (n) => `${Math.floor(n / 10)}.${n % 10} : 1`,
+		calibrations: [
+			{ name: "a whole ratio without its decimal", corrupt: (e) => e.replace(".0 :", " :") },
+			{ name: "no spaces around the colon", corrupt: (e) => e.replace(" : ", ":") },
+		],
+	});
+
+	const layouts = fc.oneof(
+		fc.record({
+			layout: fc.constantFrom("flat" as const, "inline" as const, "v" as const),
+			cylinders: fc.integer({ min: 1, max: 16 }),
+		}),
+		fc.record({ layout: fc.constant("rotary" as const), rotors: fc.integer({ min: 1, max: 4 }) }),
+	);
+	const WORD = { flat: "Flat ", inline: "Inline ", v: "V", rotary: "" } as const;
+
+	oracle({
+		id: "EL6",
+		law: "a layout reads Flat 6, Inline 4, V10 or 2-rotor",
+		histories: layouts,
+		run: (h) => layoutLabel(h),
+		model: (h) =>
+			(h.layout === "rotary" ? [h.rotors, "-rotor"] : [WORD[h.layout], h.cylinders]).join(""),
+		calibrations: [
+			{ name: "a space inside V10", corrupt: (e) => e.replace(/^V(\d)/, "V $1") },
+			{ name: "Rotary 2 for 2-rotor", corrupt: (e) => e.replace(/^(\d+)-rotor$/, "Rotary $1") },
+			{ name: "Straight for Inline", corrupt: (e) => e.replace("Inline", "Straight") },
+		],
+	});
+
+	const NAMES =
+		"zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(
+			" ",
+		);
+
+	oracle({
+		id: "EL7",
+		law: "a count starts a sentence as a capitalised word up to twenty, digits past that",
+		histories: fc.integer({ min: 0, max: 500 }),
+		run: (n) => spelledCount(n),
+		model: (n) => {
+			const w = NAMES[n];
+			return w === undefined ? `${n}` : w.charAt(0).toUpperCase() + w.slice(1);
+		},
+		calibrations: [
+			{ name: "digits for small counts", corrupt: (e, n) => (n <= 20 ? String(n) : e) },
+			{ name: "lower case", corrupt: (e) => e.toLowerCase() + (/\d/.test(e) ? "x" : "") },
 		],
 	});
 });

@@ -1,8 +1,8 @@
 {
 	"slug": "k20a",
-	"name": "High-revving twin-cam four",
+	"name": "Square bore · switching cam lobes",
 	"code": "K20A",
-	"summary": "A square 86 by 86 mm two-litre four with a chain-driven twin cam and switching cam lobes, revving past 8,000 rpm.",
+	"summary": "A two-litre square-bore four with chain-driven twin camshafts and switching intake cam lobes; the redline is above 8,000 rpm.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "natural",
@@ -67,7 +67,7 @@
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 16,
-			"note": "Roller rockers throughout; on the intake side they switch to a high-lift cam lobe at speed."
+			"note": "Roller rockers throughout; on the intake side they switch to a high-lift lobe at high engine speed."
 		},
 		{
 			"item": 8,
@@ -138,7 +138,7 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A lower block carries the main bearing caps in one piece, stiffening the bottom end for high revs."
+			"note": "A one-piece lower block carries the main bearing caps, stiffening the bottom end for high engine speed."
 		},
 		{
 			"item": 17,
@@ -149,7 +149,7 @@
 		},
 		{
 			"item": 18,
-			"name": "Oil pan",
+			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1
@@ -170,7 +170,7 @@
 		},
 		{
 			"item": 21,
-			"name": "Exhaust header, four into one",
+			"name": "Exhaust manifold, four into one",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 1

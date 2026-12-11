@@ -1,7 +1,7 @@
 import { defineHead } from "void";
 import { canonicalLink, pageMeta } from "../src/lib/head";
 
-const TITLE = "Licenses";
+const TITLE = "Licences";
 
 export const head = defineHead((c) => ({
 	title: TITLE,

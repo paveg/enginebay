@@ -1,8 +1,8 @@
 {
 	"slug": "1lr-gue",
-	"name": "High-revving V10",
+	"name": "Dry sump · 9,000 rpm",
 	"code": "1LR-GUE",
-	"summary": "A 4.8-litre V10 at 72 degrees for even firing, 88 by 79 mm, dry sump, revving to 9,000 rpm.",
+	"summary": "A 4.8-litre, 72° V10 for even firing: dry-sump lubrication, ten individual throttles, and a 9,000 rpm redline.",
 	"layout": "v",
 	"bankAngleDeg": 72,
 	"cooling": "water",
@@ -33,7 +33,7 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 10,
-			"note": "One throttle per cylinder, so each cylinder breathes on its own and the engine answers the pedal at once."
+			"note": "One butterfly per cylinder for immediate throttle response."
 		},
 		{
 			"item": 3,
@@ -116,7 +116,7 @@
 			"section": "rod",
 			"stage": "rod",
 			"qty": 10,
-			"note": "Light titanium rods help the engine reach its 9,000 rpm redline."
+			"note": "Low reciprocating mass enables the 9,000 rpm redline."
 		},
 		{
 			"item": 14,
@@ -136,11 +136,11 @@
 		},
 		{
 			"item": 16,
-			"name": "Dry-sump pan and scavenge pumps",
+			"name": "Dry sump and scavenge pumps",
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1,
-			"note": "A dry sump lets the engine sit low and keeps oil fed in hard corners."
+			"note": "Lowers the centre of gravity and maintains oil supply under high lateral load."
 		},
 		{
 			"item": 17,
@@ -158,7 +158,7 @@
 		},
 		{
 			"item": 19,
-			"name": "Equal-length headers",
+			"name": "Equal-length exhaust manifolds",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2
@@ -172,13 +172,15 @@
 		},
 		{
 			"publisher": "Motor-Fan",
-			"title": "1LR-GUE engine article, in Japanese",
-			"url": "https://motor-fan.jp/article/1395343/"
+			"title": "1LR-GUE engine article",
+			"url": "https://motor-fan.jp/article/1395343/",
+			"lang": "ja"
 		},
 		{
 			"publisher": "JSAE",
-			"title": "Landmarks of automotive technology, in Japanese",
-			"url": "https://www.jsae.or.jp/autotech/category1-5/1-91/"
+			"title": "Landmarks of automotive technology",
+			"url": "https://www.jsae.or.jp/autotech/category1-5/1-91/",
+			"lang": "ja"
 		}
 	]
 }

@@ -1,8 +1,8 @@
 {
 	"slug": "flat-six-993",
-	"name": "Air-cooled flat six",
-	"code": "993",
-	"summary": "The last air-cooled flat six: 3.6 litres, two valves a cylinder, and a fan on top doing the cooling.",
+	"name": "Air-cooled · SOHC · 2-valve",
+	"code": "M64",
+	"summary": "The 3.6-litre air-cooled flat six of the 993 generation: two valves per cylinder, twin-plug ignition, cooled by a single axial fan.",
 	"layout": "flat",
 	"cooling": "air",
 	"cylinders": 6,
@@ -24,7 +24,7 @@
 			"role": "cooling",
 			"stage": "shroud",
 			"qty": 1,
-			"note": "The fan sits on the alternator shaft and blows air over every head and cylinder."
+			"note": "Mounted on the alternator shaft; forces air over every head and cylinder."
 		},
 		{
 			"item": 2,
@@ -53,7 +53,7 @@
 			"role": "ignition",
 			"stage": "head",
 			"qty": 2,
-			"note": "Twin-plug ignition: two distributors fire two plugs per cylinder across the 100 mm bore."
+			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore."
 		},
 		{
 			"item": 6,
@@ -113,7 +113,7 @@
 			"section": "cylinder",
 			"stage": "barrel",
 			"qty": 6,
-			"note": "Each cylinder is its own finned barrel; moving air, not water, carries the heat away."
+			"note": "Individually finned barrels; airflow, not coolant, removes the heat."
 		},
 		{
 			"item": 14,
@@ -191,7 +191,7 @@
 		},
 		{
 			"item": 24,
-			"name": "Muffler",
+			"name": "Silencer",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 1

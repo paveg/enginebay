@@ -16,11 +16,10 @@ import {
 	Stack,
 	TitleBlock,
 } from "../../src/ui";
-import { yearRange } from "../../src/lib/engine";
+import { formatMm, formatRatio, layoutLabel, yearRange } from "../../src/lib/engine";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
-const LAYOUT = { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } as const;
 const COOLING = { air: "air-cooled", water: "water-cooled" } as const;
 const ROTOR_SPOTS: ReadonlySet<SectionSpot> = new Set<SectionSpot>(["housing", "rotor", "shaft"]);
 
@@ -41,7 +40,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 		isPistonSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : [],
 	);
 	const single = engine.layout !== "flat";
-	const label = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${engine.boreMm} mm and stroke ${engine.strokeMm} mm`;
+	const label = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm`;
 	return (
 		<>
 			<div className={styles.wide}>
@@ -79,7 +78,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			widthMm={engine.rotorWidthMm}
 			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
 			lettering={1.6}
-			label={`Section through one rotor housing, rotor radius ${engine.radiusMm} mm and eccentricity ${engine.eccentricityMm} mm`}
+			label={`Section through one rotor housing, rotor radius ${formatMm(engine.radiusMm)} mm and eccentricity ${formatMm(engine.eccentricityMm)} mm`}
 		/>
 	</div>
 );
@@ -89,26 +88,31 @@ const pistonRows = (engine: PistonEngine) => {
 		engine.estimated.includes(field) ? " (estimated)" : "";
 	const angle = engine.bankAngleDeg === undefined ? "" : ` at ${engine.bankAngleDeg}°`;
 	return {
-		layout: `${LAYOUT[engine.layout]} ${engine.cylinders}${angle}`,
+		layout: `${layoutLabel(engine)}${angle}`,
 		rows: [
-			{ label: "Bore × stroke", value: `${engine.boreMm} × ${engine.strokeMm} mm` },
+			{
+				label: "Bore × stroke",
+				value: `${formatMm(engine.boreMm)} × ${formatMm(engine.strokeMm)} mm`,
+			},
 			{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
-			{ label: "Rod", value: `${engine.rodMm} mm${est("rodMm")}` },
+			{ label: "Rod", value: `${formatMm(engine.rodMm)} mm${est("rodMm")}` },
 		],
 	};
 };
 
 const rotaryRows = (engine: RotaryEngine) => ({
-	layout: `${LAYOUT.rotary} ${engine.rotors}`,
+	layout: layoutLabel(engine),
 	rows: [
 		{
 			label: "Rotor",
-			value: `R ${engine.radiusMm} · e ${engine.eccentricityMm} · ${engine.rotorWidthMm} mm wide`,
+			value: `R ${formatMm(engine.radiusMm)} · e ${formatMm(engine.eccentricityMm)} · ${formatMm(engine.rotorWidthMm)} mm wide`,
 		},
 	],
 });
 
-const EnginePage = ({ engine, displacementCc, nav }: Props) => {
+const two = (n: number) => String(n).padStart(2, "0");
+
+const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 	const pins = engine.parts.flatMap((p) =>
 		p.section === undefined ? [] : [{ item: p.item, spot: p.section }],
 	);
@@ -119,11 +123,14 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 			<Sheet>
 				<div className={styles.top}>
 					<div className={styles.intro}>
-						<p className={styles.eyebrow}>Sheet 01 · {engine.code}</p>
-						<h1 className={styles.display}>{engine.name}</h1>
+						<p className={styles.eyebrow}>
+							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.code}
+						</p>
+						<h1 className={styles.display}>{engine.name.replaceAll(" · ", "\u00a0· ")}</h1>
 					</div>
 					<p className={styles.lead}>{engine.summary}</p>
 				</div>
+				<p className={styles.eyebrow}>01 · Section</p>
 				<figure className={styles.figure}>
 					{engine.layout === "rotary" ? (
 						<RotaryFigure engine={engine} pins={pins} />
@@ -132,8 +139,8 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					)}
 					{engine.layout !== "rotary" && engine.estimated.includes("rodMm") ? (
 						<figcaption className={styles.caption}>
-							Rod length estimated: the sources do not give it, so the rod is drawn at{" "}
-							{engine.rodMm} mm.
+							Note: connecting rod length is unpublished; drawn at an estimated{" "}
+							{formatMm(engine.rodMm)} mm.
 						</figcaption>
 					) : null}
 				</figure>
@@ -154,7 +161,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 								value: `${engine.code} · ${displacementCc.toLocaleString("en")} cc`,
 							},
 							{ label: "Years", value: yearRange(engine.years) },
-							{ label: "Compression", value: `${engine.compression} : 1` },
+							{ label: "Compression", value: formatRatio(engine.compression) },
 							...kind.rows,
 						]}
 					/>
@@ -165,13 +172,13 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					key={engine.slug}
 					spec={engine}
 					parts={engine.parts}
-					label={`Assembled ${engine.name.toLowerCase()}; scroll to take it apart`}
+					label={`Assembled ${engine.code}; scroll to separate its parts`}
 				>
-					<p className={styles.eyebrow}>Sheet 02 · Assembly</p>
+					<p className={styles.eyebrow}>02 · Assembly</p>
 					<h2 className={styles.heading}>Exploded view</h2>
 				</EngineStage>
 				<section className={styles.parts} aria-labelledby="parts">
-					<p className={styles.eyebrow}>Sheet 03 · Parts</p>
+					<p className={styles.eyebrow}>03 · Parts</p>
 					<h2 id="parts" className={styles.heading}>
 						Parts list
 					</h2>
@@ -181,7 +188,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 				</section>
 			</div>
 			<section className={styles.sources} aria-labelledby="references">
-				<p className={styles.eyebrow}>Sheet 04 · Sources</p>
+				<p className={styles.eyebrow}>04 · Sources</p>
 				<h2 id="references" className={styles.heading}>
 					References
 				</h2>
