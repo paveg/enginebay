@@ -72,8 +72,8 @@ const GalleryPage = () => {
 				}}
 				label="Sample flat four"
 				parts={[
-					{ item: 1, name: "Crankcase", stage: "case" },
-					{ item: 2, name: "Crankshaft", stage: "crank" },
+					{ item: 1, name: "Crankcase", qty: 2, stage: "case" },
+					{ item: 2, name: "Crankshaft", qty: 1, stage: "crank" },
 				]}
 			>
 				<h2>Sample stage</h2>

@@ -112,6 +112,39 @@ const stageProblems = async (page: Page) => {
 	return problems;
 };
 
+const assemblyProblems = async (page: Page) => {
+	await page.evaluate(() => {
+		const stage = document.querySelector("section[data-chapter]");
+		if (stage !== null) {
+			scrollTo(0, stage.getBoundingClientRect().top + scrollY + 1);
+		}
+	});
+	const toggle = page.getByRole("button", { name: "Parts list" });
+	const panel = await toggle.isVisible();
+	if (panel) {
+		await toggle.click();
+	}
+	const scope = panel ? "section[data-chapter]" : "section[aria-labelledby='parts']";
+	await page.locator(`${scope} tbody tr[tabindex='0']`).last().focus();
+	await page.waitForTimeout(600);
+	const seen = await page.evaluate(() => {
+		const stage = document.querySelector<HTMLElement>("section[data-chapter]");
+		const box = stage?.querySelector("canvas")?.getBoundingClientRect();
+		const shown = box === undefined ? 0 : Math.min(innerHeight, box.bottom) - Math.max(0, box.top);
+		return { chapter: stage?.dataset["chapter"], shown };
+	});
+	const problems: Array<string> = [];
+	if (seen.chapter !== "0") {
+		problems.push(`reaching the last parts row took the engine apart (chapter ${seen.chapter})`);
+	}
+	if (seen.shown < 100) {
+		problems.push(
+			`the engine is off screen (${Math.round(seen.shown)}px) beside the last parts row`,
+		);
+	}
+	return problems;
+};
+
 const navProblems = async (page: Page) => {
 	await page.locator("section[data-chapter]").scrollIntoViewIfNeeded();
 	await page.mouse.wheel(0, 2000);
@@ -138,7 +171,11 @@ const visit = async (browser: Browser, base: string, v: Viewport, path: string) 
 		await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
 		const problems = [...(await layoutProblems(page, v.minTarget)), ...(await focusProblems(page))];
 		if (path.startsWith("/engines/")) {
-			problems.push(...(await stageProblems(page)), ...(await navProblems(page)));
+			problems.push(
+				...(await stageProblems(page)),
+				...(await assemblyProblems(page)),
+				...(await navProblems(page)),
+			);
 		}
 		return [...problems, ...errors].map((p) => `${v.name} ${path}: ${p}`);
 	} finally {

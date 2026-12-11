@@ -10,6 +10,7 @@ export type PartsListProps = {
 		stage?: string | undefined;
 		note?: string | undefined;
 	}>;
+	notes?: boolean;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -23,7 +24,7 @@ const hover = (item: number | null) => (e: { pointerType: string }) => {
 	}
 };
 
-export const PartsList = ({ parts }: PartsListProps) => {
+export const PartsList = ({ parts, notes = true }: PartsListProps) => {
 	const lit = useSyncExternalStore(spotlight.subscribe, spotlight.get, nothing);
 	const link = (item: number) => ({
 		className: styles.linked,
@@ -53,7 +54,9 @@ export const PartsList = ({ parts }: PartsListProps) => {
 						<td className={styles.num}>{pad(p.item)}</td>
 						<td>
 							{p.name}
-							{p.note === undefined ? null : <span className={styles.note}>{p.note}</span>}
+							{p.note === undefined || !notes ? null : (
+								<span className={styles.note}>{p.note}</span>
+							)}
 						</td>
 						<td className={styles.qty}>{p.qty}</td>
 					</tr>

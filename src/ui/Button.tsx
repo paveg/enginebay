@@ -8,6 +8,8 @@ export type ButtonProps = {
 	type?: "button" | "submit";
 	disabled?: boolean;
 	onClick?: () => void | Promise<void>;
+	expanded?: boolean;
+	controls?: string;
 };
 
 export const Button = ({
@@ -16,6 +18,8 @@ export const Button = ({
 	type = "button",
 	disabled,
 	onClick,
+	expanded,
+	controls,
 }: ButtonProps) => (
 	<BaseButton
 		type={type}
@@ -24,6 +28,8 @@ export const Button = ({
 		onClick={onClick === undefined ? undefined : () => void onClick()}
 		className={styles.button}
 		data-variant={variant}
+		aria-expanded={expanded}
+		aria-controls={controls}
 	>
 		{children}
 	</BaseButton>

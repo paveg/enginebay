@@ -156,7 +156,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					key={engine.slug}
 					spec={engine}
 					parts={engine.parts}
-					label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}
+					label={`Assembled ${engine.name.toLowerCase()}; scroll to take it apart`}
 				>
 					<p className={styles.eyebrow}>Sheet 02 · Assembly</p>
 					<h2 className={styles.heading}>Exploded view</h2>
@@ -166,7 +166,9 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					<h2 id="parts" className={styles.heading}>
 						Parts list
 					</h2>
-					<PartsList parts={engine.parts} />
+					<div className={styles.partsScroll}>
+						<PartsList parts={engine.parts} />
+					</div>
 				</section>
 			</div>
 			<section className={styles.sources} aria-labelledby="references">
