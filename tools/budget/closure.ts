@@ -34,7 +34,9 @@ export const fullClosure = closure((chunk) => [
 
 export type PageCost = { page: string; bytes: number };
 
-export type JsCosts = { shared: number; pages: Array<PageCost> };
+export type LazyCost = { chunk: string; bytes: number };
+
+export type JsCosts = { shared: number; pages: Array<PageCost>; lazy: Array<LazyCost> };
 
 export const jsCosts = (manifest: Manifest, size: (file: string) => number): JsCosts => {
 	const keys = Object.keys(manifest);
@@ -45,11 +47,16 @@ export const jsCosts = (manifest: Manifest, size: (file: string) => number): JsC
 		}, 0);
 	const entries = keys.filter((k) => manifest[k]?.isEntry);
 	const shared = new Set(entries.flatMap((k) => [...staticClosure(manifest, k)]));
-	const pages = [...new Set(entries.flatMap((k) => manifest[k]?.dynamicImports ?? []))].map(
-		(page) => ({
-			page,
-			bytes: sum([...fullClosure(manifest, page)].filter((k) => !shared.has(k))),
-		}),
+	const own = (key: string) => [...staticClosure(manifest, key)].filter((k) => !shared.has(k));
+	const pageKeys = [...new Set(entries.flatMap((k) => manifest[k]?.dynamicImports ?? []))];
+	const pageSet = new Set(pageKeys);
+	const reached = [...shared, ...pageKeys.flatMap(own)];
+	const lazyKeys = [...new Set(reached.flatMap((k) => manifest[k]?.dynamicImports ?? []))].filter(
+		(k) => !pageSet.has(k),
 	);
-	return { shared: sum(shared), pages };
+	return {
+		shared: sum(shared),
+		pages: pageKeys.map((page) => ({ page, bytes: sum(own(page)) })),
+		lazy: lazyKeys.map((chunk) => ({ chunk, bytes: sum(own(chunk)) })),
+	};
 };

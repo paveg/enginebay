@@ -5,6 +5,7 @@ import {
 	Colophon,
 	Dialog,
 	EngineIndex,
+	EngineStage,
 	Masthead,
 	PartsList,
 	SectionDrawing,
@@ -40,6 +41,17 @@ const GalleryPage = () => {
 					]}
 				/>
 			</Sheet>
+			<EngineStage
+				spec={{
+					layout: "flat",
+					cylinders: 4,
+					firingOrder: [1, 4, 3, 2],
+					boreMm: 90,
+					strokeMm: 70,
+					rodMm: 130,
+				}}
+				label="Sample flat four"
+			/>
 			<PartsList
 				parts={[
 					{ item: 1, name: "Crankcase", qty: 2 },

@@ -1,4 +1,4 @@
-import { PartsList, SectionDrawing, Sheet, Stack, TitleBlock } from "../../src/ui";
+import { EngineStage, PartsList, SectionDrawing, Sheet, Stack, TitleBlock } from "../../src/ui";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
@@ -68,6 +68,10 @@ const EnginePage = ({ engine, displacementCc }: Props) => {
 					/>
 				</div>
 			</Sheet>
+			<EngineStage
+				spec={engine}
+				label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}
+			/>
 			<section className={styles.parts} aria-labelledby="parts">
 				<p className={styles.eyebrow}>Sheet 04 · Parts</p>
 				<h2 id="parts" className={styles.heading}>
