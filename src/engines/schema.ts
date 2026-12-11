@@ -40,6 +40,7 @@ export const engineSchema = pipe(
 		summary: pipe(string(), nonEmpty(), maxLength(160)),
 		layout: picklist(["flat", "inline", "v"]),
 		cooling: picklist(["air", "water"]),
+		induction: optional(picklist(["natural", "turbo"]), "natural"),
 		cylinders: pipe(count, maxValue(16)),
 		numbering: optional(picklist(["halves", "alternate"]), "halves"),
 		valvesPerCylinder: pipe(count, maxValue(5)),

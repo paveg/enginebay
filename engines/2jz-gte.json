@@ -5,6 +5,7 @@
 	"summary": "A cast-iron straight six of three litres, square at 86 by 86 mm, with two turbochargers taking turns.",
 	"layout": "inline",
 	"cooling": "water",
+	"induction": "turbo",
 	"cylinders": 6,
 	"valvesPerCylinder": 4,
 	"boreMm": 86,

@@ -7,7 +7,7 @@ import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
 import { cylinders } from "./parts/cylinders";
 import { exhaust, headers } from "./parts/exhaust";
-import { sideIntake, turboExhaust } from "./parts/inline";
+import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
 import type { Build, Built, Part, PartName } from "./rig";
 import type { Role } from "./theme";
@@ -17,6 +17,7 @@ export type EngineSpec = {
 	cylinders: number;
 	numbering: Numbering;
 	cooling: "air" | "water";
+	induction: "natural" | "turbo";
 	firingOrder: ReadonlyArray<number>;
 	boreMm: number;
 	strokeMm: number;
@@ -42,13 +43,18 @@ const FLAT: Readonly<Record<EngineSpec["cooling"], ReadonlyArray<Builder>>> = {
 	water: [crankcase, crankshaft, cylinders, camHousings, intake, headers, accessories],
 };
 
-const INLINE: ReadonlyArray<Builder> = [
+const INLINE_EXHAUST: Readonly<Record<EngineSpec["induction"], Builder>> = {
+	natural: plainExhaust,
+	turbo: turboExhaust,
+};
+
+const inline = (spec: EngineSpec): ReadonlyArray<Builder> => [
 	crankcase,
 	crankshaft,
 	cylinders,
 	camHousings,
 	sideIntake,
-	turboExhaust,
+	INLINE_EXHAUST[spec.induction],
 	upright(accessories),
 ];
 
@@ -67,7 +73,9 @@ export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Mat
 		cooling: spec.cooling,
 		surface,
 	};
-	const built = (spec.layout === "inline" ? INLINE : FLAT[spec.cooling]).map((make) => make(b));
+	const built = (spec.layout === "inline" ? inline(spec) : FLAT[spec.cooling]).map((make) =>
+		make(b),
+	);
 	const root = new Group();
 	if (spec.layout === "inline") {
 		root.rotation.x = -Math.PI / 2;

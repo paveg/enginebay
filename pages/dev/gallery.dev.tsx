@@ -47,6 +47,7 @@ const GalleryPage = () => {
 					cylinders: 4,
 					numbering: "alternate",
 					cooling: "water",
+					induction: "natural",
 					firingOrder: [1, 3, 2, 4],
 					boreMm: 90,
 					strokeMm: 70,
