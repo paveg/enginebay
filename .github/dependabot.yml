@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: bun
-    # New releases wait 7 days (security updates do not), so a compromised release is caught first.
+    # zizmor dependabot-cooldown: https://docs.zizmor.sh/audits/#dependabot-cooldown
     cooldown:
       default-days: 7
     directory: /
@@ -14,7 +14,7 @@ updates:
       dependencies:
         patterns: ["*"]
   - package-ecosystem: github-actions
-    # New releases wait 7 days (security updates do not), so a compromised release is caught first.
+    # zizmor dependabot-cooldown: https://docs.zizmor.sh/audits/#dependabot-cooldown
     cooldown:
       default-days: 7
     directory: /
