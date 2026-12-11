@@ -13,6 +13,9 @@ import {
 	picklist,
 	pipe,
 	regex,
+	startsWith,
+	url,
+	minLength,
 	strictObject,
 	variant,
 	string,
@@ -70,6 +73,12 @@ export const partSchema = strictObject({
 	note: optional(pipe(string(), nonEmpty(), maxLength(110))),
 });
 
+export const sourceSchema = strictObject({
+	publisher: pipe(string(), nonEmpty(), maxLength(40)),
+	title: pipe(string(), nonEmpty(), maxLength(80)),
+	url: pipe(string(), url(), startsWith("https://")),
+});
+
 const common = {
 	slug: pipe(string(), regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),
 	name: pipe(string(), nonEmpty()),
@@ -80,6 +89,7 @@ const common = {
 	compression: pipe(positive, minValue(1)),
 	years: strictObject({ from: year, to: year }),
 	parts: pipe(array(partSchema), nonEmpty()),
+	sources: pipe(array(sourceSchema), minLength(1)),
 };
 
 const pistonEngine = strictObject({
@@ -138,6 +148,7 @@ export type Engine = InferOutput<typeof engineSchema>;
 export type PistonEngine = Extract<Engine, { layout: "flat" | "inline" | "v" }>;
 export type RotaryEngine = Extract<Engine, { layout: "rotary" }>;
 export type Part = InferOutput<typeof partSchema>;
+export type Source = InferOutput<typeof sourceSchema>;
 export type SectionSpot = (typeof SECTION_SPOTS)[number];
 export type PistonSpot = (typeof PISTON_SPOTS)[number];
 export type RotorSpot = (typeof ROTOR_SPOTS)[number];

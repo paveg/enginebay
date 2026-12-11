@@ -26,6 +26,14 @@ const rotaryValid = {
 	compression: 9,
 	years: { from: 1992, to: 2002 },
 	parts: [{ item: 1, name: "Rotor", role: "rotor", qty: 2, section: "rotor" }],
+	sources: [{ publisher: "Example", title: "Rotor", url: "https://example.com/rotor" }],
+};
+
+const MAKERS =
+	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Land Cruiser|Supra|LFA|RX-7|GR86|BRZ)\b/i;
+const shown = (e: (typeof engines)[number]) => {
+	const { sources, ...rest } = e;
+	return [JSON.stringify(rest), ...sources.map((s) => `${s.publisher} ${s.title}`)].join(" ");
 };
 
 const parseOne = (data: unknown) => parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
@@ -112,6 +120,12 @@ describe("engine definitions (engines/*.json)", () => {
 			"item",
 		],
 		["an unknown key", { colour: "red" }, "colour"],
+		["an engine with no sources", { sources: [] }, "sources"],
+		[
+			"a source over plain http",
+			{ sources: [{ publisher: "A", title: "B", url: "http://example.com/" }] },
+			"https",
+		],
 		["a part with no role", { parts: [{ item: 1, name: "A", qty: 1 }] }, "role"],
 		[
 			"an empty part note",
@@ -206,6 +220,24 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(
 			engines.filter((e) => e.parts.some((p, i) => p.item !== i + 1)).map((e) => e.slug),
 		).toEqual([]);
+	});
+
+	it("E18 shows no maker or model names anywhere an engine's text reaches the page", () => {
+		expect(engines.flatMap((e) => shown(e).match(MAKERS) ?? [])).toEqual([]);
+	});
+
+	it("E18 calibration: catches a maker name in a part note or a source title", () => {
+		const e = engines[0];
+		expect(e).toBeDefined();
+		if (e !== undefined) {
+			const noted = { ...e, parts: e.parts.map((p) => ({ ...p, note: "As fitted by Toyota." })) };
+			expect(shown(noted).match(MAKERS)?.[0]).toBe("Toyota");
+			const cited = {
+				...e,
+				sources: [{ publisher: "Wiki", title: "Mazda 13B", url: "https://x.y/" }],
+			};
+			expect(shown(cited).match(MAKERS)?.[0]).toBe("Mazda");
+		}
 	});
 
 	it("E14 accepts a rotary and rejects piston figures or an oversized shaft throw on one", () => {

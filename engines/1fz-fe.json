@@ -160,5 +160,22 @@
 			"stage": "exhaust",
 			"qty": 1
 		}
+	],
+	"sources": [
+		{
+			"publisher": "Wikipedia",
+			"title": "FZ engine",
+			"url": "https://en.wikipedia.org/wiki/Toyota_FZ_engine"
+		},
+		{
+			"publisher": "80/20 Automotive",
+			"title": "1FZ-FE engine",
+			"url": "https://8020automotive.com/toyota-1fz-fe-engine/"
+		},
+		{
+			"publisher": "Manley Performance",
+			"title": "1FZ-FE connecting rod set",
+			"url": "https://www.manleyperformance.com/product/connecting-rods/rod-sets/man_14447-1/"
+		}
 	]
 }

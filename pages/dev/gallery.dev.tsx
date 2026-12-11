@@ -10,6 +10,7 @@ import {
 	EngineStage,
 	Masthead,
 	PartsList,
+	References,
 	RotorDrawing,
 	SectionDrawing,
 	Sheet,
@@ -86,6 +87,15 @@ const GalleryPage = () => {
 						name: "Oil pump",
 						qty: 1,
 						note: "Shown as the second line of a signature part.",
+					},
+				]}
+			/>
+			<References
+				sources={[
+					{
+						publisher: "Example",
+						title: "Sample engine article",
+						url: "https://example.com/engine",
 					},
 				]}
 			/>

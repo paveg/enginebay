@@ -167,5 +167,12 @@
 			"stage": "exhaust",
 			"qty": 1
 		}
+	],
+	"sources": [
+		{
+			"publisher": "TorqueCars",
+			"title": "FA20 engine guide",
+			"url": "https://www.torquecars.com/toyota/fa20-tuning.php"
+		}
 	]
 }
