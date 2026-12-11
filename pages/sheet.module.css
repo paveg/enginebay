@@ -83,6 +83,12 @@
 	gap: var(--space-8);
 }
 
+.sources {
+	display: grid;
+	gap: var(--space-4);
+	max-width: var(--measure);
+}
+
 .parts {
 	display: grid;
 	gap: var(--space-4);

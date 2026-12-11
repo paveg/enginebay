@@ -195,5 +195,12 @@
 			"stage": "exhaust",
 			"qty": 1
 		}
+	],
+	"sources": [
+		{
+			"publisher": "zwischengas",
+			"title": "The six-cylinder boxer of the 993",
+			"url": "https://www.zwischengas.com/en/articles/technical/Der-Sechszylinder-Boxermotor-des-Porsche-993.html"
+		}
 	]
 }

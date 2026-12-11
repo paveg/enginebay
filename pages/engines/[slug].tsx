@@ -9,6 +9,7 @@ import {
 	EngineNav,
 	EngineStage,
 	PartsList,
+	References,
 	RotorDrawing,
 	SectionDrawing,
 	Sheet,
@@ -162,6 +163,13 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 					<PartsList parts={engine.parts} />
 				</section>
 			</div>
+			<section className={styles.sources} aria-labelledby="references">
+				<p className={styles.eyebrow}>Sheet 04 · Sources</p>
+				<h2 id="references" className={styles.heading}>
+					References
+				</h2>
+				<References sources={engine.sources} />
+			</section>
 			<EngineNav prev={nav.prev} next={nav.next} />
 		</Stack>
 	);

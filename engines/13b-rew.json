@@ -141,5 +141,22 @@
 			"qty": 2,
 			"note": "One turbo works alone low in the rev range; the second joins in above about 4,500 rpm."
 		}
+	],
+	"sources": [
+		{
+			"publisher": "Wikipedia",
+			"title": "13B engine",
+			"url": "https://en.wikipedia.org/wiki/Mazda_13B"
+		},
+		{
+			"publisher": "Drifted",
+			"title": "13B engine guide",
+			"url": "https://www.drifted.com/13b-engine/"
+		},
+		{
+			"publisher": "MotorReviewer",
+			"title": "13B-REW",
+			"url": "https://www.motorreviewer.com/engine.php?engine_id=101"
+		}
 	]
 }

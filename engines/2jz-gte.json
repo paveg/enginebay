@@ -181,5 +181,22 @@
 			"qty": 2,
 			"note": "One turbo works alone low in the rev range; the second joins in higher up."
 		}
+	],
+	"sources": [
+		{
+			"publisher": "HP Academy",
+			"title": "Everything about the 2JZ-GTE",
+			"url": "https://www.hpacademy.com/technical-articles/everything-about-2jz-gte/"
+		},
+		{
+			"publisher": "MVP Motorsports",
+			"title": "2JZ general engine information",
+			"url": "https://mvpmotorsports.com/mkiv-tech-articles/2jz-general-engine-information"
+		},
+		{
+			"publisher": "Speeding.fi",
+			"title": "2JZ bottom end",
+			"url": "https://www.speeding.fi/i/guider-och-information/modellspecifik-info/toyota-2jz-bottendel.html"
+		}
 	]
 }

@@ -155,5 +155,22 @@
 			"stage": "exhaust",
 			"qty": 2
 		}
+	],
+	"sources": [
+		{
+			"publisher": "Wikipedia",
+			"title": "LR engine",
+			"url": "https://en.wikipedia.org/wiki/Toyota_LR_engine"
+		},
+		{
+			"publisher": "Motor-Fan",
+			"title": "1LR-GUE engine article, in Japanese",
+			"url": "https://motor-fan.jp/article/1395343/"
+		},
+		{
+			"publisher": "JSAE",
+			"title": "Landmarks of automotive technology, in Japanese",
+			"url": "https://www.jsae.or.jp/autotech/category1-5/1-91/"
+		}
 	]
 }
