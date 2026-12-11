@@ -64,6 +64,7 @@ type Balloon = {
 	line: SVGLineElement;
 	dot: SVGCircleElement;
 	circle: SVGCircleElement;
+	hit: SVGCircleElement;
 	text: SVGTextElement;
 };
 
@@ -72,12 +73,12 @@ const balloonsOf = (host: HTMLElement, pins: ReadonlyArray<Pin>, parts: Readonly
 		const part = parts.find((p) => p.name === pin.stage);
 		const g = host.querySelector<SVGGElement>(`[data-balloon="${pin.item}"]`);
 		const line = g?.querySelector("line");
-		const [dot, circle] = g?.querySelectorAll("circle") ?? [];
+		const [dot, circle, hit] = g?.querySelectorAll("circle") ?? [];
 		const text = g?.querySelector("text");
-		if (part === undefined || g === null || !line || !dot || !circle || !text) {
+		if (part === undefined || g === null || !line || !dot || !circle || !hit || !text) {
 			return [];
 		}
-		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, text }];
+		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, hit, text }];
 	});
 
 const hover = (item: number | null) => (e: PointerEvent) => {
@@ -275,6 +276,8 @@ export const mountStage = (
 				b.dot.setAttribute("cy", ay.toFixed(1));
 				b.circle.setAttribute("cx", bx.toFixed(1));
 				b.circle.setAttribute("cy", by.toFixed(1));
+				b.hit.setAttribute("cx", bx.toFixed(1));
+				b.hit.setAttribute("cy", by.toFixed(1));
 				b.text.setAttribute("x", bx.toFixed(1));
 				b.text.setAttribute("y", by.toFixed(1));
 			}

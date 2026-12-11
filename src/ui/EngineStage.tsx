@@ -74,6 +74,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 								<text className={styles.number} textAnchor="middle" dominantBaseline="central">
 									{p.item}
 								</text>
+								<circle className={styles.hit} r={22} />
 							</g>
 						))}
 					</svg>

@@ -144,6 +144,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 			</Sheet>
 			<div className={styles.assembly}>
 				<EngineStage
+					key={engine.slug}
 					spec={engine}
 					parts={engine.parts}
 					label={`Assembled ${engine.name.toLowerCase()} turning over; scroll to take it apart`}

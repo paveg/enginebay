@@ -109,6 +109,11 @@
 	fill: var(--color-bg);
 }
 
+.hit {
+	fill: transparent;
+	stroke: none;
+}
+
 .dot {
 	fill: var(--color-text);
 }
