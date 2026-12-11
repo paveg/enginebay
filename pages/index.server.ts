@@ -3,9 +3,10 @@ import type { InferProps } from "void";
 import { engines } from "../src/engines";
 import type { Engine } from "../src/engines";
 import { displacementCc } from "../src/lib/engine";
-import { pageMeta } from "../src/lib/head";
+import { canonicalLink, pageMeta } from "../src/lib/head";
 import { register } from "../src/lib/register";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
+import { indexGraph, jsonLd } from "../src/lib/seo";
 import type { EngineCard } from "../src/ui";
 
 export type Props = InferProps<typeof loader>;
@@ -50,12 +51,18 @@ export const loader = defineHandler(() => ({
 	})),
 }));
 
-export const head = defineHead((c) => ({
-	title: "Engines",
-	meta: pageMeta({
-		title: "enginebay",
-		description:
-			"Real engines, drawn from their published dimensions and taken apart one part at a time.",
-		url: c.req.url,
-	}),
-}));
+const TITLE = "Engine specs, section drawings and exploded views";
+
+export const head = defineHead((c) => {
+	const listed = register(engines).flatMap((g) => g.entries.map((entry) => entry.engine));
+	return {
+		title: TITLE,
+		meta: pageMeta({
+			title: TITLE,
+			description: `Real engines drawn from their published dimensions and taken apart one part at a time: ${listed.map((e) => e.code).join(", ")}.`,
+			url: c.req.url,
+		}),
+		link: canonicalLink(c.req.url),
+		script: [{ type: "application/ld+json", innerHTML: jsonLd(indexGraph(listed)) }],
+	};
+});

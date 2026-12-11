@@ -83,6 +83,7 @@ const pistonRows = (engine: PistonEngine) => {
 	return {
 		layout: `${LAYOUT[engine.layout]} ${engine.cylinders}${angle}`,
 		rows: [
+			{ label: "Bore × stroke", value: `${engine.boreMm} × ${engine.strokeMm} mm` },
 			{ label: "Firing", value: `${engine.firingOrder.join("-")}${est("firingOrder")}` },
 			{ label: "Rod", value: `${engine.rodMm} mm${est("rodMm")}` },
 		],
@@ -110,7 +111,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 			<Sheet>
 				<div className={styles.top}>
 					<div className={styles.intro}>
-						<p className={styles.eyebrow}>Sheet 01 · Overview</p>
+						<p className={styles.eyebrow}>Sheet 01 · {engine.code}</p>
 						<h1 className={styles.display}>{engine.name}</h1>
 					</div>
 					<p className={styles.lead}>{engine.summary}</p>

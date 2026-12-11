@@ -5,7 +5,9 @@ import { engines, findEngine, neighbours } from "../../src/engines";
 import type { Engine } from "../../src/engines";
 import { displacementCc } from "../../src/lib/engine";
 import { rotaryDisplacementCc } from "../../src/lib/rotary";
-import { pageMeta } from "../../src/lib/head";
+import { canonicalLink, pageMeta } from "../../src/lib/head";
+import { engineDescription, engineGraph, engineTitle, jsonLd } from "../../src/lib/seo";
+import type { EngineFacts } from "../../src/lib/seo";
 import { sheetOrder } from "../../src/lib/register";
 
 export type Props = InferProps<typeof loader>;
@@ -32,11 +34,40 @@ export const loader = defineHandler((c) => {
 	};
 });
 
-export const head = defineHead((c) => {
-	const engine = findEngine(c.req.param("slug") ?? "");
-	const title = engine === undefined ? "Not found" : `${engine.name} (${engine.code})`;
+const LAYOUT = { flat: "flat", inline: "inline", v: "V" } as const;
+
+const facts = (engine: Engine, displacementCc: number): EngineFacts => ({
+	slug: engine.slug,
+	code: engine.code,
+	name: engine.name,
+	summary: engine.summary,
+	compression: engine.compression,
+	years: engine.years,
+	displacementCc,
+	...(engine.layout === "rotary"
+		? { layout: `${engine.rotors}-rotor rotary` }
+		: {
+				layout: `${LAYOUT[engine.layout]}-${engine.cylinders}`,
+				boreMm: engine.boreMm,
+				strokeMm: engine.strokeMm,
+				firingOrder: engine.firingOrder,
+			}),
+});
+
+export const head = defineHead<Props>((c, props) => {
+	if (props?.engine === undefined) {
+		return { title: "Not found" };
+	}
+	const e = facts(props.engine, props.displacementCc);
 	return {
-		title,
-		meta: pageMeta({ title, description: engine?.summary ?? "", url: c.req.url }),
+		title: engineTitle(e),
+		meta: pageMeta({
+			title: engineTitle(e),
+			description: engineDescription(e),
+			url: c.req.url,
+			type: "article",
+		}),
+		link: canonicalLink(c.req.url),
+		script: [{ type: "application/ld+json", innerHTML: jsonLd(engineGraph(e)) }],
 	};
 });
