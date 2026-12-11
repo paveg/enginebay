@@ -2,7 +2,7 @@
 	"slug": "k20a",
 	"name": "Square bore · switching cam lobes",
 	"code": "K20A",
-	"summary": "A two-litre square-bore four with chain-driven twin camshafts and switching intake cam lobes; the redline is above 8,000 rpm.",
+	"summary": "A two-litre square-bore four with chain-driven twin camshafts and switching cam lobes; the redline is above 8,000 rpm.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "natural",
@@ -67,7 +67,7 @@
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 16,
-			"note": "Roller rockers throughout; on the intake side they switch to a high-lift lobe at high engine speed."
+			"note": "Roller rockers throughout; they switch to high-lift cam lobes at high engine speed."
 		},
 		{
 			"item": 8,

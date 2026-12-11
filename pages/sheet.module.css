@@ -39,6 +39,10 @@
 	gap: var(--space-6);
 }
 
+.word {
+	white-space: nowrap;
+}
+
 .figure {
 	width: 100%;
 	max-width: var(--drawing-max);

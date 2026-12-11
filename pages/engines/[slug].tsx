@@ -126,7 +126,17 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 						<p className={styles.eyebrow}>
 							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.code}
 						</p>
-						<h1 className={styles.display}>{engine.name.replaceAll(" · ", "\u00a0· ")}</h1>
+						<h1 className={styles.display}>
+							{engine.name
+								.replaceAll(" · ", "\u00a0· ")
+								.split(" ")
+								.map((word, i) => (
+									<span key={word}>
+										{i > 0 ? " " : ""}
+										<span className={styles.word}>{word}</span>
+									</span>
+								))}
+						</h1>
 					</div>
 					<p className={styles.lead}>{engine.summary}</p>
 				</div>
