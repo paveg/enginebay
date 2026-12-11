@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
-import { displacementCc, formatMm, isFiringOrder } from "../../src/lib/engine";
+import { displacementCc, formatMm, isFiringOrder, yearRange } from "../../src/lib/engine";
 import { oracle } from "./oracle";
 
 const dimensions = fc.record({
@@ -86,6 +86,24 @@ describe("engine maths (src/lib/engine)", () => {
 		calibrations: [
 			{ name: "no decimal", corrupt: (_e, n) => String(Math.round(n / 10)) },
 			{ name: "two decimals", corrupt: (_e, n) => (n / 10).toFixed(2) },
+		],
+	});
+
+	oracle({
+		id: "EL4",
+		law: "a year range shows both years, or 'present' while the engine is still built",
+		histories: fc.record({
+			from: fc.integer({ min: 1876, max: 2100 }),
+			to: fc.option(fc.integer({ min: 1876, max: 2100 }), { nil: undefined }),
+		}),
+		run: (h) => yearRange(h.to === undefined ? { from: h.from } : h),
+		model: (h) => [String(h.from), h.to === undefined ? "present" : String(h.to)].join("\u2013"),
+		calibrations: [
+			{ name: "a hyphen for the en dash", corrupt: (e) => e.replace("\u2013", "-") },
+			{
+				name: "an empty end",
+				corrupt: (e) => e.replace("present", "") + (e.includes("present") ? "" : "?"),
+			},
 		],
 	});
 });

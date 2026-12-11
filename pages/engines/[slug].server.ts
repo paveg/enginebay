@@ -42,7 +42,6 @@ const facts = (engine: Engine, displacementCc: number): EngineFacts => ({
 	name: engine.name,
 	summary: engine.summary,
 	compression: engine.compression,
-	years: engine.years,
 	displacementCc,
 	...(engine.layout === "rotary"
 		? { layout: `${engine.rotors}-rotor rotary` }

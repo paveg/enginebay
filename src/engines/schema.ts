@@ -90,7 +90,7 @@ const common = {
 	cooling: picklist(["air", "water"]),
 	induction: optional(picklist(["natural", "turbo"]), "natural"),
 	compression: pipe(positive, minValue(1)),
-	years: strictObject({ from: year, to: year }),
+	years: strictObject({ from: year, to: optional(year) }),
 	parts: pipe(array(partSchema), nonEmpty()),
 	sources: pipe(array(sourceSchema), minLength(1)),
 };
@@ -129,7 +129,10 @@ export const engineSchema = pipe(
 		(e) => e.layout === "rotary" || (e.layout === "v") === (e.bankAngleDeg !== undefined),
 		"bankAngleDeg is required for a V engine and only for one",
 	),
-	check((e) => e.years.from <= e.years.to, "years.from must not be after years.to"),
+	check(
+		(e) => e.years.to === undefined || e.years.from <= e.years.to,
+		"years.from must not be after years.to",
+	),
 	check(
 		(e) => e.layout === "rotary" || e.rodMm > e.strokeMm / 2,
 		"rodMm must be longer than the crank radius",

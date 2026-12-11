@@ -1,0 +1,208 @@
+{
+	"slug": "1jz-gte",
+	"name": "Short-stroke turbo straight six",
+	"code": "1JZ-GTE",
+	"summary": "A 2.5-litre iron straight six, 86 by 71.5 mm, short in stroke and fed by two small turbos working side by side.",
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "turbo",
+	"cylinders": 6,
+	"valvesPerCylinder": 4,
+	"follower": "bucket",
+	"boreMm": 86,
+	"strokeMm": 71.5,
+	"rodMm": 125.25,
+	"compression": 8.5,
+	"firingOrder": [1, 5, 3, 6, 2, 4],
+	"years": {
+		"from": 1990,
+		"to": 1996
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake plenum",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Intercooler, air to air",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 3
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 7,
+			"name": "Timing belt",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1
+		},
+		{
+			"item": 8,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "camshaft",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 24
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6
+		},
+		{
+			"item": 13,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft, seven main bearings",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Closed-deck iron block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "The same closed-deck iron family as the 3-litre six, with a shorter stroke for the 2.5-litre class."
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Oil pan",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		},
+		{
+			"item": 22,
+			"name": "Turbocharger, parallel pair",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2,
+			"note": "Two small turbos, each fed by three cylinders, sharing the work side by side."
+		}
+	],
+	"sources": [
+		{
+			"publisher": "Wikipedia",
+			"title": "JZ engine family",
+			"url": "https://en.wikipedia.org/wiki/Toyota_JZ_engine"
+		},
+		{
+			"publisher": "Goleby's Parts",
+			"title": "Haltech 1JZ/2JZ technical information",
+			"url": "https://golebysparts.au/blogs/technical/haltech-1jz-2jz-technical-information"
+		},
+		{
+			"publisher": "Kure Motorsport",
+			"title": "Forged H-beam rod kit, 1JZ-GTE, 125.25 mm",
+			"url": "https://www.kuremotorsport.com/products/tomei-forged-h-beam-connecting-rod-kit-for-toyota-1jz-gte-125-25mm"
+		},
+		{
+			"publisher": "8020 Automotive",
+			"title": "1JZ-GTE engine complete guide",
+			"url": "https://8020automotive.com/toyota-1jz-gte-engine-complete-guide/"
+		}
+	]
+}

@@ -16,6 +16,7 @@ import {
 	Stack,
 	TitleBlock,
 } from "../../src/ui";
+import { yearRange } from "../../src/lib/engine";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
@@ -27,6 +28,13 @@ const isRotorSpot = (spot: SectionSpot): spot is RotorSpot => ROTOR_SPOTS.has(sp
 const isPistonSpot = (spot: SectionSpot): spot is PistonSpot => !isRotorSpot(spot);
 
 type Pin = { item: number; spot: SectionSpot };
+
+const PHONE_LETTERING = 2.6;
+const LONGEST_REACH_AT_BASE_LETTERING = 2.2;
+
+const phoneLettering = (e: PistonEngine): number =>
+	PHONE_LETTERING *
+	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
 
 const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
 	const callouts = pins.flatMap((p) =>
@@ -55,7 +63,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 					callouts={callouts}
 					label={`${label}, half section`}
 					half
-					lettering={2.6}
+					lettering={phoneLettering(engine)}
 					cooling={engine.cooling}
 				/>
 			</div>
@@ -145,7 +153,7 @@ const EnginePage = ({ engine, displacementCc, nav }: Props) => {
 								label: "Type",
 								value: `${engine.code} · ${displacementCc.toLocaleString("en")} cc`,
 							},
-							{ label: "Years", value: `${engine.years.from}–${engine.years.to}` },
+							{ label: "Years", value: yearRange(engine.years) },
 							{ label: "Compression", value: `${engine.compression} : 1` },
 							...kind.rows,
 						]}

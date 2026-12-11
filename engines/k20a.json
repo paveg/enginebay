@@ -1,0 +1,201 @@
+{
+	"slug": "k20a",
+	"name": "High-revving twin-cam four",
+	"code": "K20A",
+	"summary": "A square 86 by 86 mm two-litre four with a chain-driven twin cam and switching cam lobes, revving past 8,000 rpm.",
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "natural",
+	"cylinders": 4,
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"boreMm": 86,
+	"strokeMm": 86,
+	"rodMm": 139,
+	"compression": 11.5,
+	"firingOrder": [1, 3, 4, 2],
+	"years": {
+		"from": 2001,
+		"to": 2011
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 4
+		},
+		{
+			"item": 4,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 5,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 6,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1
+		},
+		{
+			"item": 7,
+			"name": "Rocker arm, roller",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16,
+			"note": "Roller rockers throughout; on the intake side they switch to a high-lift cam lobe at speed."
+		},
+		{
+			"item": 8,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"stage": "camshaft",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 4
+		},
+		{
+			"item": 13,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 4
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 4
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Aluminium block with iron liners",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "A lower block carries the main bearing caps in one piece, stiffening the bottom end for high revs."
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Oil pan",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Exhaust header, four into one",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		}
+	],
+	"sources": [
+		{
+			"publisher": "R&D Technical Review",
+			"title": "Development of the new 2.0 L in-line 4-cylinder engine",
+			"url": "https://global.honda/en/technical-review/PDF/012-2/012-2_45e.pdf"
+		},
+		{
+			"publisher": "JDM Buy & Sell",
+			"title": "K20A engine",
+			"url": "https://www.jdmbuysell.com/learn/engines/k20a/"
+		},
+		{
+			"publisher": "MAHLE Motorsport",
+			"title": "K20 2.0L piston set (rod 139 mm)",
+			"url": "https://www.mahle.com/media/usa/motorsports/acura-rsx-k20-2020-web.pdf"
+		},
+		{
+			"publisher": "ReRev",
+			"title": "Firing order, 2.0L i-VTEC",
+			"url": "https://rerev.com/firing-orders/honda/2-0l-i-vtec/"
+		}
+	]
+}

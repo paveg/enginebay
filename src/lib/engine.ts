@@ -7,3 +7,6 @@ export const isFiringOrder = (order: ReadonlyArray<number>, cylinders: number): 
 	order.every((n) => Number.isInteger(n) && n >= 1 && n <= cylinders);
 
 export const formatMm = (mm: number): string => mm.toFixed(1);
+
+export const yearRange = (years: { from: number; to?: number }): string =>
+	`${years.from}–${years.to ?? "present"}`;

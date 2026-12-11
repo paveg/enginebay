@@ -8,7 +8,6 @@ export type EngineFacts = {
 	layout: string;
 	displacementCc: number;
 	compression: number;
-	years: { from: number; to: number };
 	piston?: { boreMm: number; strokeMm: number; firingOrder: ReadonlyArray<number> };
 };
 

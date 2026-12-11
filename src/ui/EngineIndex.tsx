@@ -1,5 +1,5 @@
 import { Link } from "@void/react";
-import { formatMm } from "../lib/engine";
+import { formatMm, yearRange } from "../lib/engine";
 import styles from "./EngineIndex.module.css";
 import { RotorDrawing } from "./RotorDrawing";
 import { SectionDrawing } from "./SectionDrawing";
@@ -15,7 +15,7 @@ export type EngineCard = {
 	name: string;
 	layout: string;
 	displacementCc: number;
-	years: { from: number; to: number };
+	years: { from: number; to?: number };
 	drawing: CardDrawing;
 };
 
@@ -77,7 +77,7 @@ const Card = ({ engine, total }: { engine: EngineCard; total: number }) => (
 			</span>
 			<span className={styles.spec}>
 				<span className={styles.label}>Built</span>
-				{engine.years.from}–{engine.years.to}
+				{yearRange(engine.years)}
 			</span>
 		</span>
 	</Link>

@@ -1,3 +1,4 @@
+import { yearRange } from "./engine";
 import { SITE_ORIGIN } from "./site";
 
 export type LlmsEngine = {
@@ -7,14 +8,14 @@ export type LlmsEngine = {
 	summary: string;
 	layout: string;
 	displacementCc: number;
-	years: { from: number; to: number };
+	years: { from: number; to?: number };
 };
 
 const REPO = "https://github.com/paveg/enginebay";
 
 const entry = (e: LlmsEngine): string =>
 	`- [${e.code}: ${e.name}](${SITE_ORIGIN}/engines/${e.slug}): ${e.layout}, ${e.displacementCc} cc, ` +
-	`${e.years.from}–${e.years.to}. ${e.summary}`;
+	`${yearRange(e.years)}. ${e.summary}`;
 
 export const llmsTxt = (engines: ReadonlyArray<LlmsEngine>): string =>
 	[
