@@ -2,7 +2,7 @@
 
 enginebay runs on Cloudflare Workers at <https://enginebay.pavegy.workers.dev>. Every page is
 prerendered; one small Worker serves them with the security headers, `/robots.txt`,
-`/sitemap.xml` and `/api/health`.
+`/sitemap.xml`, `/llms.txt` and `/api/health`.
 
 | Who owns it                       | What                                                                                |
 | --------------------------------- | ----------------------------------------------------------------------------------- |
