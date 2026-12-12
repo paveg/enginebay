@@ -285,12 +285,24 @@
 		align-items: start;
 	}
 
+	.view:has(.drawer[data-open]) .head {
+		display: none;
+	}
+
 	.drawer {
+		display: grid;
 		align-self: end;
+		min-height: 0;
+	}
+
+	.drawer[data-open] {
+		grid-template-rows: auto minmax(0, 1fr);
+		align-self: stretch;
 	}
 
 	.list {
-		max-height: 50svh;
+		max-height: none;
+		min-height: 0;
 	}
 
 	.line {
