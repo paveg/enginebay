@@ -296,6 +296,10 @@
 		white-space: nowrap;
 	}
 
+	.frame {
+		overflow: clip;
+	}
+
 	.view:has(.drawer[data-open]) .title h2 {
 		display: none;
 	}
