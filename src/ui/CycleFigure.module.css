@@ -123,6 +123,10 @@
 	display: grid;
 }
 
+.cycle:not([data-ready]) :is(.play, .track, .hint) {
+	visibility: hidden;
+}
+
 .whenPlaying {
 	display: none;
 }

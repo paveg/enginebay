@@ -51,6 +51,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			eccentricityMm: engine.eccentricityMm,
 			widthMm: engine.rotorWidthMm,
 			rotors: engine.rotors,
+			compression: engine.compression,
 		}}
 		callouts={pins}
 		lettering={{ wide: 1.6, narrow: 1.6 }}

@@ -348,6 +348,7 @@ const RotorCycleDrawing = ({ shape, lettering, callouts, label }: RotorDrawingPr
 const SCALE = [0, 1, 2, 3, 4] as const;
 
 const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) => {
+	const opening = readoutAt(shape, startDeg(shape));
 	const cycle = cycleOf(shape);
 	const rows = chartRows(shape);
 	const piston = shape.kind === "piston";
@@ -416,6 +417,7 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 						aria-valuemin={0}
 						aria-valuemax={cycle}
 						aria-valuenow={Math.round(startDeg(shape))}
+						aria-valuetext={`${opening.angle}, ${opening.stroke}`}
 					>
 						<span className={styles.grip} />
 					</button>
@@ -440,7 +442,7 @@ const readouts = (shape: CycleShape): ReadonlyArray<{ key: ReadoutKey; label: st
 		? [
 				{ key: "angle", label: "Crank" },
 				{ key: "stroke", label: "Cylinder 1" },
-				{ key: "travel", label: "Piston" },
+				{ key: "travel", label: "From TDC" },
 				{ key: "volume", label: "Volume" },
 			]
 		: [

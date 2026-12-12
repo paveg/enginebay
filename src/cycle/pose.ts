@@ -33,6 +33,7 @@ export type RotaryShape = {
 	eccentricityMm: number;
 	widthMm: number;
 	rotors: number;
+	compression: number;
 };
 
 export type CycleShape = PistonShape | RotaryShape;
@@ -161,7 +162,7 @@ export const pistonPose = (f: PistonFrame, deg: number): PistonPose => {
 		fromTdcMm,
 		volumeCc: (area * (fromTdcMm + f.clearance)) / 1000,
 		moving: {
-			rod: [(s.crankPin.x + s.pinX) / 2, -boreMm * 0.1],
+			rod: [(s.crankPin.x + s.pinX) / 2, s.crankPin.y / 2],
 			piston: [s.crownX - s.piston.length * 0.5, -boreMm * 0.3],
 		},
 	};
@@ -206,6 +207,7 @@ export type RotorFrame = {
 	spark: Point;
 	view: View;
 	still: Record<RotorSpot, Point>;
+	recessCc: number;
 };
 
 const WALL = 1.28;
@@ -218,7 +220,7 @@ const onHousing = (radiusMm: number, eccentricityMm: number, deg: number, out: n
 export const rotorFrame = (shape: RotaryShape): RotorFrame => {
 	const { radiusMm, eccentricityMm } = shape;
 	const reach = (radiusMm * WALL + eccentricityMm) * 1.12;
-	return {
+	const frame: RotorFrame = {
 		shape,
 		radius: radiusMm,
 		eccentricity: eccentricityMm,
@@ -242,7 +244,11 @@ export const rotorFrame = (shape: RotaryShape): RotorFrame => {
 			rotor: [0, 0],
 			shaft: [0, radiusMm * 0.12],
 		},
+		recessCc: 0,
 	};
+	const sweptCc = (3 * Math.sqrt(3) * eccentricityMm * radiusMm * shape.widthMm) / 1000;
+	const tightest = rotorPoseAt(frame, 0).volumeCc;
+	return { ...frame, recessCc: sweptCc / (shape.compression - 1) - tightest };
 };
 
 export type RotorPoseView = {
@@ -285,7 +291,7 @@ export const rotorPoseAt = (f: RotorFrame, deg: number): RotorPoseView => {
 		centre,
 		turnDeg: pose.turnDeg,
 		chamber,
-		volumeCc: ((area(arc) - bulge) * f.shape.widthMm) / 1000,
+		volumeCc: ((area(arc) - bulge) * f.shape.widthMm) / 1000 + f.recessCc,
 		moving: {
 			rotor: [(centre[0] + a[0]) / 2 + f.radius * 0.1, (centre[1] + a[1]) / 2 + f.radius * 0.18],
 		},
@@ -343,7 +349,7 @@ export const readoutAt = (shape: CycleShape, deg: number): Record<ReadoutKey, st
 		return {
 			angle,
 			stroke: STROKES[p.stroke] ?? "",
-			travel: `${p.fromTdcMm.toFixed(1)} mm from TDC`,
+			travel: `${p.fromTdcMm.toFixed(1)} mm`,
 			volume: `${Math.round(p.volumeCc)} cc`,
 		};
 	}

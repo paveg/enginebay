@@ -1,5 +1,5 @@
 import { createDraggable } from "animejs/draggable";
-import { createSpring } from "animejs/easings";
+import { spring } from "animejs/easings";
 import { createTimeline } from "animejs/timeline";
 import { STROKES } from "../lib/cycle";
 import type { Point } from "../lib/rotary";
@@ -21,6 +21,7 @@ const MS_PER_STROKE = { piston: 1100, rotary: 1300 } as const;
 const START_FRACTION = 1 / 8;
 const KEY_STEP = 5;
 const FIRING_WINDOW = 18;
+const IDLE_WAIT_MS = 2000;
 
 type Draw = (deg: number) => number;
 
@@ -110,13 +111,15 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 	if (track === null || thumb === null) {
 		return () => undefined;
 	}
-	const state = { deg: cycle * START_FRACTION };
+	const clock = { deg: cycle * START_FRACTION };
+	let value = clock.deg;
 	let shown = -1;
 	let dragging = false;
 	const travel = () => Math.max(0, track.clientWidth - thumb.offsetWidth);
 
-	const render = () => {
-		const deg = ((state.deg % cycle) + cycle) % cycle;
+	const render = (at: number) => {
+		value = Math.min(cycle, Math.max(0, at));
+		const deg = value % cycle;
 		let stroke = 0;
 		for (const draw of drawers) {
 			stroke = draw(deg);
@@ -130,20 +133,20 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 			}
 		}
 		root.toggleAttribute("data-firing", deg >= firingAt - 4 && deg < firingAt + FIRING_WINDOW);
-		thumb.setAttribute("aria-valuenow", String(Math.round(deg)));
+		thumb.setAttribute("aria-valuenow", String(Math.round(value)));
 		thumb.setAttribute("aria-valuetext", `${values.angle}, ${values.stroke}`);
 		if (stroke !== shown) {
 			shown = stroke;
 			root.dataset.stroke = String(stroke);
 		}
-		return deg;
 	};
 
 	const drag = createDraggable(thumb, {
 		container: track,
 		y: false,
 		snap: () => travel() / 4,
-		releaseEase: createSpring({ stiffness: 80, damping: 11 }),
+		releaseEase: spring({ stiffness: 80, damping: 11 }),
+		velocityMultiplier: 0,
 		cursor: false,
 		onGrab: () => {
 			dragging = true;
@@ -151,29 +154,38 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		},
 		onUpdate: (d) => {
 			if (dragging) {
-				state.deg = d.progressX * cycle;
-				render();
+				render(d.progressX * cycle);
 			}
 		},
 		onSettle: (d) => {
-			state.deg = d.progressX * cycle;
-			tl.seek((state.deg / cycle) * duration);
+			if (!dragging) {
+				return;
+			}
 			dragging = false;
+			settle((Math.round(d.progressX * 4) / 4) * cycle);
 			sync();
 		},
 	});
 
-	const place = (deg: number) => drag.setX((deg / cycle) * travel(), true);
+	const place = () => drag.setX((value / cycle) * travel(), true);
+	const settle = (at: number) => {
+		const to = Math.min(cycle, Math.max(0, at));
+		clock.deg = to;
+		tl.seek((to / cycle) * duration);
+		render(to);
+		place();
+	};
 
 	const tl = createTimeline({
 		loop: true,
 		autoplay: false,
 		onUpdate: () => {
 			if (!dragging) {
-				place(render());
+				render(clock.deg);
+				place();
 			}
 		},
-	}).add(state, { deg: [0, cycle], duration, ease: "linear" }, 0);
+	}).add(clock, { deg: [0, cycle], duration, ease: "linear" }, 0);
 	for (const [i, name] of STROKES.entries()) {
 		tl.label(name, (i * duration) / STROKES.length);
 	}
@@ -191,11 +203,8 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		}
 	};
 	const jump = (deg: number) => {
-		const clamped = Math.min(cycle, Math.max(0, deg));
 		wanted = false;
-		state.deg = clamped;
-		tl.seek((clamped / cycle) * duration);
-		place(render());
+		settle(deg);
 		sync();
 	};
 	const onPlay = () => {
@@ -203,7 +212,7 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		sync();
 	};
 	const onKey = (event: KeyboardEvent) => {
-		const now = state.deg;
+		const now = value;
 		const moves = new Map([
 			["ArrowRight", now + KEY_STEP],
 			["ArrowUp", now + KEY_STEP],
@@ -220,7 +229,7 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 			jump(next);
 		}
 	};
-	const onResize = () => place(state.deg);
+	const onResize = () => place();
 	button?.addEventListener("click", onPlay);
 	thumb.addEventListener("keydown", onKey);
 	const resized = new ResizeObserver(onResize);
@@ -232,12 +241,22 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		},
 		{ threshold: 0.2 },
 	);
-	seen.observe(root);
-	tl.seek((state.deg / cycle) * duration);
-	place(render());
+	let live = true;
+	const watch = () => {
+		if (live) {
+			seen.observe(root);
+		}
+	};
+	if ("requestIdleCallback" in window) {
+		window.requestIdleCallback(watch, { timeout: IDLE_WAIT_MS });
+	} else {
+		globalThis.setTimeout(watch, IDLE_WAIT_MS / 4);
+	}
+	settle(value);
 	root.dataset.ready = "";
 	sync();
 	return () => {
+		live = false;
 		seen.disconnect();
 		resized.disconnect();
 		button?.removeEventListener("click", onPlay);

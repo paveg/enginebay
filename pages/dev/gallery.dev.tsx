@@ -77,7 +77,14 @@ const GalleryPage = () => {
 			</Sheet>
 			<Sheet>
 				<CycleFigure
-					shape={{ kind: "rotary", radiusMm: 105, eccentricityMm: 15, widthMm: 80, rotors: 2 }}
+					shape={{
+						kind: "rotary",
+						radiusMm: 105,
+						eccentricityMm: 15,
+						widthMm: 80,
+						rotors: 2,
+						compression: 9,
+					}}
 					label="Sample rotor cycle"
 				/>
 			</Sheet>
