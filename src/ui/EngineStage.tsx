@@ -38,21 +38,25 @@ const PartsPanelOwnState = ({ parts }: { parts: EngineStageProps["parts"] }) => 
 	const [open, setOpen] = useState(false);
 	const id = useId();
 	return (
-		<>
-			<div className={styles.toggle}>
+		<div className={styles.drawer} data-open={open ? "" : undefined}>
+			<div className={styles.bar}>
+				<p className={styles.count}>
+					Parts list <span className={styles.items}>{parts.length} items</span>
+				</p>
 				<Button
 					variant="secondary"
 					expanded={open}
 					controls={id}
+					label={open ? "Close parts list" : "Open parts list"}
 					onClick={() => setOpen((was) => !was)}
 				>
-					{open ? "Hide parts" : "Parts list"}
+					{open ? "Close" : "Open"}
 				</Button>
 			</div>
-			<div id={id} className={styles.list} data-open={open ? "" : undefined}>
+			<div id={id} className={styles.list}>
 				{open ? <PartsList parts={parts} notes={false} /> : null}
 			</div>
-		</>
+		</div>
 	);
 };
 
