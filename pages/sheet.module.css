@@ -106,10 +106,14 @@
 }
 
 .parts {
-	display: grid;
+	display: none;
 	gap: var(--space-4);
 	align-content: start;
 	max-width: var(--measure);
+}
+
+.withParts {
+	display: none;
 }
 
 @media (min-width: 48em) {
@@ -137,12 +141,21 @@
 	}
 
 	.parts {
+		display: grid;
 		position: sticky;
 		top: 0;
 		align-self: start;
 		grid-template-rows: auto auto minmax(0, 1fr);
 		max-height: 100svh;
 		padding-top: var(--space-6);
+	}
+
+	.withParts {
+		display: inline;
+	}
+
+	.withoutParts {
+		display: none;
 	}
 
 	.partsScroll {

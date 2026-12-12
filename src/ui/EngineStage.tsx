@@ -54,7 +54,7 @@ const PartsPanelOwnState = ({ parts }: { parts: EngineStageProps["parts"] }) => 
 				</Button>
 			</div>
 			<div id={id} className={styles.list}>
-				{open ? <PartsList parts={parts} notes={false} /> : null}
+				{open ? <PartsList parts={parts} /> : null}
 			</div>
 		</div>
 	);
