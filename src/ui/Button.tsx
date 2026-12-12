@@ -10,6 +10,7 @@ export type ButtonProps = {
 	onClick?: () => void | Promise<void>;
 	expanded?: boolean;
 	controls?: string;
+	label?: string;
 };
 
 export const Button = ({
@@ -20,6 +21,7 @@ export const Button = ({
 	onClick,
 	expanded,
 	controls,
+	label,
 }: ButtonProps) => (
 	<BaseButton
 		type={type}
@@ -30,6 +32,7 @@ export const Button = ({
 		data-variant={variant}
 		aria-expanded={expanded}
 		aria-controls={controls}
+		aria-label={label}
 	>
 		{children}
 	</BaseButton>
