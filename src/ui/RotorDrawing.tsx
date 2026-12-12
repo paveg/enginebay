@@ -4,6 +4,7 @@ import { housing, housingPoint, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
 import styles from "./SectionDrawing.module.css";
 import { Balloons } from "./drawing/Balloons";
+import { flankControl } from "./drawing/flank";
 
 export type RotorCallout = { item: number; spot: RotorSpot };
 
@@ -19,7 +20,6 @@ export type RotorDrawingProps = {
 };
 
 const WALL = 1.28;
-const BULGE = 0.1;
 const ARROW = 0.035;
 
 const flip = ([x, y]: Point): Point => [x, -y];
@@ -47,10 +47,8 @@ export const RotorDrawing = ({
 	const flanks = apexes
 		.map(([ax, ay], i) => {
 			const [bx, by] = apexes[(i + 1) % 3] ?? [ax, ay];
-			const mx = (ax + bx) / 2;
-			const my = (ay + by) / 2;
-			const k = 1 + (2 * BULGE * radiusMm) / Math.hypot(mx - cx, my - cy);
-			return `${i === 0 ? `M${ax} ${ay}` : ""}Q${cx + (mx - cx) * k} ${cy + (my - cy) * k} ${bx} ${by}`;
+			const [qx, qy] = flankControl([ax, ay], [bx, by], [cx, cy], radiusMm);
+			return `${i === 0 ? `M${ax} ${ay}` : ""}Q${qx} ${qy} ${bx} ${by}`;
 		})
 		.join("");
 	const outer = housing({ radiusMm: radiusMm * WALL, eccentricityMm }, 240);

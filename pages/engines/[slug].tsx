@@ -1,17 +1,10 @@
-import type {
-	PistonEngine,
-	PistonSpot,
-	RotaryEngine,
-	RotorSpot,
-	SectionSpot,
-} from "../../src/engines";
+import type { PistonEngine, RotaryEngine, SectionSpot } from "../../src/engines";
 import {
+	CycleFigure,
 	EngineNav,
 	EngineStage,
 	PartsList,
 	References,
-	RotorDrawing,
-	SectionDrawing,
 	Sheet,
 	Stack,
 	TitleBlock,
@@ -21,66 +14,49 @@ import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
 const COOLING = { air: "air-cooled", water: "water-cooled" } as const;
-const ROTOR_SPOTS: ReadonlySet<SectionSpot> = new Set<SectionSpot>(["housing", "rotor", "shaft"]);
-
-const isRotorSpot = (spot: SectionSpot): spot is RotorSpot => ROTOR_SPOTS.has(spot);
-const isPistonSpot = (spot: SectionSpot): spot is PistonSpot => !isRotorSpot(spot);
 
 type Pin = { item: number; spot: SectionSpot };
 
-const PHONE_LETTERING = 2.6;
+const PHONE_LETTERING = 2.9;
 const LONGEST_REACH_AT_BASE_LETTERING = 2.2;
 
 const phoneLettering = (e: PistonEngine): number =>
 	PHONE_LETTERING *
 	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
 
-const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
-	const callouts = pins.flatMap((p) =>
-		isPistonSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : [],
-	);
-	const single = engine.layout !== "flat";
-	const label = `Section through ${single ? "one cylinder" : "one opposed pair of cylinders"}, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm`;
-	return (
-		<>
-			<div className={styles.wide}>
-				<SectionDrawing
-					boreMm={engine.boreMm}
-					strokeMm={engine.strokeMm}
-					rodMm={engine.rodMm}
-					callouts={callouts}
-					label={label}
-					cooling={engine.cooling}
-					half={single}
-				/>
-			</div>
-			<div className={styles.narrow}>
-				<SectionDrawing
-					boreMm={engine.boreMm}
-					strokeMm={engine.strokeMm}
-					rodMm={engine.rodMm}
-					callouts={callouts}
-					label={`${label}, half section`}
-					half
-					lettering={phoneLettering(engine)}
-					cooling={engine.cooling}
-				/>
-			</div>
-		</>
-	);
-};
+const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => (
+	<CycleFigure
+		shape={{
+			kind: "piston",
+			boreMm: engine.boreMm,
+			strokeMm: engine.strokeMm,
+			rodMm: engine.rodMm,
+			compression: engine.compression,
+			cooling: engine.cooling,
+			follower: engine.follower,
+			firingOrder: engine.firingOrder,
+		}}
+		callouts={pins}
+		lettering={{ wide: 1, narrow: phoneLettering(engine) }}
+		firingEstimated={engine.estimated.includes("firingOrder")}
+		label={`Section through one cylinder, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm, turning through intake, compression, power and exhaust`}
+	/>
+);
 
 const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyArray<Pin> }) => (
-	<div className={styles.square}>
-		<RotorDrawing
-			radiusMm={engine.radiusMm}
-			eccentricityMm={engine.eccentricityMm}
-			widthMm={engine.rotorWidthMm}
-			callouts={pins.flatMap((p) => (isRotorSpot(p.spot) ? [{ item: p.item, spot: p.spot }] : []))}
-			lettering={1.6}
-			label={`Section through one rotor housing, rotor radius ${formatMm(engine.radiusMm)} mm and eccentricity ${formatMm(engine.eccentricityMm)} mm`}
-		/>
-	</div>
+	<CycleFigure
+		shape={{
+			kind: "rotary",
+			radiusMm: engine.radiusMm,
+			eccentricityMm: engine.eccentricityMm,
+			widthMm: engine.rotorWidthMm,
+			rotors: engine.rotors,
+			compression: engine.compression,
+		}}
+		callouts={pins}
+		lettering={{ wide: 1.6, narrow: 1.6 }}
+		label={`Section through one rotor housing, rotor radius ${formatMm(engine.radiusMm)} mm and eccentricity ${formatMm(engine.eccentricityMm)} mm, turning through intake, compression, power and exhaust`}
+	/>
 );
 
 const pistonRows = (engine: PistonEngine) => {

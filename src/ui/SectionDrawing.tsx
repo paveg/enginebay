@@ -4,6 +4,7 @@ import { sectionLayout } from "../lib/section";
 import type { SectionLayout } from "../lib/section";
 import styles from "./SectionDrawing.module.css";
 import { Balloons } from "./drawing/Balloons";
+import { Block } from "./drawing/Block";
 
 export type Callout = { item: number; spot: PistonSpot };
 
@@ -24,65 +25,20 @@ const ARROW = 0.035;
 
 type BankProps = { s: SectionLayout; bore: number; water: boolean };
 
-const jacket = (s: SectionLayout, half: number) => {
-	const outer = half + s.finDepth;
-	const inner = half + s.finDepth * 0.3;
-	const wall = half + s.finDepth * 0.75;
-	const from = s.cylinder.from;
-	const to = s.cylinder.to;
-	const gap = s.finDepth * 0.35;
-	return [1, -1].map((side) => (
-		<path
-			key={side}
-			d={`M${from} ${side * half}V${side * outer}H${to}V${side * half}M${from + gap} ${side * inner}H${to - gap}V${side * wall}H${from + gap}Z`}
-		/>
-	));
-};
-
 const Bank = ({ s, bore, water }: BankProps) => {
 	const half = bore / 2;
-	const fins = [];
-	const pitch = bore * 0.07;
-	for (
-		let x = s.cylinder.from + pitch / 2, i = 0;
-		!water && x < s.cylinder.to;
-		x += pitch, i += 1
-	) {
-		const depth = i % 2 === 0 ? s.finDepth : s.finDepth * 0.85;
-		fins.push(<path key={x} d={`M${x} ${-half}V${-half - depth}M${x} ${half}V${half + depth}`} />);
-	}
 	const crownX = s.crownX;
 	const skirtX = crownX - s.piston.length;
-	const headH = half + s.finDepth * 0.7;
 	const valves = [-1, 1].map((side) => (
 		<path
 			key={side}
 			d={`M${s.head.from} ${side * bore * 0.26}L${s.head.from + bore * 0.4} ${side * bore * 0.4}`}
 		/>
 	));
-	const headFins = [];
-	for (let y = -headH + bore * 0.08; !water && y < headH; y += bore * 0.1) {
-		headFins.push(<path key={y} d={`M${s.head.to - bore * 0.12} ${y}H${s.head.to}`} />);
-	}
 	return (
 		<g>
-			<g className={styles.part}>{water ? jacket(s, half) : fins}</g>
-			<path
-				className={styles.part}
-				d={`M${s.cylinder.from} ${-half}H${s.cylinder.to}M${s.cylinder.from} ${half}H${s.cylinder.to}`}
-			/>
-			<rect
-				className={styles.part}
-				x={s.head.from}
-				y={-headH}
-				width={s.head.to - s.head.from}
-				height={headH * 2}
-				rx={bore * 0.12}
-			/>
-			<g className={styles.part}>
-				{valves}
-				{headFins}
-			</g>
+			<Block s={s} bore={bore} water={water} />
+			<g className={styles.part}>{valves}</g>
 			<circle className={styles.part} cx={s.camX} cy={0} r={bore * 0.13} />
 			<circle className={styles.part} cx={s.camX} cy={0} r={bore * 0.04} />
 			<path

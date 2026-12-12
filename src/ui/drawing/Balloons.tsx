@@ -1,6 +1,6 @@
 import styles from "../SectionDrawing.module.css";
 
-export type Pinned = { item: number; at: readonly [number, number] };
+export type Pinned = { item: number; at: readonly [number, number]; follows?: string };
 
 export type BalloonsProps = {
 	pinned: ReadonlyArray<Pinned>;
@@ -15,7 +15,7 @@ export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) =
 	const bottom = view.y + view.height - r * 1.4;
 	const sorted = pinned.toSorted((a, b) => a.at[0] - b.at[0]);
 	const row = (ay: number) => sorted.filter((p) => p.at[1] < 0 === ay < 0);
-	return sorted.map(({ item, at: [ax, ay] }) => {
+	return sorted.map(({ item, at: [ax, ay], follows }) => {
 		const by = ay < 0 ? top : bottom;
 		const mates = row(ay);
 		const i = mates.findIndex((p) => p.item === item);
@@ -23,7 +23,12 @@ export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) =
 		const bx = (slot + ax) / 2;
 		return (
 			<g key={item}>
-				<path className={styles.leader} d={`M${bx} ${by + (ay < 0 ? r : -r)}L${ax} ${ay}`} />
+				<path
+					className={styles.leader}
+					d={`M${bx} ${by + (ay < 0 ? r : -r)}L${ax} ${ay}`}
+					data-follows={follows}
+					data-from={follows === undefined ? undefined : `${bx} ${by + (ay < 0 ? r : -r)}`}
+				/>
 				<circle className={styles.balloon} cx={bx} cy={by} r={r} />
 				<text
 					className={styles.balloonText}
