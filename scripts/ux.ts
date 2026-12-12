@@ -19,6 +19,11 @@ const VIEWPORTS: ReadonlyArray<Viewport> = [
 		options: { ...devices["Pixel 7"], viewport: { width: 320, height: 640 }, deviceScaleFactor: 1 },
 		minTarget: 44,
 	},
+	{
+		name: "landscape phone",
+		options: { ...devices["Pixel 7 landscape"], deviceScaleFactor: 1 },
+		minTarget: 44,
+	},
 	{ name: "desktop", options: { viewport: { width: 1280, height: 900 } }, minTarget: 24 },
 ];
 const IGNORED_CONSOLE = /GPU stall|WebGL|GL Driver Message/;
@@ -106,6 +111,25 @@ const stageProblems = async (page: Page) => {
 	const drawer = await open.isVisible();
 	if (drawer) {
 		await open.tap();
+	}
+	const crossed = await page.evaluate(() => {
+		const stage = document.querySelector("section[data-chapter]");
+		const list = stage?.querySelector("table");
+		if (stage === null || list === null || list === undefined) {
+			return [];
+		}
+		const area = list.getBoundingClientRect();
+		return [...stage.querySelectorAll<HTMLElement>("h2, p")].flatMap((el) => {
+			const r = el.getBoundingClientRect();
+			const outside = !el.contains(list) && el.closest("table") === null;
+			const seen = el.checkVisibility() && r.height > 0;
+			const hit =
+				r.bottom > area.top && r.top < area.bottom && r.right > area.left && r.left < area.right;
+			return outside && seen && hit ? [el.textContent?.trim() ?? ""] : [];
+		});
+	});
+	for (const text of crossed) {
+		problems.push(`the open parts list overlaps "${text}"`);
 	}
 	const lists = await page.locator("table:has(tbody tr[tabindex='0']):visible").count();
 	if (lists !== 1) {
