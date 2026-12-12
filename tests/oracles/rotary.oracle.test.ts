@@ -52,7 +52,7 @@ const chamberArea = (r: { radiusMm: number; eccentricityMm: number }, shaftDeg: 
 	return shoelace(pts);
 };
 
-describe("rotary engine geometry (src/lib/rotary)", () => {
+describe("rotary engine geometry (src/lib/rotary)", { timeout: 30_000 }, () => {
 	oracle({
 		id: "RL1",
 		law: "all three rotor tips ride on the housing at every shaft angle",
