@@ -26,3 +26,9 @@ export const valveLift = (deg: number, peakDeg: number): number => {
 };
 
 export const rotorShaftDeg = (cycleDeg: number): number => ROTOR_START_DEG + cycleDeg;
+
+export const clearanceMm = (strokeMm: number, compression: number): number =>
+	strokeMm / (compression - 1);
+
+export const slotStroke = (deg: number, slot: number, slots: number, cycleDeg: number): number =>
+	strokeAt(deg - (slot * cycleDeg) / slots, cycleDeg);

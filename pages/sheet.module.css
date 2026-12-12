@@ -99,11 +99,6 @@
 	gap: var(--space-8);
 }
 
-.cycle {
-	display: grid;
-	gap: var(--space-4);
-}
-
 .sources {
 	display: grid;
 	gap: var(--space-4);

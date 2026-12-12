@@ -7,7 +7,9 @@ import {
 	ROTOR_CYCLE_DEG,
 	STROKES,
 	VALVE_OPEN_DEG,
+	clearanceMm,
 	rotorShaftDeg,
+	slotStroke,
 	strokeAt,
 	strokeStart,
 	valveLift,
@@ -95,6 +97,17 @@ const area = (pts: ReadonlyArray<Point>) => {
 };
 
 const meanY = (pts: ReadonlyArray<Point>) => pts.reduce((s, [, y]) => s + y, 0) / pts.length;
+
+type Firing = { slots: number; cycle: number; deg: number };
+
+const countStrokes = (h: Firing, upTo: number) => {
+	const counts = [0, 0, 0, 0];
+	for (let slot = 0; slot < upTo; slot++) {
+		const stroke = slotStroke(h.deg, slot, h.slots, h.cycle);
+		counts[stroke] = (counts[stroke] ?? 0) + 1;
+	}
+	return counts;
+};
 
 describe("working cycle laws", () => {
 	it("CY0 names the strokes in order and peaks each valve 110 degrees from overlap TDC", () => {
@@ -211,6 +224,77 @@ describe("working cycle laws", () => {
 				name: "a start one stroke late",
 				corrupt: (e, h) => ({ ...e, start: e.start + h.cycle / 4 }),
 			},
+		],
+	});
+
+	oracle({
+		id: "CY6",
+		law: "an even-firing engine always has a quarter of its cylinders, rounded either way, in each stroke",
+		histories: fc.record({
+			slots: fc.constantFrom(2, 3, 4, 5, 6, 8, 10, 12),
+			cycle: fc.constantFrom(PISTON_CYCLE_DEG, ROTOR_CYCLE_DEG),
+			deg: fc.integer({ min: -1000, max: 3000 }).map((n) => n + 0.5),
+		}),
+		run: (h) => countStrokes(h, h.slots),
+		model: (h) => ({ low: Math.floor(h.slots / 4), high: Math.ceil(h.slots / 4), total: h.slots }),
+		check: (counts, e) => {
+			expect(counts.reduce((a, b) => a + b, 0)).toBe(e.total);
+			for (const c of counts) {
+				expect(c >= e.low && c <= e.high).toBe(true);
+			}
+		},
+		calibrations: [
+			{ name: "every cylinder in the same stroke", corrupt: (e) => [e.total, 0, 0, 0] },
+			{ name: "a cylinder left out", corrupt: (_e, h) => countStrokes(h, h.slots - 1) },
+		],
+	});
+
+	oracle({
+		id: "CY7",
+		law: "the clearance volume makes the cylinder's largest volume the compression ratio times its smallest",
+		histories: fc.record({
+			strokeMm: fc.integer({ min: 400, max: 1200 }).map((n) => n / 10),
+			compression: fc.integer({ min: 70, max: 160 }).map((n) => n / 10),
+		}),
+		run: (h) =>
+			(h.strokeMm + clearanceMm(h.strokeMm, h.compression)) /
+			clearanceMm(h.strokeMm, h.compression),
+		model: (h) => h.compression,
+		check: (actual, expected) => {
+			expect(actual).toBeCloseTo(expected, 9);
+		},
+		calibrations: [
+			{ name: "a ratio one too high", corrupt: (e) => e + 1 },
+			{ name: "the swept volume alone", corrupt: (e) => e - 1 },
+		],
+	});
+
+	oracle({
+		id: "CY8",
+		law: "each later slot in the firing order starts its intake one even interval after the slot before",
+		histories: fc.record({
+			slots: fc.constantFrom(2, 3, 4, 6, 8, 10, 12),
+			slot: fc.integer({ min: 0, max: 11 }),
+			cycle: fc.constantFrom(PISTON_CYCLE_DEG, ROTOR_CYCLE_DEG),
+			deg: fc.integer({ min: -1000, max: 3000 }).map((n) => n + 0.5),
+		}),
+		run: (h) => slotStroke(h.deg, h.slot % h.slots, h.slots, h.cycle),
+		model: (h) => {
+			let since = h.deg - ((h.slot % h.slots) * h.cycle) / h.slots;
+			while (since < 0) {
+				since += h.cycle;
+			}
+			while (since >= h.cycle) {
+				since -= h.cycle;
+			}
+			return Math.floor((since * 4) / h.cycle);
+		},
+		check: (actual, expected) => {
+			expect(name(actual)).toBe(name(expected));
+		},
+		calibrations: [
+			{ name: "one stroke late", corrupt: (e) => (e + 1) % 4 },
+			{ name: "slot ignored", corrupt: (_e, h) => strokeAt(h.deg, h.cycle) },
 		],
 	});
 });

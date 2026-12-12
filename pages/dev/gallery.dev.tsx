@@ -61,13 +61,23 @@ const GalleryPage = () => {
 			</Sheet>
 			<Sheet>
 				<CycleFigure
-					shape={{ kind: "piston", boreMm: 86, strokeMm: 86, rodMm: 142, cooling: "water" }}
+					shape={{
+						kind: "piston",
+						boreMm: 86,
+						strokeMm: 86,
+						rodMm: 142,
+						compression: 8.5,
+						cooling: "water",
+						follower: "bucket",
+						firingOrder: [1, 5, 3, 6, 2, 4],
+					}}
+					callouts={[{ item: 1, spot: "piston" }]}
 					label="Sample four-stroke cycle"
 				/>
 			</Sheet>
 			<Sheet>
 				<CycleFigure
-					shape={{ kind: "rotary", radiusMm: 105, eccentricityMm: 15 }}
+					shape={{ kind: "rotary", radiusMm: 105, eccentricityMm: 15, widthMm: 80, rotors: 2 }}
 					label="Sample rotor cycle"
 				/>
 			</Sheet>

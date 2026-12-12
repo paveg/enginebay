@@ -1,7 +1,12 @@
+import { createDraggable } from "animejs/draggable";
+import { createSpring } from "animejs/easings";
 import { createTimeline } from "animejs/timeline";
-import { PISTON_CYCLE_DEG, ROTOR_CYCLE_DEG, STROKES } from "../lib/cycle";
+import { STROKES } from "../lib/cycle";
+import type { Point } from "../lib/rotary";
 import {
 	camTransform,
+	cycleOf,
+	followerPath,
 	pistonFrame,
 	pistonPose,
 	readoutAt,
@@ -10,23 +15,44 @@ import {
 	rotorPoseAt,
 	valveTransform,
 } from "./pose";
-import type { CycleShape } from "./pose";
+import type { CycleShape, PistonShape, RotaryShape } from "./pose";
 
-const MS_PER_STROKE = { piston: 900, rotary: 1100 } as const;
+const MS_PER_STROKE = { piston: 1100, rotary: 1300 } as const;
 const START_FRACTION = 1 / 8;
+const KEY_STEP = 5;
+const FIRING_WINDOW = 18;
 
 type Draw = (deg: number) => number;
 
-const pistonDraw = (root: HTMLElement, shape: Extract<CycleShape, { kind: "piston" }>): Draw => {
-	const f = pistonFrame(shape.boreMm, shape.strokeMm, shape.rodMm);
-	const cranks = [...root.querySelectorAll("[data-crank]")];
-	const rod = root.querySelector("[data-rod]");
-	const piston = root.querySelector("[data-piston]");
-	const charge = root.querySelector("[data-charge]");
+const leaders = (svg: SVGSVGElement) =>
+	[...svg.querySelectorAll<SVGPathElement>("[data-follows]")].map((el) => ({
+		el,
+		spot: el.dataset.follows,
+		from: el.dataset.from ?? "0 0",
+	}));
+
+const follow = (list: ReturnType<typeof leaders>, at: Record<string, Point>) => {
+	for (const { el, spot, from } of list) {
+		const point = spot === undefined ? undefined : at[spot];
+		if (point !== undefined) {
+			el.setAttribute("d", `M${from}L${point[0]} ${point[1]}`);
+		}
+	}
+};
+
+const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
+	const f = pistonFrame(shape);
+	const cranks = [...svg.querySelectorAll("[data-crank]")];
+	const rod = svg.querySelector("[data-rod]");
+	const piston = svg.querySelector("[data-piston]");
+	const charge = svg.querySelector<SVGElement>("[data-charge]");
+	const hatch = charge?.dataset.hatchId ?? "";
+	const lines = leaders(svg);
 	const parts = f.valves.map((v) => ({
 		v,
-		valve: root.querySelector(`[data-valve="${v.key}"]`),
-		cam: root.querySelector(`[data-cam="${v.key}"]`),
+		valve: svg.querySelector(`[data-valve="${v.key}"]`),
+		follower: svg.querySelector(`[data-follower="${v.key}"]`),
+		cam: svg.querySelector(`[data-cam="${v.key}"]`),
 	}));
 	return (deg) => {
 		const p = pistonPose(f, deg);
@@ -37,19 +63,24 @@ const pistonDraw = (root: HTMLElement, shape: Extract<CycleShape, { kind: "pisto
 		piston?.setAttribute("transform", `translate(${p.pinX} 0)`);
 		charge?.setAttribute("x", String(p.crownX));
 		charge?.setAttribute("width", String(f.s.head.from - p.crownX));
-		for (const { v, valve, cam } of parts) {
-			valve?.setAttribute("transform", valveTransform(v, p.lift[v.key]));
+		charge?.setAttribute("fill", `url(#${hatch}-h${p.stroke})`);
+		for (const { v, valve, follower, cam } of parts) {
+			valve?.setAttribute("transform", valveTransform(p.lift[v.key]));
+			follower?.setAttribute("d", followerPath(f, v, p.lift[v.key]));
 			cam?.setAttribute("transform", camTransform(v, p.camDeg[v.key]));
 		}
+		follow(lines, p.moving);
 		return p.stroke;
 	};
 };
 
-const rotorDraw = (root: HTMLElement, shape: Extract<CycleShape, { kind: "rotary" }>): Draw => {
-	const f = rotorFrame(shape.radiusMm, shape.eccentricityMm);
-	const rotor = root.querySelector("[data-rotor]");
-	const shaft = root.querySelector("[data-shaft]");
-	const charge = root.querySelector("[data-charge]");
+const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
+	const f = rotorFrame(shape);
+	const rotor = svg.querySelector("[data-rotor]");
+	const shaft = svg.querySelector("[data-shaft]");
+	const charge = svg.querySelector<SVGElement>("[data-charge]");
+	const hatch = charge?.dataset.hatchId ?? "";
+	const lines = leaders(svg);
 	return (deg) => {
 		const p = rotorPoseAt(f, deg);
 		rotor?.setAttribute(
@@ -58,55 +89,93 @@ const rotorDraw = (root: HTMLElement, shape: Extract<CycleShape, { kind: "rotary
 		);
 		shaft?.setAttribute("transform", `rotate(${-p.shaftDeg})`);
 		charge?.setAttribute("d", p.chamber);
+		charge?.setAttribute("fill", `url(#${hatch}-h${p.stroke})`);
+		follow(lines, p.moving);
 		return p.stroke;
 	};
 };
 
 export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) => {
-	const cycle = shape.kind === "piston" ? PISTON_CYCLE_DEG : ROTOR_CYCLE_DEG;
-	const perStroke = MS_PER_STROKE[shape.kind];
-	const draw = shape.kind === "piston" ? pistonDraw(root, shape) : rotorDraw(root, shape);
-	const seeks = [...root.querySelectorAll<HTMLButtonElement>("[data-cycle-seek]")];
-	const play = root.querySelector<HTMLButtonElement>("[data-cycle-play]");
-	const readout = root.querySelector("[data-cycle-readout]");
-	const charge = root.querySelector("[data-charge]");
-	const spark = root.querySelector("[data-spark]");
-	const state = { deg: 0 };
+	const cycle = cycleOf(shape);
+	const duration = MS_PER_STROKE[shape.kind] * STROKES.length;
+	const firingAt = cycle / 2;
+	const drawers = [...root.querySelectorAll<SVGSVGElement>("[data-drawing]")].map((svg) =>
+		shape.kind === "piston" ? pistonDraw(svg, shape) : rotorDraw(svg, shape),
+	);
+	const cursor = root.querySelector("[data-cursor]");
+	const track = root.querySelector<HTMLElement>("[data-track]");
+	const thumb = root.querySelector<HTMLElement>("[data-thumb]");
+	const button = root.querySelector<HTMLButtonElement>("[data-cycle-play] button");
+	const cells = [...root.querySelectorAll<HTMLElement>("[data-readout]")];
+	if (track === null || thumb === null) {
+		return () => undefined;
+	}
+	const state = { deg: cycle * START_FRACTION };
 	let shown = -1;
+	let dragging = false;
+	const travel = () => Math.max(0, track.clientWidth - thumb.offsetWidth);
+
 	const render = () => {
-		const stroke = draw(state.deg);
-		if (readout !== null) {
-			readout.textContent = readoutAt(shape.kind, state.deg);
+		const deg = ((state.deg % cycle) + cycle) % cycle;
+		let stroke = 0;
+		for (const draw of drawers) {
+			stroke = draw(deg);
 		}
+		cursor?.setAttribute("d", `M${deg} 0V1`);
+		const values = readoutAt(shape, deg);
+		for (const cell of cells) {
+			const key = cell.dataset.readout;
+			if (key === "angle" || key === "stroke" || key === "travel" || key === "volume") {
+				cell.textContent = values[key];
+			}
+		}
+		root.toggleAttribute("data-firing", deg >= firingAt - 4 && deg < firingAt + FIRING_WINDOW);
+		thumb.setAttribute("aria-valuenow", String(Math.round(deg)));
+		thumb.setAttribute("aria-valuetext", `${values.angle}, ${values.stroke}`);
 		if (stroke !== shown) {
 			shown = stroke;
 			root.dataset.stroke = String(stroke);
-			seeks.forEach((b, i) => b.setAttribute("aria-pressed", String(i === stroke)));
 		}
+		return deg;
 	};
-	const firing = 2 * perStroke;
-	const tl = createTimeline({ loop: true, autoplay: false, onUpdate: render })
-		.add(state, { deg: [0, cycle], duration: perStroke * STROKES.length, ease: "linear" }, 0)
-		.add(charge ?? [], { opacity: [0.06, 0.2], duration: perStroke, ease: "linear" }, 0)
-		.add(charge ?? [], { opacity: [0.2, 0.36], duration: perStroke, ease: "inQuad" }, perStroke)
-		.add(charge ?? [], { opacity: [0.7, 0.18], duration: perStroke, ease: "outCubic" }, firing)
-		.add(
-			charge ?? [],
-			{ opacity: [0.18, 0.04], duration: perStroke, ease: "linear" },
-			3 * perStroke,
-		)
-		.add(
-			spark ?? [],
-			{ opacity: [0, 1], scale: [0.3, 1.25], duration: 80, ease: "outQuad" },
-			firing - 60,
-		)
-		.add(
-			spark ?? [],
-			{ opacity: [1, 0], scale: [1.25, 0.8], duration: 320, ease: "inQuad" },
-			firing + 20,
-		);
+
+	const drag = createDraggable(thumb, {
+		container: track,
+		y: false,
+		snap: () => travel() / 4,
+		releaseEase: createSpring({ stiffness: 80, damping: 11 }),
+		cursor: false,
+		onGrab: () => {
+			dragging = true;
+			tl.pause();
+		},
+		onUpdate: (d) => {
+			if (dragging) {
+				state.deg = d.progressX * cycle;
+				render();
+			}
+		},
+		onSettle: (d) => {
+			state.deg = d.progressX * cycle;
+			tl.seek((state.deg / cycle) * duration);
+			dragging = false;
+			sync();
+		},
+	});
+
+	const place = (deg: number) => drag.setX((deg / cycle) * travel(), true);
+
+	const tl = createTimeline({
+		loop: true,
+		autoplay: false,
+		onUpdate: () => {
+			if (!dragging) {
+				place(render());
+			}
+		},
+	}).add(state, { deg: [0, cycle], duration, ease: "linear" }, 0);
 	for (const [i, name] of STROKES.entries()) {
-		tl.label(name, i * perStroke);
+		tl.label(name, (i * duration) / STROKES.length);
 	}
 
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -114,51 +183,66 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 	let visible = false;
 	const sync = () => {
 		root.toggleAttribute("data-playing", wanted);
-		play?.setAttribute("aria-pressed", String(wanted));
-		if (wanted && visible) {
+		button?.setAttribute("aria-pressed", String(wanted));
+		if (wanted && visible && !dragging) {
 			tl.play();
 		} else {
 			tl.pause();
 		}
 	};
-	const seekTo = (ms: number) => {
-		tl.seek(ms);
-		state.deg = (ms / (perStroke * STROKES.length)) * cycle;
-		render();
+	const jump = (deg: number) => {
+		const clamped = Math.min(cycle, Math.max(0, deg));
+		wanted = false;
+		state.deg = clamped;
+		tl.seek((clamped / cycle) * duration);
+		place(render());
+		sync();
 	};
 	const onPlay = () => {
 		wanted = !wanted;
 		sync();
 	};
-	const onSeeks = seeks.map((button, i) => ({
-		button,
-		on: () => {
-			wanted = false;
-			seekTo((i + 0.5) * perStroke);
-			sync();
-		},
-	}));
-	play?.addEventListener("click", onPlay);
-	for (const { button, on } of onSeeks) {
-		button.addEventListener("click", on);
-	}
+	const onKey = (event: KeyboardEvent) => {
+		const now = state.deg;
+		const moves = new Map([
+			["ArrowRight", now + KEY_STEP],
+			["ArrowUp", now + KEY_STEP],
+			["ArrowLeft", now - KEY_STEP],
+			["ArrowDown", now - KEY_STEP],
+			["PageUp", now + cycle / 4],
+			["PageDown", now - cycle / 4],
+			["Home", 0],
+			["End", cycle],
+		]);
+		const next = moves.get(event.key);
+		if (next !== undefined) {
+			event.preventDefault();
+			jump(next);
+		}
+	};
+	const onResize = () => place(state.deg);
+	button?.addEventListener("click", onPlay);
+	thumb.addEventListener("keydown", onKey);
+	const resized = new ResizeObserver(onResize);
+	resized.observe(track);
 	const seen = new IntersectionObserver(
 		(entries) => {
 			visible = entries.some((e) => e.isIntersecting);
 			sync();
 		},
-		{ threshold: 0.25 },
+		{ threshold: 0.2 },
 	);
 	seen.observe(root);
-	seekTo(START_FRACTION * perStroke * STROKES.length);
+	tl.seek((state.deg / cycle) * duration);
+	place(render());
 	root.dataset.ready = "";
 	sync();
 	return () => {
 		seen.disconnect();
-		play?.removeEventListener("click", onPlay);
-		for (const { button, on } of onSeeks) {
-			button.removeEventListener("click", on);
-		}
+		resized.disconnect();
+		button?.removeEventListener("click", onPlay);
+		thumb.removeEventListener("keydown", onKey);
+		drag.revert();
 		tl.revert();
 	};
 };
