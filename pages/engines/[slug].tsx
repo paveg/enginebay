@@ -184,7 +184,10 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 				</section>
 			</div>
 			<section className={styles.sources} aria-labelledby="references">
-				<p className={styles.eyebrow}>04 · Sources</p>
+				<p className={styles.eyebrow}>
+					<span className={styles.withParts}>04</span>
+					<span className={styles.withoutParts}>03</span> · Sources
+				</p>
 				<h2 id="references" className={styles.heading}>
 					References
 				</h2>

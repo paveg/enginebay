@@ -102,13 +102,25 @@ const stageProblems = async (page: Page) => {
 	if (box === null || box.width < 100 || box.height < 100) {
 		problems.push("3D canvas is missing or tiny");
 	}
-	const row = page.locator("tbody tr[tabindex='0']").nth(1);
+	const open = page.getByRole("button", { name: "Open parts list" });
+	const drawer = await open.isVisible();
+	if (drawer) {
+		await open.tap();
+	}
+	const lists = await page.locator("table:has(tbody tr[tabindex='0']):visible").count();
+	if (lists !== 1) {
+		problems.push(`${lists} parts lists on screen, expected 1`);
+	}
+	const row = page.locator("tbody tr[tabindex='0']:visible").nth(1);
 	await row.focus();
 	const lit = await page.locator("[data-balloon][data-lit]").count();
 	if (lit !== 1) {
 		problems.push(`focusing a parts row lit ${lit} balloons, expected 1`);
 	}
 	await page.keyboard.press("Tab");
+	if (drawer) {
+		await page.getByRole("button", { name: "Close parts list" }).tap();
+	}
 	return problems;
 };
 
