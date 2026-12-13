@@ -1,4 +1,5 @@
 import type { PistonSpot, RotorSpot } from "../engines";
+import type { SectionBank } from "../lib/cylinders";
 import {
 	EXHAUST_PEAK,
 	INTAKE_PEAK,
@@ -10,6 +11,7 @@ import {
 	strokeAt,
 	valveLift,
 } from "../lib/cycle";
+import { FIRING_PRESSURE_RISE, GAMMA, idealPressure } from "../lib/indicator";
 import { housingPoint, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
 import { sectionLayout } from "../lib/section";
@@ -25,6 +27,11 @@ export type PistonShape = {
 	cooling: "air" | "water";
 	follower: "bucket" | "rocker";
 	firingOrder: ReadonlyArray<number>;
+	banks: ReadonlyArray<SectionBank>;
+	injection: "port" | "direct" | "dual";
+	plugs: 1 | 2;
+	turbo?: "single" | "twin-scroll" | "parallel" | "sequential" | undefined;
+	valveLift: "fixed" | "switched";
 };
 
 export type RotaryShape = {
@@ -55,6 +62,12 @@ export type ValveFrame = {
 	lobe: number;
 };
 
+export type Injector = { kind: "port" | "direct"; tip: Point; angleDeg: number };
+
+export type Turbo = { centre: Point; radius: number; pair: boolean; scrolls: 1 | 2 };
+
+export type Circle = { cx: number; cy: number; r: number };
+
 export type PistonFrame = {
 	shape: PistonShape;
 	bore: number;
@@ -63,9 +76,13 @@ export type PistonFrame = {
 	valves: readonly [ValveFrame, ValveFrame];
 	camRadius: number;
 	maxLift: number;
-	spark: Point;
+	sparks: ReadonlyArray<Point>;
+	injectors: ReadonlyArray<Injector>;
+	turbo: Turbo | null;
+	detail: Circle;
 	boreDimX: number;
 	view: View;
+	own: View;
 	still: Record<PistonSpot, Point>;
 };
 
@@ -106,6 +123,39 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const top = Math.max(rise + b * 0.2, camReach + b * 0.1) + padY;
 	const bottom = Math.max(rise + b * 0.55, camReach + b * 0.1) + padY;
 	const width = boreDimX + b * 0.8 + b * 0.65 * grow - left;
+	const below = shape.turbo === undefined ? 0 : b * 0.3;
+	const own: View = { x: left, y: -top, width, height: top + bottom + below };
+	const direct = shape.injection !== "port";
+	const plugYs = shape.plugs === 2 ? [-b * 0.07, b * 0.07] : [direct ? b * 0.05 : 0];
+	const injectors: Array<Injector> = [];
+	if (shape.injection !== "direct") {
+		injectors.push({ kind: "port", tip: [headFrom + b * 0.24, -b * 0.47], angleDeg: 215 });
+	}
+	if (direct) {
+		injectors.push({ kind: "direct", tip: [headFrom + b * 0.01, -b * 0.06], angleDeg: 180 });
+	}
+	const headH = b / 2 + s.finDepth * 0.7;
+	const turbo: Turbo | null =
+		shape.turbo === undefined
+			? null
+			: {
+					centre: [headFrom + b * 0.62, headH + b * 0.3],
+					radius: b * 0.17,
+					pair: shape.turbo === "parallel" || shape.turbo === "sequential",
+					scrolls: shape.turbo === "twin-scroll" ? 2 : 1,
+				};
+	const reach = tipX + b * 0.13 + camRadius * 2 + maxLift;
+	const across = shape.banks.slice(1).map((bank) =>
+		turned(
+			{
+				x: s.cylinder.from,
+				y: -(rise + b * 0.1),
+				width: reach - s.cylinder.from,
+				height: rise * 2 + b * (turbo === null ? 0.2 : 0.6),
+			},
+			bank.axisDeg,
+		),
+	);
 	return {
 		shape,
 		bore: b,
@@ -114,9 +164,13 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 		valves: [inlet, valve("ex", 1, EXHAUST_PEAK)],
 		camRadius,
 		maxLift,
-		spark: [headFrom + b * 0.02, 0],
+		sparks: plugYs.map((y): Point => [headFrom + b * 0.02, y]),
+		injectors,
+		turbo,
+		detail: { cx: headFrom + b * 0.08, cy: 0, r: b * 0.56 },
 		boreDimX,
-		view: { x: left, y: -top, width, height: top + bottom },
+		view: across.reduce(union, own),
+		own,
 		still: {
 			case: [-s.caseHalf * 0.5, -b * 0.9],
 			crank: [0, b * 0.24],
@@ -126,6 +180,38 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 			head: [(s.head.from + s.head.to) / 2, b * 0.5],
 			cam: inlet.cam,
 		},
+	};
+};
+
+const corners = (v: View): ReadonlyArray<Point> => [
+	[v.x, v.y],
+	[v.x + v.width, v.y],
+	[v.x, v.y + v.height],
+	[v.x + v.width, v.y + v.height],
+];
+
+export const turn = ([x, y]: Point, deg: number): Point => {
+	const t = (deg * Math.PI) / 180;
+	return [x * Math.cos(t) + y * Math.sin(t), -x * Math.sin(t) + y * Math.cos(t)];
+};
+
+export const turned = (v: View, deg: number): View => {
+	const pts = corners(v).map((p) => turn(p, deg));
+	const xs = pts.map(([x]) => x);
+	const ys = pts.map(([, y]) => y);
+	const x = Math.min(...xs);
+	const y = Math.min(...ys);
+	return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+};
+
+const union = (a: View, b: View): View => {
+	const x = Math.min(a.x, b.x);
+	const y = Math.min(a.y, b.y);
+	return {
+		x,
+		y,
+		width: Math.max(a.x + a.width, b.x + b.width) - x,
+		height: Math.max(a.y + a.height, b.y + b.height) - y,
 	};
 };
 
@@ -168,15 +254,33 @@ export const pistonPose = (f: PistonFrame, deg: number): PistonPose => {
 	};
 };
 
-export const camOutline = (f: PistonFrame, v: ValveFrame): string => {
+export const camOutline = (f: PistonFrame, v: ValveFrame, lobeScale = 1): string => {
 	const pts: Array<string> = [];
 	for (let a = -180; a < 180; a += 5) {
 		const lobe = Math.abs(a) < 60 ? Math.cos((Math.PI * a) / 120) ** 2 : 0;
-		const r = f.camRadius + f.maxLift * v.lobe * lobe;
+		const r = f.camRadius + f.maxLift * v.lobe * lobe * lobeScale;
 		const t = (a * Math.PI) / 180;
 		pts.push(`${pts.length === 0 ? "M" : "L"}${r * Math.cos(t)} ${r * Math.sin(t)}`);
 	}
 	return `${pts.join("")}Z`;
+};
+
+export const bankPin = (bank: SectionBank): number =>
+	(((bank.axisDeg - bank.offsetDeg) % 360) + 360) % 360;
+
+const IMPELLER_TURNS_PER_CRANK_TURN = 3;
+
+export const impellerTransform = (turbo: Turbo, pose: PistonPose): string =>
+	`translate(${turbo.centre[0]} ${turbo.centre[1]}) rotate(${-pose.crankDeg * IMPELLER_TURNS_PER_CRANK_TURN})`;
+
+export const voluteOutline = (radius: number): string => {
+	const pts: Array<string> = [];
+	for (let a = 0; a <= 330; a += 15) {
+		const t = ((a - 90) * Math.PI) / 180;
+		const r = radius * (0.72 + (0.28 * a) / 330);
+		pts.push(`${pts.length === 0 ? "M" : "L"}${r * Math.cos(t)} ${r * Math.sin(t)}`);
+	}
+	return `${pts.join("")}L${radius * 0.45} ${-radius * 1.05}L${-radius * 0.1} ${-radius * 1.05}L0 ${-radius * 0.72}Z`;
 };
 
 export const valveTransform = (lift: number): string => `translate(${-lift} 0)`;
@@ -360,4 +464,43 @@ export const readoutAt = (shape: CycleShape, deg: number): Record<ReadoutKey, st
 		travel: `${Math.round(((r.turnDeg % 360) + 360) % 360)}° of 360°`,
 		volume: `${Math.round(r.volumeCc)} cc`,
 	};
+};
+
+export const INDICATOR_STEP = 2;
+export const INDICATOR_BOX = { left: 18, right: 112, top: 8, bottom: 84 } as const;
+
+const volumeOf = (shape: CycleShape): ((deg: number) => number) => {
+	if (shape.kind === "piston") {
+		const f = pistonFrame(shape);
+		return (deg) => pistonPose(f, deg).volumeCc;
+	}
+	const f = rotorFrame(shape);
+	return (deg) => rotorPoseAt(f, deg).volumeCc;
+};
+
+export const indicatorTable = (shape: CycleShape): ReadonlyArray<Point> => {
+	const cycle = cycleOf(shape);
+	const volumeAt = volumeOf(shape);
+	const samples = Array.from({ length: cycle / INDICATOR_STEP + 1 }, (_, i) => {
+		const deg = i * INDICATOR_STEP;
+		return { stroke: strokeAt(Math.min(deg, cycle - 1e-9), cycle), volume: volumeAt(deg) };
+	});
+	const volumes = samples.map((x) => x.volume);
+	const tightest = Math.min(...volumes);
+	const fullest = Math.max(...volumes);
+	const peak = Math.log(FIRING_PRESSURE_RISE * (fullest / tightest) ** GAMMA);
+	const span = Math.log(fullest / tightest);
+	const { left, right, top, bottom } = INDICATOR_BOX;
+	return samples.map(({ stroke, volume }): Point => [
+		left + ((right - left) * Math.log(volume / tightest)) / span,
+		bottom - ((bottom - top) * Math.log(idealPressure({ stroke, volume, fullest }))) / peak,
+	]);
+};
+
+export const tracePath = (points: ReadonlyArray<Point>, deg: number): string => {
+	const upTo = Math.max(0, Math.min(points.length - 1, Math.floor(deg / INDICATOR_STEP)));
+	return points
+		.slice(0, upTo + 1)
+		.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`)
+		.join("");
 };

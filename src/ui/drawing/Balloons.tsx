@@ -7,9 +7,10 @@ export type BalloonsProps = {
 	view: { x: number; y: number; width: number; height: number };
 	unit: number;
 	lettering?: number;
+	span?: { x: number; width: number };
 };
 
-export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) => {
+export const Balloons = ({ pinned, view, unit, lettering = 1, span = view }: BalloonsProps) => {
 	const r = unit * 0.105 * lettering;
 	const top = view.y + r * 1.4;
 	const bottom = view.y + view.height - r * 1.4;
@@ -19,7 +20,7 @@ export const Balloons = ({ pinned, view, unit, lettering = 1 }: BalloonsProps) =
 		const by = ay < 0 ? top : bottom;
 		const mates = row(ay);
 		const i = mates.findIndex((p) => p.item === item);
-		const slot = view.x + ((i + 0.5) * view.width) / mates.length;
+		const slot = span.x + ((i + 0.5) * span.width) / mates.length;
 		const bx = (slot + ax) / 2;
 		return (
 			<g key={item}>

@@ -134,6 +134,8 @@ describe("engine definitions (engines/*.json)", () => {
 		],
 		["a V engine with no bank angle", { layout: "v" }, "bankAngleDeg"],
 		["a bank angle on a flat engine", { bankAngleDeg: 72 }, "bankAngleDeg"],
+		["a turbo engine with no turbo layout", { induction: "turbo" }, "turbo (single"],
+		["a turbo layout on an aspirated engine", { turbo: "sequential" }, "turbo (single"],
 
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
@@ -163,6 +165,16 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(() =>
 			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
 		).toThrow(words);
+	});
+
+	it("E19 accepts every turbo layout on a turbo engine", () => {
+		for (const turbo of ["single", "twin-scroll", "parallel", "sequential"]) {
+			expect(
+				parseEngines([
+					{ file: `engines/${valid?.slug}.json`, data: { ...valid, induction: "turbo", turbo } },
+				])[0]?.turbo,
+			).toBe(turbo);
+		}
 	});
 
 	it("E5 requires the file name to match the slug", () =>

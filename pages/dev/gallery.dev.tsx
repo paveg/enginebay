@@ -70,6 +70,11 @@ const GalleryPage = () => {
 						cooling: "water",
 						follower: "bucket",
 						firingOrder: [1, 5, 3, 6, 2, 4],
+						banks: [{ n: 1, axisDeg: 0, offsetDeg: 0 }],
+						injection: "port",
+						plugs: 1,
+						turbo: "sequential",
+						valveLift: "fixed",
 					}}
 					callouts={[{ item: 1, spot: "piston" }]}
 					label="Sample four-stroke cycle"

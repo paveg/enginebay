@@ -1,6 +1,6 @@
 import { Group, Vector3 } from "three";
 import type { Material } from "three";
-import { flatLayout, inlineLayout, vLayout } from "../lib/cylinders";
+import { cylinderPlaces } from "../lib/cylinders";
 import type { Numbering } from "../lib/cylinders";
 import { crankcase } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
@@ -84,22 +84,6 @@ const VEE: ReadonlyArray<Builder> = [
 
 const INLINE_DROP: Partial<Record<PartName, number>> = { crank: 2.0, rod: 1.1 };
 
-const placesOf = (spec: PistonSpec) => {
-	if (spec.layout === "inline") {
-		return inlineLayout(spec.cylinders, spec.firingOrder, spec.boreMm);
-	}
-	if (spec.layout === "v") {
-		return vLayout(
-			spec.cylinders,
-			spec.firingOrder,
-			spec.boreMm,
-			spec.numbering,
-			spec.bankAngleDeg ?? 90,
-		);
-	}
-	return flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering);
-};
-
 const buildersOf = (spec: PistonSpec) => {
 	if (spec.layout === "inline") {
 		return inline(spec);
@@ -107,7 +91,7 @@ const buildersOf = (spec: PistonSpec) => {
 	return spec.layout === "v" ? VEE : FLAT[spec.cooling];
 };
 
-const tilt = (parts: ReadonlyArray<Part>, places: ReturnType<typeof placesOf>) => {
+const tilt = (parts: ReadonlyArray<Part>, places: ReturnType<typeof cylinderPlaces>) => {
 	for (const p of parts) {
 		const deg = places.find((c) => c.bank === p.bank)?.tiltDeg ?? 0;
 		const rho = (deg * Math.PI) / 180;
@@ -133,7 +117,7 @@ const assemble = (built: ReadonlyArray<Built>, root: Group): Model => {
 };
 
 const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>): Model => {
-	const places = placesOf(spec);
+	const places = cylinderPlaces(spec);
 	const b: Build = {
 		places,
 		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },

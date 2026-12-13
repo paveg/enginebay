@@ -9,6 +9,7 @@ import {
 	Stack,
 	TitleBlock,
 } from "../../src/ui";
+import { cylinderPlaces, opposed, sectionBanks } from "../../src/lib/cylinders";
 import { bindUnits, formatMm, formatRatio, layoutLabel, yearRange } from "../../src/lib/engine";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
@@ -24,24 +25,38 @@ const phoneLettering = (e: PistonEngine): number =>
 	PHONE_LETTERING *
 	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
 
-const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => (
-	<CycleFigure
-		shape={{
-			kind: "piston",
-			boreMm: engine.boreMm,
-			strokeMm: engine.strokeMm,
-			rodMm: engine.rodMm,
-			compression: engine.compression,
-			cooling: engine.cooling,
-			follower: engine.follower,
-			firingOrder: engine.firingOrder,
-		}}
-		callouts={pins}
-		lettering={{ wide: 1, narrow: phoneLettering(engine) }}
-		firingEstimated={engine.estimated.includes("firingOrder")}
-		label={`Section through one cylinder, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm, turning through intake, compression, power and exhaust`}
-	/>
-);
+const UPRIGHT_LETTERING = 1.25;
+const OPPOSED_WIDE_LETTERING = 1.35;
+
+const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
+	const banks = sectionBanks(cylinderPlaces(engine));
+	return (
+		<CycleFigure
+			shape={{
+				kind: "piston",
+				boreMm: engine.boreMm,
+				strokeMm: engine.strokeMm,
+				rodMm: engine.rodMm,
+				compression: engine.compression,
+				cooling: engine.cooling,
+				follower: engine.follower,
+				firingOrder: engine.firingOrder,
+				banks,
+				injection: engine.injection,
+				plugs: engine.plugsPerCylinder,
+				turbo: engine.turbo,
+				valveLift: engine.valveLift,
+			}}
+			callouts={pins}
+			lettering={{
+				wide: opposed(banks) ? OPPOSED_WIDE_LETTERING : 1,
+				narrow: opposed(banks) ? UPRIGHT_LETTERING : phoneLettering(engine),
+			}}
+			firingEstimated={engine.estimated.includes("firingOrder")}
+			label={`Section through ${banks.length === 2 ? `cylinders 1 and ${banks[1]?.n}` : "cylinder 1"}, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm, turning through intake, compression, power and exhaust`}
+		/>
+	);
+};
 
 const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyArray<Pin> }) => (
 	<CycleFigure

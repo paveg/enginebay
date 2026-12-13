@@ -90,6 +90,7 @@ const common = {
 	summary: pipe(string(), nonEmpty(), maxLength(160)),
 	cooling: picklist(["air", "water"]),
 	induction: optional(picklist(["natural", "turbo"]), "natural"),
+	turbo: optional(picklist(["single", "twin-scroll", "parallel", "sequential"])),
 	compression: pipe(positive, minValue(1)),
 	years: strictObject({ from: year, to: optional(year) }),
 	parts: pipe(array(partSchema), nonEmpty()),
@@ -105,6 +106,9 @@ const pistonEngine = strictObject({
 	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
 	valvesPerCylinder: picklist([2, 4]),
 	follower: picklist(["bucket", "rocker"]),
+	valveLift: optional(picklist(["fixed", "switched"]), "fixed"),
+	injection: picklist(["port", "direct", "dual"]),
+	plugsPerCylinder: optional(picklist([1, 2]), 1),
 	boreMm: positive,
 	strokeMm: positive,
 	rodMm: positive,
@@ -129,6 +133,10 @@ export const engineSchema = pipe(
 	check(
 		(e) => e.layout === "rotary" || (e.layout === "v") === (e.bankAngleDeg !== undefined),
 		"bankAngleDeg is required for a V engine and only for one",
+	),
+	check(
+		(e) => (e.induction === "turbo") === (e.turbo !== undefined),
+		"turbo (single, twin-scroll, parallel or sequential) is required for a turbo engine and only for one",
 	),
 	check(
 		(e) => e.years.to === undefined || e.years.from <= e.years.to,

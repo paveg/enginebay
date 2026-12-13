@@ -8,6 +8,8 @@
 	"cylinders": 6,
 	"valvesPerCylinder": 2,
 	"follower": "rocker",
+	"injection": "port",
+	"plugsPerCylinder": 2,
 	"boreMm": 100,
 	"strokeMm": 76.4,
 	"rodMm": 127,
