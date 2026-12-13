@@ -87,10 +87,12 @@ export type PistonFrame = {
 	view: View;
 	own: View;
 	across: ReadonlyArray<View>;
+	acrossOutline: ReadonlyArray<ReadonlyArray<Point>>;
 	still: Record<PistonSpot, Point>;
 };
 
 const STEM = 0.62;
+const ROD_MARK = 0.85;
 const SEAT_Y = 0.25;
 const FINGER = 0.34;
 
@@ -133,10 +135,10 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const plugYs = shape.plugs === 2 ? [-b * 0.07, b * 0.07] : [direct ? b * 0.05 : 0];
 	const injectors: Array<Injector> = [];
 	if (shape.injection !== "direct") {
-		injectors.push({ kind: "port", tip: [headFrom + b * 0.24, -b * 0.47], angleDeg: 215 });
+		injectors.push({ kind: "port", tip: [headFrom + b * 0.24, -b * 0.47], angleDeg: 40 });
 	}
 	if (direct) {
-		injectors.push({ kind: "direct", tip: [headFrom + b * 0.01, -b * 0.06], angleDeg: 180 });
+		injectors.push({ kind: "direct", tip: [headFrom + b * 0.01, -b * 0.06], angleDeg: 0 });
 	}
 	const headH = b / 2 + s.finDepth * 0.7;
 	const turbo: Turbo | null =
@@ -145,17 +147,16 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 			: { centre: [headFrom + b * 0.62, headH + b * 0.3], radius: b * 0.17, layout: shape.turbo };
 	const reach = tipX + b * 0.13 + camRadius * 2 + maxLift;
 	const mirroredHeight = rise * 2 + b * (turbo === null ? 0.2 : 0.6);
-	const across = shape.banks.slice(1).map((bank) =>
-		turned(
-			{
-				x: s.cylinder.from,
-				y: rise + b * 0.1 - mirroredHeight,
-				width: reach - s.cylinder.from,
-				height: mirroredHeight,
-			},
-			bank.axisDeg,
-		),
-	);
+	const acrossRect: View = {
+		x: s.cylinder.from,
+		y: rise + b * 0.1 - mirroredHeight,
+		width: reach - s.cylinder.from,
+		height: mirroredHeight,
+	};
+	const across = shape.banks.slice(1).map((bank) => turned(acrossRect, bank.axisDeg));
+	const acrossOutline = shape.banks
+		.slice(1)
+		.map((bank) => [0, 1, 3, 2].map((k) => turn(corners(acrossRect)[k] ?? [0, 0], bank.axisDeg)));
 	return {
 		shape,
 		bore: b,
@@ -172,9 +173,10 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 		view: across.reduce(union, own),
 		own,
 		across,
+		acrossOutline,
 		still: {
-			case: [-s.caseHalf * 0.5, -b * 0.9],
-			crank: [0, b * 0.24],
+			case: [-s.caseHalf * 0.5, b * 0.9],
+			crank: [0, s.crankRadius + b * 0.28],
 			rod: [0, 0],
 			piston: [0, 0],
 			cylinder: [(s.cylinder.from + s.cylinder.to) / 2, -b / 2 - s.finDepth * 0.5],
@@ -253,7 +255,7 @@ export const pistonPose = (f: PistonFrame, deg: number, mirrored = false): Pisto
 		fromTdcMm,
 		volumeCc: (area * (fromTdcMm + f.clearance)) / 1000,
 		moving: {
-			rod: [(s.crankPin.x + s.pinX) / 2, s.crankPin.y / 2],
+			rod: [s.crankPin.x + (s.pinX - s.crankPin.x) * ROD_MARK, s.crankPin.y * (1 - ROD_MARK)],
 			piston: [s.crownX - s.piston.length * 0.5, -boreMm * 0.3],
 		},
 	};

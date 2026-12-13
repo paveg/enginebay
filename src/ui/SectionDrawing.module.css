@@ -67,3 +67,10 @@
 .balloonText {
 	fill: var(--color-text);
 }
+
+.knockout text {
+	paint-order: stroke;
+	stroke: var(--color-bg);
+	stroke-width: var(--space-1);
+	stroke-linejoin: round;
+}

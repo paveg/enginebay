@@ -53,6 +53,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 				narrow: opposed(banks) ? OPPOSED_PHONE_LETTERING : phoneLettering(engine),
 			}}
 			firingEstimated={engine.estimated.includes("firingOrder")}
+			rodEstimated={engine.estimated.includes("rodMm")}
 			label={`Section through ${banks.length === 2 ? `cylinders 1 and ${banks[1]?.n}` : "cylinder 1"}, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm, turning through intake, compression, power and exhaust`}
 		/>
 	);
@@ -207,7 +208,10 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 				<h2 id="references" className={styles.heading}>
 					References
 				</h2>
-				<References sources={engine.sources} />
+				<References
+					sources={engine.sources}
+					report={`https://github.com/paveg/enginebay/issues/new?template=correction.yml&title=${encodeURIComponent(`${engine.code}: `)}`}
+				/>
 			</section>
 			<EngineNav prev={nav.prev} next={nav.next} />
 		</Stack>

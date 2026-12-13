@@ -50,6 +50,25 @@ const sectionTitle = (shape: CycleShape): string => {
 	return `Section through cylinders 1 and ${across.n}, ${how}`;
 };
 
+const listed = (items: ReadonlyArray<string>): string =>
+	items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+const schematicNote = (shape: CycleShape, rodEstimated: boolean): string => {
+	const turbos = shape.turbo === undefined ? [] : ["turbos"];
+	const [published, drawn] =
+		shape.kind === "rotary"
+			? [
+					["rotor radius", "eccentricity", "rotor width", "compression"],
+					["ports", "plugs", ...turbos],
+				]
+			: [
+					["bore", "stroke", ...(rodEstimated ? [] : ["rod length"]), "compression"],
+					["valve gear", "ports", "injectors", ...turbos],
+				];
+	const rod = shape.kind === "piston" && rodEstimated ? "; the rod length is estimated" : "";
+	return `A schematic, not a factory drawing: ${listed(published)} are the published figures${rod}; ${listed(drawn)} show the layout, not their exact shape, size or timing.`;
+};
+
 const sectionCaption = (shape: CycleShape): string =>
 	`${sectionTitle(shape)}${shape.kind === "piston" && shape.valveLift === "switched" ? "; the switched high-lift cam lobes are dashed" : ""}${shape.turbo === undefined ? "" : TURBO_NOTE[shape.turbo]}`;
 
@@ -59,6 +78,7 @@ export type CycleFigureProps = {
 	callouts?: ReadonlyArray<CycleCallout>;
 	lettering?: { wide: number; narrow: number };
 	firingEstimated?: boolean;
+	rodEstimated?: boolean;
 };
 
 const START_FRACTION = 1 / 8;
@@ -368,6 +388,7 @@ export const CycleFigure = ({
 	callouts = [],
 	lettering = { wide: 1, narrow: 1 },
 	firingEstimated = false,
+	rodEstimated = false,
 }: CycleFigureProps) => {
 	const attach = (root: HTMLDivElement | null) => {
 		if (root === null) {
@@ -437,11 +458,7 @@ export const CycleFigure = ({
 				</div>
 			)}
 			<p className={styles.caption}>{sectionCaption(shape)}</p>
-			<p className={styles.caption}>
-				A schematic, not a factory drawing: bore, stroke, rod length and compression are the
-				published figures; valve gear, ports, injectors and turbos show the layout, not their exact
-				shape, size or timing.
-			</p>
+			<p className={styles.caption}>{schematicNote(shape, rodEstimated)}</p>
 			<div className={styles.plates}>
 				{shape.kind === "piston" ? (
 					<figure className={styles.plate}>

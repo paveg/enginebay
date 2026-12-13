@@ -13,7 +13,8 @@ export type BalloonsProps = {
 	unit: number;
 	lettering?: number;
 	span?: { x: number; width: number };
-	topFrom?: number;
+	up?: (at: readonly [number, number]) => boolean;
+	rightward?: boolean;
 };
 
 export const Balloons = ({
@@ -22,20 +23,21 @@ export const Balloons = ({
 	unit,
 	lettering = 1,
 	span = view,
-	topFrom = -Infinity,
+	up: above = ([, y]) => y < 0,
+	rightward = false,
 }: BalloonsProps) => {
 	const r = unit * 0.105 * lettering;
 	const top = view.y + r * 1.4;
 	const bottom = view.y + view.height - r * 1.4;
 	const sorted = pinned.toSorted((a, b) => a.at[0] - b.at[0]);
-	const above = ([x, y]: readonly [number, number]) => y < 0 && x >= topFrom;
 	const apart = r * 2.2;
 	const xs = new Map<number, number>();
 	for (const up of [true, false]) {
 		const mates = sorted.filter((p) => above(p.at) === up);
-		const wanted = mates.map(
-			(p, i) => (span.x + ((i + 0.5) * span.width) / mates.length + p.at[0]) / 2,
-		);
+		const wanted = mates.map((p, i) => {
+			const x = (span.x + ((i + 0.5) * span.width) / mates.length + p.at[0]) / 2;
+			return rightward ? Math.max(x, p.at[0]) : x;
+		});
 		const placed: Array<number> = [];
 		for (const x of wanted) {
 			placed.push(Math.max(x, (placed.at(-1) ?? -Infinity) + apart));

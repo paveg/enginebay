@@ -167,6 +167,19 @@ export type PistonDrawingProps = {
 	detail?: boolean;
 };
 
+const inside = (outline: ReadonlyArray<Point>, [x, y]: Point): boolean => {
+	const sides = outline.map((a, i) => {
+		const b = outline[(i + 1) % outline.length] ?? a;
+		return Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]));
+	});
+	return sides.every((d) => d >= 0) || sides.every((d) => d <= 0);
+};
+
+const under = (outline: ReadonlyArray<Point>, [x, y]: Point, top: number): boolean =>
+	Array.from({ length: 24 }, (_, k) => y + ((top - y) * k) / 23).some((ry) =>
+		inside(outline, [x, ry]),
+	);
+
 const viewBox = (v: View) => `${v.x} ${v.y} ${v.width} ${v.height}`;
 
 export const PistonDrawing = ({
@@ -195,7 +208,13 @@ export const PistonDrawing = ({
 	const p = first.pose;
 	const arrow = b * ARROW;
 	const bd = { x: f.boreDimX, from: -half, to: half };
-	const sd = { y: half + s.finDepth + b * 0.3, from: s.crownTravel.from, to: s.crownTravel.to };
+	const vee = f.acrossOutline.length > 0 && !opposed(shape.banks);
+	const side = vee ? -1 : 1;
+	const sd = {
+		y: side * (half + s.finDepth + b * 0.3),
+		from: s.crownTravel.from,
+		to: s.crownTravel.to,
+	};
 	const pins = [...new Set(shape.banks.map(bankPin))];
 	const zoom = f.detail;
 	const letter = b * 0.13 * lettering;
@@ -209,12 +228,19 @@ export const PistonDrawing = ({
 	const labels: ReadonlyArray<{ text: string; x: number; y: number; anchor: "start" | "middle" }> =
 		[
 			{ text: boreText, x: bd.x + arrow * 3, y: b * 0.045, anchor: "start" },
-			{
-				text: strokeText,
-				x: strokeMid,
-				y: sd.y + Math.max(b * 0.2, letter * 1.05),
-				anchor: "middle",
-			},
+			vee
+				? {
+						text: strokeText,
+						x: strokeMid,
+						y: sd.y - Math.max(b * 0.08, letter * 0.3),
+						anchor: "middle",
+					}
+				: {
+						text: strokeText,
+						x: strokeMid,
+						y: sd.y + Math.max(b * 0.2, letter * 1.05),
+						anchor: "middle",
+					},
 		];
 
 	const pinned: ReadonlyArray<Pinned> = detail
@@ -356,28 +382,29 @@ export const PistonDrawing = ({
 							d={`M${bd.x - arrow} ${bd.from + arrow * 2}L${bd.x} ${bd.from}L${bd.x + arrow} ${bd.from + arrow * 2}M${bd.x - arrow} ${bd.to - arrow * 2}L${bd.x} ${bd.to}L${bd.x + arrow} ${bd.to - arrow * 2}`}
 						/>
 						<path
-							d={`M${sd.from} ${half}V${sd.y + arrow * 2}M${sd.to} ${half}V${sd.y + arrow * 2}M${sd.from} ${sd.y}H${sd.to}`}
+							d={`M${sd.from} ${side * half}V${sd.y + side * arrow * 2}M${sd.to} ${side * half}V${sd.y + side * arrow * 2}M${sd.from} ${sd.y}H${sd.to}`}
 						/>
 						<path
 							d={`M${sd.from + arrow * 2} ${sd.y - arrow}L${sd.from} ${sd.y}L${sd.from + arrow * 2} ${sd.y + arrow}M${sd.to - arrow * 2} ${sd.y - arrow}L${sd.to} ${sd.y}L${sd.to - arrow * 2} ${sd.y + arrow}`}
 						/>
 					</g>
 					<circle className={styles.detailMark} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
-					<g className={drawing.dimensionText} fontSize={letter}>
+					<Balloons
+						pinned={pinned}
+						view={view}
+						span={opposed(shape.banks) ? f.view : f.own}
+						up={([x, y]) => y < 0 && !f.acrossOutline.some((o) => under(o, [x, y], view.y))}
+						rightward={shape.banks.length > 1}
+						unit={b}
+						lettering={lettering}
+					/>
+					<g className={`${drawing.dimensionText} ${drawing.knockout}`} fontSize={letter}>
 						{labels.map((l) => (
 							<text key={l.text} x={l.x} y={l.y} textAnchor={l.anchor}>
 								{l.text}
 							</text>
 						))}
 					</g>
-					<Balloons
-						pinned={pinned}
-						view={view}
-						span={opposed(shape.banks) ? f.view : f.own}
-						topFrom={Math.max(...f.across.map((v) => v.x + v.width))}
-						unit={b}
-						lettering={lettering}
-					/>
 				</>
 			)}
 		</svg>

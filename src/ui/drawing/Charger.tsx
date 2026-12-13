@@ -27,6 +27,7 @@ export const Charger = ({
 	const R = turbo.radius;
 	const pair = turbo.layout === "parallel" || turbo.layout === "sequential";
 	const other = second(turbo);
+	const reach = (R * 1.2) / Math.hypot(other.dx, other.dy);
 	return (
 		<g data-turbo={turbo.layout}>
 			{pair ? (
@@ -36,15 +37,6 @@ export const Charger = ({
 					d={voluteOutline(other.radius)}
 				/>
 			) : null}
-			{turbo.layout === "sequential" ? (
-				<g
-					className={drawing.part}
-					transform={`translate(${cx + other.dx * 0.5} ${cy + other.dy * 0.5})`}
-				>
-					<circle cx={0} cy={0} r={R * 0.2} />
-					<path d={`M${-R * 0.2} ${R * 0.2}L${R * 0.2} ${-R * 0.2}`} />
-				</g>
-			) : null}
 			<path className={drawing.part} d={feed} />
 			<path className={drawing.solid} transform={`translate(${cx} ${cy})`} d={voluteOutline(R)} />
 			{turbo.layout === "twin-scroll" ? (
@@ -53,6 +45,15 @@ export const Charger = ({
 					transform={`translate(${cx} ${cy})`}
 					d={`M${-R * 0.25} ${-R * 0.9}A${R * 0.86} ${R * 0.86} 0 0 0 ${-R * 0.86} ${R * 0.1}`}
 				/>
+			) : null}
+			{turbo.layout === "sequential" ? (
+				<g
+					className={drawing.part}
+					transform={`translate(${cx + other.dx * reach} ${cy + other.dy * reach})`}
+				>
+					<circle cx={0} cy={0} r={R * 0.2} />
+					<path d={`M${-R * 0.2} ${R * 0.2}L${R * 0.2} ${-R * 0.2}`} />
+				</g>
 			) : null}
 			<g data-impeller={bank} transform={impellerTransform(turbo, spinDeg)}>
 				<circle className={drawing.part} cx={0} cy={0} r={R * 0.5} />
