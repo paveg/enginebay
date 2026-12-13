@@ -437,6 +437,11 @@ export const CycleFigure = ({
 				</div>
 			)}
 			<p className={styles.caption}>{sectionCaption(shape)}</p>
+			<p className={styles.caption}>
+				A schematic, not a factory drawing: bore, stroke, rod length and compression are the
+				published figures; valve gear, ports, injectors and turbos show the layout, not their exact
+				shape, size or timing.
+			</p>
 			<div className={styles.plates}>
 				{shape.kind === "piston" ? (
 					<figure className={styles.plate}>
