@@ -29,14 +29,30 @@ export const Balloons = ({
 	const bottom = view.y + view.height - r * 1.4;
 	const sorted = pinned.toSorted((a, b) => a.at[0] - b.at[0]);
 	const above = ([x, y]: readonly [number, number]) => y < 0 && x >= topFrom;
+	const apart = r * 2.2;
+	const xs = new Map<number, number>();
+	for (const up of [true, false]) {
+		const mates = sorted.filter((p) => above(p.at) === up);
+		const wanted = mates.map(
+			(p, i) => (span.x + ((i + 0.5) * span.width) / mates.length + p.at[0]) / 2,
+		);
+		const placed: Array<number> = [];
+		for (const x of wanted) {
+			placed.push(Math.max(x, (placed.at(-1) ?? -Infinity) + apart));
+		}
+		let limit = view.x + view.width - r;
+		for (let i = placed.length - 1; i >= 0; i--) {
+			limit = Math.min(placed[i] ?? limit, limit);
+			placed[i] = limit;
+			limit -= apart;
+		}
+		mates.forEach((p, i) => xs.set(p.item, placed[i] ?? p.at[0]));
+	}
 	return sorted.map(({ item, at, follows, mark }) => {
 		const [ax, ay] = at;
 		const up = above(at);
 		const by = up ? top : bottom;
-		const mates = sorted.filter((p) => above(p.at) === up);
-		const i = mates.findIndex((p) => p.item === item);
-		const slot = span.x + ((i + 0.5) * span.width) / mates.length;
-		const bx = (slot + ax) / 2;
+		const bx = xs.get(item) ?? ax;
 		if (mark !== undefined) {
 			return (
 				<g key={item}>

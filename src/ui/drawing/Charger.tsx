@@ -8,7 +8,7 @@ const BLADES = [0, 60, 120, 180, 240, 300];
 const second = (turbo: Turbo) => {
 	const R = turbo.radius;
 	return turbo.layout === "sequential"
-		? { radius: R * 1.3, dx: R * 1.15, dy: R * 0.6 }
+		? { radius: R, dx: R * 1.3, dy: R * 0.65 }
 		: { radius: R, dx: R * 0.94, dy: R * 0.47 };
 };
 

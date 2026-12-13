@@ -191,12 +191,12 @@ const corners = (v: View): ReadonlyArray<Point> => [
 	[v.x + v.width, v.y + v.height],
 ];
 
-export const turn = ([x, y]: Point, deg: number): Point => {
+const turn = ([x, y]: Point, deg: number): Point => {
 	const t = (deg * Math.PI) / 180;
 	return [x * Math.cos(t) + y * Math.sin(t), -x * Math.sin(t) + y * Math.cos(t)];
 };
 
-export const turned = (v: View, deg: number): View => {
+const turned = (v: View, deg: number): View => {
 	const pts = corners(v).map((p) => turn(p, deg));
 	const xs = pts.map(([x]) => x);
 	const ys = pts.map(([, y]) => y);
@@ -246,7 +246,10 @@ export const pistonPose = (f: PistonFrame, deg: number, mirrored = false): Pisto
 			in: valveLift(deg, inlet.peak) * f.maxLift,
 			ex: valveLift(deg, exhaust.peak) * f.maxLift,
 		},
-		camDeg: { in: (deg - inlet.peak) / 2, ex: (deg - exhaust.peak) / 2 },
+		camDeg: {
+			in: ((mirrored ? 1 : -1) * (deg - inlet.peak)) / 2,
+			ex: ((mirrored ? 1 : -1) * (deg - exhaust.peak)) / 2,
+		},
 		fromTdcMm,
 		volumeCc: (area * (fromTdcMm + f.clearance)) / 1000,
 		moving: {
@@ -314,10 +317,10 @@ export type RotorFrame = {
 	shape: RotaryShape;
 	radius: number;
 	eccentricity: number;
-	ports: { in: Point; ex: Point };
+	ports: { in: Point; ex: readonly [Point, Point] };
 	plugs: readonly [Point, Point];
 	spark: Point;
-	exhaustOut: Point;
+	exhaustOut: readonly [Point, Point];
 	turbo: Turbo | null;
 	view: View;
 	still: Record<RotorSpot, Point>;
@@ -340,14 +343,17 @@ export const rotorFrame = (shape: RotaryShape): RotorFrame => {
 		eccentricity: eccentricityMm,
 		ports: {
 			in: onHousing(radiusMm, eccentricityMm, 122, 0.8),
-			ex: onHousing(radiusMm, eccentricityMm, 58, 0.8),
+			ex: [onHousing(radiusMm, eccentricityMm, 52, 1), onHousing(radiusMm, eccentricityMm, 64, 1)],
 		},
 		plugs: [
 			onHousing(radiusMm, eccentricityMm, 255, 1),
 			onHousing(radiusMm, eccentricityMm, 285, 1),
 		],
 		spark: onHousing(radiusMm, eccentricityMm, 270, 0.97),
-		exhaustOut: onHousing(radiusMm * WALL, eccentricityMm, 58, 1),
+		exhaustOut: [
+			onHousing(radiusMm * WALL, eccentricityMm, 52, 1),
+			onHousing(radiusMm * WALL, eccentricityMm, 64, 1),
+		],
 		turbo:
 			shape.turbo === undefined
 				? null

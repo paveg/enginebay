@@ -15,7 +15,6 @@ import {
 	tracePath,
 } from "../cycle/pose";
 import type { CycleShape, PistonShape, ReadoutKey, RotaryShape, RotorFrame } from "../cycle/pose";
-import { opposed } from "../lib/cylinders";
 import { formatRatio } from "../lib/engine";
 import { Button } from "./Button";
 import styles from "./CycleFigure.module.css";
@@ -33,7 +32,7 @@ const TURBO_NOTE = {
 	single: "",
 	"twin-scroll": "; the turbo's twin-scroll housing is split",
 	parallel: "; the second of the twin turbos is dashed",
-	sequential: "; the larger secondary turbo is dashed, behind its cut-in valve",
+	sequential: "; the secondary turbo is dashed, behind its cut-in valve",
 } as const;
 
 const sectionTitle = (shape: CycleShape): string => {
@@ -165,15 +164,17 @@ const RotorCycleDrawing = ({
 				</g>
 				<g className={styles.hidden}>
 					<ellipse cx={f.ports.in[0]} cy={f.ports.in[1]} rx={R * 0.16} ry={R * 0.07} />
-					<ellipse cx={f.ports.ex[0]} cy={f.ports.ex[1]} rx={R * 0.16} ry={R * 0.07} />
-					{f.turbo === null ? null : (
-						<path d={`M${f.ports.ex[0]} ${f.ports.ex[1]}L${f.exhaustOut[0]} ${f.exhaustOut[1]}`} />
-					)}
 				</g>
+				<path
+					className={drawing.part}
+					d={f.ports.ex
+						.map(([x, y], i) => `M${x} ${y}L${f.exhaustOut[i]?.[0]} ${f.exhaustOut[i]?.[1]}`)
+						.join("")}
+				/>
 				{f.turbo === null ? null : (
 					<Charger
 						turbo={f.turbo}
-						feed={`M${f.exhaustOut[0]} ${f.exhaustOut[1]}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
+						feed={`M${(f.exhaustOut[0][0] + f.exhaustOut[1][0]) / 2} ${(f.exhaustOut[0][1] + f.exhaustOut[1][1]) / 2}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
 						spinDeg={p.shaftDeg}
 						bank="0"
 					/>
@@ -422,7 +423,6 @@ export const CycleFigure = ({
 							callouts={callouts}
 							label={label}
 							startDeg={start}
-							turnDeg={opposed(shape.banks) ? 90 : 0}
 						/>
 					</div>
 				</>

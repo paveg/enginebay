@@ -17,7 +17,6 @@ import {
 	rotorFrame,
 	rotorPoseAt,
 	tracePath,
-	turn,
 	valveTransform,
 } from "./pose";
 import type { CycleShape, PistonPose, PistonShape, RotaryShape } from "./pose";
@@ -27,10 +26,9 @@ const START_FRACTION = 1 / 8;
 const KEY_STEP = 5;
 const FIRING_WINDOW = 18;
 const IDLE_WAIT_MS = 2000;
-const FIRE_FROM = 356;
-const FIRE_TO = 378;
-const INJECT_FROM = 25;
-const INJECT_TO = 160;
+const FIRE_FROM = 345;
+const FIRE_TO = 365;
+const INJECT = { direct: [25, 160], port: [560, 700] } as const;
 
 type Draw = (deg: number) => number;
 
@@ -59,7 +57,6 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 	const f = pistonFrame(shape);
 	const cranks = [...svg.querySelectorAll("[data-crank]")];
 	const lines = leaders(svg);
-	const turnDeg = Number(svg.dataset.turn ?? "0");
 	const banks = shape.banks.map((bank, i) => {
 		const one = (name: string, key = String(i)) => svg.querySelector(`[data-${name}="${key}"]`);
 		const charge = svg.querySelector<SVGElement>(`[data-charge="${i}"]`);
@@ -71,7 +68,10 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 			hatch: charge?.dataset.hatchId ?? "",
 			spark: one("spark"),
 			impeller: one("impeller"),
-			sprays: [...svg.querySelectorAll(`[data-spray="${i}"]`)],
+			sprays: [...svg.querySelectorAll<SVGElement>(`[data-spray="${i}"]`)].map((el) => ({
+				el,
+				kind: el.dataset.kind === "port" ? ("port" as const) : ("direct" as const),
+			})),
 			parts: f.valves.map((v) => ({
 				v,
 				valve: one("valve", `${i}-${v.key}`),
@@ -93,7 +93,8 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 			b.charge?.setAttribute("fill", `url(#${b.hatch}-h${p.stroke})`);
 			b.spark?.toggleAttribute("data-on", within(local, FIRE_FROM, FIRE_TO));
 			for (const spray of b.sprays) {
-				spray.toggleAttribute("data-on", within(local, INJECT_FROM, INJECT_TO));
+				const [from, to] = INJECT[spray.kind];
+				spray.el.toggleAttribute("data-on", within(local, from, to));
 			}
 			if (f.turbo !== null) {
 				b.impeller?.setAttribute("transform", impellerTransform(f.turbo, p.crankDeg));
@@ -111,8 +112,8 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 			crank.setAttribute("transform", `rotate(${-first.crankDeg})`);
 		}
 		follow(lines, {
-			rod: turn(first.moving.rod, turnDeg),
-			piston: turn(first.moving.piston, turnDeg),
+			rod: first.moving.rod,
+			piston: first.moving.piston,
 		});
 		return first.stroke;
 	};

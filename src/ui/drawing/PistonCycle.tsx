@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { PistonSpot, SectionSpot } from "../../engines";
 import { formatMm } from "../../lib/engine";
+import { opposed } from "../../lib/cylinders";
 import type { SectionBank } from "../../lib/cylinders";
 import type { Point } from "../../lib/rotary";
 import {
@@ -13,8 +14,6 @@ import {
 	followerPath,
 	pistonFrame,
 	rodPath,
-	turn,
-	turned,
 	valveTransform,
 } from "../../cycle/pose";
 import type { Injector, PistonFrame, PistonPose, PistonShape, Turbo, View } from "../../cycle/pose";
@@ -166,7 +165,6 @@ export type PistonDrawingProps = {
 	label: string;
 	startDeg: number;
 	detail?: boolean;
-	turnDeg?: 0 | 90;
 };
 
 const viewBox = (v: View) => `${v.x} ${v.y} ${v.width} ${v.height}`;
@@ -178,7 +176,6 @@ export const PistonDrawing = ({
 	label,
 	startDeg,
 	detail = false,
-	turnDeg = 0,
 }: PistonDrawingProps) => {
 	const id = useId();
 	const f = pistonFrame(shape, lettering);
@@ -202,39 +199,23 @@ export const PistonDrawing = ({
 	const pins = [...new Set(shape.banks.map(bankPin))];
 	const zoom = f.detail;
 	const letter = b * 0.13 * lettering;
-	const upright = turnDeg === 90;
-	const at = (pt: Point): Point => turn(pt, turnDeg);
 	const band = b * 0.105 * lettering * 2.8;
-	const drawn: View = upright
-		? ((v) => ({ ...v, width: v.width + letter * 2.6 }))(turned(f.view, turnDeg))
-		: f.view;
 	const view: View = detail
 		? { x: zoom.cx - zoom.r, y: zoom.cy - zoom.r, width: zoom.r * 2, height: zoom.r * 2 }
-		: { ...drawn, y: drawn.y - band, height: drawn.height + band * 2 };
+		: { ...f.view, y: f.view.y - band, height: f.view.height + band * 2 };
 	const boreText = `Ø ${formatMm(shape.boreMm)}`;
 	const strokeText = formatMm(shape.strokeMm);
 	const strokeMid = (sd.from + sd.to) / 2;
-	const mark = at([zoom.cx, zoom.cy]);
 	const labels: ReadonlyArray<{ text: string; x: number; y: number; anchor: "start" | "middle" }> =
-		upright
-			? [
-					{ text: boreText, x: 0, y: -(bd.x + arrow * 3), anchor: "middle" },
-					{
-						text: strokeText,
-						x: sd.y + arrow * 3,
-						y: -strokeMid + letter * 0.35,
-						anchor: "start",
-					},
-				]
-			: [
-					{ text: boreText, x: bd.x + arrow * 3, y: b * 0.045, anchor: "start" },
-					{
-						text: strokeText,
-						x: strokeMid,
-						y: sd.y + Math.max(b * 0.2, letter * 1.05),
-						anchor: "middle",
-					},
-				];
+		[
+			{ text: boreText, x: bd.x + arrow * 3, y: b * 0.045, anchor: "start" },
+			{
+				text: strokeText,
+				x: strokeMid,
+				y: sd.y + Math.max(b * 0.2, letter * 1.05),
+				anchor: "middle",
+			},
+		];
 
 	const pinned: ReadonlyArray<Pinned> = detail
 		? []
@@ -244,9 +225,9 @@ export const PistonDrawing = ({
 						return [];
 					}
 					const spotAt = spot === "rod" || spot === "piston" ? p.moving[spot] : f.still[spot];
-					return [{ item, at: at(spotAt), follows: MOVING.has(spot) ? spot : undefined }];
+					return [{ item, at: spotAt, follows: MOVING.has(spot) ? spot : undefined }];
 				}),
-				{ item: 0, at: at([zoom.cx, zoom.cy - zoom.r]), mark: "A" },
+				{ item: 0, at: [zoom.cx, zoom.cy - zoom.r], mark: "A" },
 			];
 	return (
 		<svg
@@ -256,7 +237,6 @@ export const PistonDrawing = ({
 			aria-label={detail ? undefined : label}
 			aria-hidden={detail ? "true" : undefined}
 			data-drawing=""
-			data-turn={upright ? turnDeg : undefined}
 		>
 			<Hatches id={id} unit={b} />
 			{detail ? (
@@ -264,10 +244,7 @@ export const PistonDrawing = ({
 					<circle cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
 				</clipPath>
 			) : null}
-			<g
-				clipPath={detail ? `url(#${id}-clip)` : undefined}
-				transform={upright ? `rotate(${-turnDeg})` : undefined}
-			>
+			<g clipPath={detail ? `url(#${id}-clip)` : undefined}>
 				{placed.map((at) => (
 					<Bank key={at.i} at={at}>
 						<g className={drawing.centre}>
@@ -371,7 +348,7 @@ export const PistonDrawing = ({
 				<circle className={drawing.part} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
 			) : (
 				<>
-					<g className={drawing.dimension} transform={upright ? `rotate(${-turnDeg})` : undefined}>
+					<g className={drawing.dimension}>
 						<path
 							d={`M${s.head.to} ${bd.from}H${bd.x + arrow * 2}M${s.head.to} ${bd.to}H${bd.x + arrow * 2}M${bd.x} ${bd.from}V${bd.to}`}
 						/>
@@ -385,7 +362,7 @@ export const PistonDrawing = ({
 							d={`M${sd.from + arrow * 2} ${sd.y - arrow}L${sd.from} ${sd.y}L${sd.from + arrow * 2} ${sd.y + arrow}M${sd.to - arrow * 2} ${sd.y - arrow}L${sd.to} ${sd.y}L${sd.to - arrow * 2} ${sd.y + arrow}`}
 						/>
 					</g>
-					<circle className={styles.detailMark} cx={mark[0]} cy={mark[1]} r={zoom.r} />
+					<circle className={styles.detailMark} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
 					<g className={drawing.dimensionText} fontSize={letter}>
 						{labels.map((l) => (
 							<text key={l.text} x={l.x} y={l.y} textAnchor={l.anchor}>
@@ -396,8 +373,8 @@ export const PistonDrawing = ({
 					<Balloons
 						pinned={pinned}
 						view={view}
-						span={upright ? view : f.own}
-						topFrom={upright ? undefined : Math.max(...f.across.map((v) => v.x + v.width))}
+						span={opposed(shape.banks) ? f.view : f.own}
+						topFrom={Math.max(...f.across.map((v) => v.x + v.width))}
 						unit={b}
 						lettering={lettering}
 					/>

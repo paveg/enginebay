@@ -25,7 +25,7 @@ const phoneLettering = (e: PistonEngine): number =>
 	PHONE_LETTERING *
 	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
 
-const UPRIGHT_LETTERING = 2;
+const OPPOSED_PHONE_LETTERING = 4;
 const OPPOSED_WIDE_LETTERING = 1.35;
 
 const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
@@ -50,7 +50,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 			callouts={pins}
 			lettering={{
 				wide: opposed(banks) ? OPPOSED_WIDE_LETTERING : 1,
-				narrow: opposed(banks) ? UPRIGHT_LETTERING : phoneLettering(engine),
+				narrow: opposed(banks) ? OPPOSED_PHONE_LETTERING : phoneLettering(engine),
 			}}
 			firingEstimated={engine.estimated.includes("firingOrder")}
 			label={`Section through ${banks.length === 2 ? `cylinders 1 and ${banks[1]?.n}` : "cylinder 1"}, bore ${formatMm(engine.boreMm)} mm and stroke ${formatMm(engine.strokeMm)} mm, turning through intake, compression, power and exhaust`}
