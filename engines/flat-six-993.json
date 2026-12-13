@@ -8,6 +8,7 @@
 	"cylinders": 6,
 	"valvesPerCylinder": 2,
 	"follower": "rocker",
+	"camsPerHead": 1,
 	"injection": "port",
 	"plugsPerCylinder": 2,
 	"boreMm": 100,

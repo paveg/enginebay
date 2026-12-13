@@ -136,6 +136,7 @@ describe("engine definitions (engines/*.json)", () => {
 		["a bank angle on a flat engine", { bankAngleDeg: 72 }, "bankAngleDeg"],
 		["a turbo engine with no turbo layout", { induction: "turbo" }, "turbo (single"],
 		["a turbo layout on an aspirated engine", { turbo: "sequential" }, "turbo (single"],
+		["one cam per head on bucket followers", { follower: "bucket" }, "through rockers"],
 
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
@@ -165,6 +166,13 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(() =>
 			parseEngines([{ file: `engines/${valid?.slug}.json`, data: { ...valid, ...change } }]),
 		).toThrow(words);
+	});
+
+	it("E20 gives the 993 one cam per head through rockers and every other piston engine two", () => {
+		const cams = engines.flatMap((e) =>
+			e.layout === "rotary" ? [] : [`${e.slug} ${e.camsPerHead}`],
+		);
+		expect(cams.filter((c) => c.endsWith(" 1"))).toEqual(["flat-six-993 1"]);
 	});
 
 	it("E19 accepts every turbo layout on a turbo engine", () => {

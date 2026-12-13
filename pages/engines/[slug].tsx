@@ -40,6 +40,7 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 				compression: engine.compression,
 				cooling: engine.cooling,
 				follower: engine.follower,
+				camsPerHead: engine.camsPerHead,
 				firingOrder: engine.firingOrder,
 				banks,
 				injection: engine.injection,

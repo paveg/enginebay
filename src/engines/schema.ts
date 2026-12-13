@@ -106,6 +106,7 @@ const pistonEngine = strictObject({
 	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
 	valvesPerCylinder: picklist([2, 4]),
 	follower: picklist(["bucket", "rocker"]),
+	camsPerHead: optional(picklist([1, 2]), 2),
 	valveLift: optional(picklist(["fixed", "switched"]), "fixed"),
 	injection: picklist(["port", "direct", "dual"]),
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
@@ -129,6 +130,10 @@ export const engineSchema = pipe(
 	check(
 		(e) => e.layout === "rotary" || isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
+	),
+	check(
+		(e) => e.layout === "rotary" || e.camsPerHead === 2 || e.follower === "rocker",
+		"one cam per head reaches both valves only through rockers: set follower to rocker",
 	),
 	check(
 		(e) => e.layout === "rotary" || (e.layout === "v") === (e.bankAngleDeg !== undefined),

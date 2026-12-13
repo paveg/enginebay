@@ -69,6 +69,7 @@ const GalleryPage = () => {
 						compression: 8.5,
 						cooling: "water",
 						follower: "bucket",
+						camsPerHead: 2,
 						firingOrder: [1, 5, 3, 6, 2, 4],
 						banks: [{ n: 1, axisDeg: 0, offsetDeg: 0 }],
 						injection: "port",
