@@ -6,23 +6,24 @@ import type { SectionBank } from "../../lib/cylinders";
 import type { Point } from "../../lib/rotary";
 import {
 	bankPin,
+	bankPose,
+	bankTransform,
 	camOutline,
 	camTransform,
 	followerPath,
-	impellerTransform,
 	pistonFrame,
-	pistonPose,
 	rodPath,
 	turn,
 	turned,
 	valveTransform,
-	voluteOutline,
 } from "../../cycle/pose";
 import type { Injector, PistonFrame, PistonPose, PistonShape, Turbo, View } from "../../cycle/pose";
 import styles from "../CycleFigure.module.css";
 import drawing from "../SectionDrawing.module.css";
 import { Balloons } from "./Balloons";
+import type { Pinned } from "./Balloons";
 import { Block } from "./Block";
+import { Charger } from "./Charger";
 import { Hatches, Ring, sparkPath } from "./cycleParts";
 
 export type CycleCallout = { item: number; spot: SectionSpot };
@@ -37,7 +38,7 @@ const pistonSpot = (spot: SectionSpot): spot is PistonSpot =>
 type Placed = { bank: SectionBank; i: number; pose: PistonPose };
 
 const Bank = ({ at, children }: { at: Placed; children: ReactNode }) => (
-	<g data-bank={at.i} transform={at.bank.axisDeg === 0 ? undefined : `rotate(${-at.bank.axisDeg})`}>
+	<g data-bank={at.i} transform={bankTransform(at.bank, at.i)}>
 		{children}
 	</g>
 );
@@ -150,46 +151,12 @@ const Nozzle = ({ injector, b, bank }: { injector: Injector; b: number; bank: nu
 	</g>
 );
 
-const Charger = ({ turbo, f, at }: { turbo: Turbo; f: PistonFrame; at: Placed }) => {
+const chargerFeed = (f: PistonFrame, turbo: Turbo): string => {
 	const b = f.bore;
 	const [cx, cy] = turbo.centre;
 	const headH = b / 2 + f.s.finDepth * 0.7;
 	const R = turbo.radius;
-	return (
-		<g>
-			{turbo.pair ? (
-				<path
-					className={styles.hidden}
-					transform={`translate(${cx + b * 0.16} ${cy + b * 0.08})`}
-					d={voluteOutline(R)}
-				/>
-			) : null}
-			<path
-				className={drawing.part}
-				d={`M${f.s.head.from + b * 0.2} ${headH}V${cy + b * 0.06}H${cx - R * 0.95}M${f.s.head.from + b * 0.3} ${headH}V${cy - b * 0.06}H${cx - R * 0.95}`}
-			/>
-			<path className={drawing.solid} transform={`translate(${cx} ${cy})`} d={voluteOutline(R)} />
-			{turbo.scrolls === 2 ? (
-				<path
-					className={drawing.part}
-					transform={`translate(${cx} ${cy})`}
-					d={`M${-R * 0.25} ${-R * 0.9}A${R * 0.86} ${R * 0.86} 0 0 0 ${-R * 0.86} ${R * 0.1}`}
-				/>
-			) : null}
-			<g data-impeller={at.i} transform={impellerTransform(turbo, at.pose)}>
-				<circle className={drawing.part} cx={0} cy={0} r={R * 0.5} />
-				<path
-					className={drawing.part}
-					d={[0, 60, 120, 180, 240, 300]
-						.map((a) => {
-							const t = (a * Math.PI) / 180;
-							return `M${R * 0.12 * Math.cos(t)} ${R * 0.12 * Math.sin(t)}Q${R * 0.38 * Math.cos(t + 0.5)} ${R * 0.38 * Math.sin(t + 0.5)} ${R * 0.5 * Math.cos(t + 0.2)} ${R * 0.5 * Math.sin(t + 0.2)}`;
-						})
-						.join("")}
-				/>
-			</g>
-		</g>
-	);
+	return `M${f.s.head.from + b * 0.2} ${headH}V${cy + b * 0.06}H${cx - R * 0.95}M${f.s.head.from + b * 0.3} ${headH}V${cy - b * 0.06}H${cx - R * 0.95}`;
 };
 
 export type PistonDrawingProps = {
@@ -222,7 +189,7 @@ export const PistonDrawing = ({
 	const placed: ReadonlyArray<Placed> = shape.banks.map((bank, i) => ({
 		bank,
 		i,
-		pose: pistonPose(f, startDeg - bank.offsetDeg),
+		pose: bankPose(f, bank, i, startDeg),
 	}));
 	const first = placed[0];
 	if (first === undefined) {
@@ -237,12 +204,13 @@ export const PistonDrawing = ({
 	const letter = b * 0.13 * lettering;
 	const upright = turnDeg === 90;
 	const at = (pt: Point): Point => turn(pt, turnDeg);
+	const band = shape.banks.length > 1 ? b * 0.105 * lettering * 2.8 : 0;
+	const drawn: View = upright
+		? ((v) => ({ ...v, width: v.width + letter * 2.6 }))(turned(f.view, turnDeg))
+		: f.view;
 	const view: View = detail
 		? { x: zoom.cx - zoom.r, y: zoom.cy - zoom.r, width: zoom.r * 2, height: zoom.r * 2 }
-		: upright
-			? ((v) => ({ ...v, width: v.width + letter * 2.6 }))(turned(f.view, turnDeg))
-			: f.view;
-	const corner = at([zoom.cx + zoom.r * 0.74, zoom.cy + (upright ? 1 : -1) * zoom.r * 0.74]);
+		: { ...drawn, y: drawn.y - band, height: drawn.height + band * 2 };
 	const boreText = `Ø ${formatMm(shape.boreMm)}`;
 	const strokeText = formatMm(shape.strokeMm);
 	const strokeMid = (sd.from + sd.to) / 2;
@@ -257,23 +225,24 @@ export const PistonDrawing = ({
 						y: -strokeMid + letter * 0.35,
 						anchor: "start",
 					},
-					{ text: "A", x: corner[0], y: corner[1], anchor: "start" },
 				]
 			: [
 					{ text: boreText, x: bd.x + arrow * 3, y: b * 0.045, anchor: "start" },
 					{ text: strokeText, x: strokeMid, y: sd.y + b * 0.2, anchor: "middle" },
-					{ text: "A", x: corner[0], y: corner[1], anchor: "start" },
 				];
 
-	const pinned = detail
+	const pinned: ReadonlyArray<Pinned> = detail
 		? []
-		: callouts.flatMap(({ item, spot }) => {
-				if (!pistonSpot(spot)) {
-					return [];
-				}
-				const spotAt = spot === "rod" || spot === "piston" ? p.moving[spot] : f.still[spot];
-				return [{ item, at: at(spotAt), follows: MOVING.has(spot) ? spot : undefined }];
-			});
+		: [
+				...callouts.flatMap(({ item, spot }) => {
+					if (!pistonSpot(spot)) {
+						return [];
+					}
+					const spotAt = spot === "rod" || spot === "piston" ? p.moving[spot] : f.still[spot];
+					return [{ item, at: at(spotAt), follows: MOVING.has(spot) ? spot : undefined }];
+				}),
+				{ item: 0, at: at([zoom.cx, zoom.cy - zoom.r]), mark: "A" },
+			];
 	return (
 		<svg
 			className={drawing.drawing}
@@ -382,7 +351,14 @@ export const PistonDrawing = ({
 								/>
 							))}
 						</g>
-						{f.turbo === null ? null : <Charger turbo={f.turbo} f={f} at={at} />}
+						{f.turbo === null ? null : (
+							<Charger
+								turbo={f.turbo}
+								feed={chargerFeed(f, f.turbo)}
+								spinDeg={at.pose.crankDeg}
+								bank={String(at.i)}
+							/>
+						)}
 					</Bank>
 				))}
 			</g>

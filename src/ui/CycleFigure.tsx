@@ -21,6 +21,7 @@ import { Button } from "./Button";
 import styles from "./CycleFigure.module.css";
 import drawing from "./SectionDrawing.module.css";
 import { Balloons } from "./drawing/Balloons";
+import { Charger } from "./drawing/Charger";
 import { PistonDrawing, Plug } from "./drawing/PistonCycle";
 import type { CycleCallout } from "./drawing/PistonCycle";
 import { Hatches, sparkPath } from "./drawing/cycleParts";
@@ -28,7 +29,14 @@ import { flankControl } from "./drawing/flank";
 
 export type { CycleCallout } from "./drawing/PistonCycle";
 
-const sectionCaption = (shape: CycleShape): string => {
+const TURBO_NOTE = {
+	single: "",
+	"twin-scroll": "; the turbo's twin-scroll housing is split",
+	parallel: "; the second of the twin turbos is dashed",
+	sequential: "; the larger secondary turbo is dashed, behind its cut-in valve",
+} as const;
+
+const sectionTitle = (shape: CycleShape): string => {
 	if (shape.kind === "rotary") {
 		return "Section through rotor 1; the hatched chamber is face 1A";
 	}
@@ -42,6 +50,9 @@ const sectionCaption = (shape: CycleShape): string => {
 			: `${across.axisDeg}° apart on one crank pin`;
 	return `Section through cylinders 1 and ${across.n}, ${how}`;
 };
+
+const sectionCaption = (shape: CycleShape): string =>
+	`${sectionTitle(shape)}${shape.kind === "piston" && shape.valveLift === "switched" ? "; the switched high-lift cam lobes are dashed" : ""}${shape.turbo === undefined ? "" : TURBO_NOTE[shape.turbo]}`;
 
 export type CycleFigureProps = {
 	shape: CycleShape;
@@ -156,6 +167,14 @@ const RotorCycleDrawing = ({
 					<ellipse cx={f.ports.in[0]} cy={f.ports.in[1]} rx={R * 0.16} ry={R * 0.07} />
 					<ellipse cx={f.ports.ex[0]} cy={f.ports.ex[1]} rx={R * 0.16} ry={R * 0.07} />
 				</g>
+				{f.turbo === null ? null : (
+					<Charger
+						turbo={f.turbo}
+						feed={`M${f.ports.ex[0]} ${f.ports.ex[1]}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
+						spinDeg={p.shaftDeg}
+						bank="0"
+					/>
+				)}
 				<circle className={drawing.solid} cx={0} cy={0} r={R * 0.16} />
 				<path
 					className={styles.pointer}
@@ -324,8 +343,7 @@ const detailCaption = (shape: PistonShape): string => {
 		dual: "injectors in the port and the chamber",
 	}[shape.injection];
 	const plugs = shape.plugs === 2 ? "two plugs" : "plug";
-	const lift = shape.valveLift === "switched" ? ", high-lift lobe dashed" : "";
-	return `Detail A, enlarged: chamber, ${plugs}, ${fuel}${lift}`;
+	return `Detail A, enlarged: chamber, ${plugs}, ${fuel}`;
 };
 
 const readouts = (shape: CycleShape): ReadonlyArray<{ key: ReadoutKey; label: string }> =>

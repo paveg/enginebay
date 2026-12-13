@@ -11,7 +11,7 @@ import {
 	impellerTransform,
 	indicatorTable,
 	pistonFrame,
-	pistonPose,
+	bankPose,
 	readoutAt,
 	rodPath,
 	rotorFrame,
@@ -82,9 +82,9 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 	});
 	return (deg) => {
 		let first: PistonPose | null = null;
-		for (const b of banks) {
+		for (const [i, b] of banks.entries()) {
 			const local = deg - b.bank.offsetDeg;
-			const p = pistonPose(f, local);
+			const p = bankPose(f, b.bank, i, deg);
 			first ??= p;
 			b.rod?.setAttribute("d", rodPath(f.bore, p.crankPin, p.pinX));
 			b.piston?.setAttribute("transform", `translate(${p.pinX} 0)`);
@@ -96,7 +96,7 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 				spray.toggleAttribute("data-on", within(local, INJECT_FROM, INJECT_TO));
 			}
 			if (f.turbo !== null) {
-				b.impeller?.setAttribute("transform", impellerTransform(f.turbo, p));
+				b.impeller?.setAttribute("transform", impellerTransform(f.turbo, p.crankDeg));
 			}
 			for (const { v, valve, follower, cam } of b.parts) {
 				valve?.setAttribute("transform", valveTransform(p.lift[v.key]));
@@ -124,6 +124,7 @@ const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
 	const shaft = svg.querySelector("[data-shaft]");
 	const charge = svg.querySelector<SVGElement>("[data-charge]");
 	const hatch = charge?.dataset.hatchId ?? "";
+	const impeller = svg.querySelector("[data-impeller]");
 	const lines = leaders(svg);
 	return (deg) => {
 		const p = rotorPoseAt(f, deg);
@@ -132,6 +133,9 @@ const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
 			`translate(${p.centre[0]} ${p.centre[1]}) rotate(${-p.turnDeg})`,
 		);
 		shaft?.setAttribute("transform", `rotate(${-p.shaftDeg})`);
+		if (f.turbo !== null) {
+			impeller?.setAttribute("transform", impellerTransform(f.turbo, p.shaftDeg));
+		}
 		charge?.setAttribute("d", p.chamber);
 		charge?.setAttribute("fill", `url(#${hatch}-h${p.stroke})`);
 		follow(lines, p.moving);

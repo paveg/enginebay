@@ -25,7 +25,7 @@ const phoneLettering = (e: PistonEngine): number =>
 	PHONE_LETTERING *
 	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
 
-const UPRIGHT_LETTERING = 1.25;
+const UPRIGHT_LETTERING = 2;
 const OPPOSED_WIDE_LETTERING = 1.35;
 
 const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
@@ -67,6 +67,7 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 			widthMm: engine.rotorWidthMm,
 			rotors: engine.rotors,
 			compression: engine.compression,
+			turbo: engine.turbo,
 		}}
 		callouts={pins}
 		lettering={{ wide: 1.6, narrow: 1.6 }}

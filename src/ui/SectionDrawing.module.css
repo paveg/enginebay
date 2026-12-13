@@ -54,11 +54,13 @@
 }
 
 .dimensionText,
-.balloonText {
+.balloonText,
+.markText {
 	font-family: var(--font-mono);
 }
 
-.dimensionText {
+.dimensionText,
+.markText {
 	fill: var(--color-dimension);
 }
 

@@ -30,7 +30,7 @@ export type PistonShape = {
 	banks: ReadonlyArray<SectionBank>;
 	injection: "port" | "direct" | "dual";
 	plugs: 1 | 2;
-	turbo?: "single" | "twin-scroll" | "parallel" | "sequential" | undefined;
+	turbo?: TurboLayout | undefined;
 	valveLift: "fixed" | "switched";
 };
 
@@ -41,6 +41,7 @@ export type RotaryShape = {
 	widthMm: number;
 	rotors: number;
 	compression: number;
+	turbo?: TurboLayout | undefined;
 };
 
 export type CycleShape = PistonShape | RotaryShape;
@@ -64,7 +65,9 @@ export type ValveFrame = {
 
 export type Injector = { kind: "port" | "direct"; tip: Point; angleDeg: number };
 
-export type Turbo = { centre: Point; radius: number; pair: boolean; scrolls: 1 | 2 };
+export type TurboLayout = "single" | "twin-scroll" | "parallel" | "sequential";
+
+export type Turbo = { centre: Point; radius: number; layout: TurboLayout };
 
 export type Circle = { cx: number; cy: number; r: number };
 
@@ -138,20 +141,16 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const turbo: Turbo | null =
 		shape.turbo === undefined
 			? null
-			: {
-					centre: [headFrom + b * 0.62, headH + b * 0.3],
-					radius: b * 0.17,
-					pair: shape.turbo === "parallel" || shape.turbo === "sequential",
-					scrolls: shape.turbo === "twin-scroll" ? 2 : 1,
-				};
+			: { centre: [headFrom + b * 0.62, headH + b * 0.3], radius: b * 0.17, layout: shape.turbo };
 	const reach = tipX + b * 0.13 + camRadius * 2 + maxLift;
+	const mirroredHeight = rise * 2 + b * (turbo === null ? 0.2 : 0.6);
 	const across = shape.banks.slice(1).map((bank) =>
 		turned(
 			{
 				x: s.cylinder.from,
-				y: -(rise + b * 0.1),
+				y: rise + b * 0.1 - mirroredHeight,
 				width: reach - s.cylinder.from,
-				height: rise * 2 + b * (turbo === null ? 0.2 : 0.6),
+				height: mirroredHeight,
 			},
 			bank.axisDeg,
 		),
@@ -228,15 +227,16 @@ export type PistonPose = {
 	moving: { rod: Point; piston: Point };
 };
 
-export const pistonPose = (f: PistonFrame, deg: number): PistonPose => {
+export const pistonPose = (f: PistonFrame, deg: number, mirrored = false): PistonPose => {
 	const { boreMm, strokeMm, rodMm } = f.shape;
-	const s = sectionLayout(boreMm, strokeMm, rodMm, (deg * Math.PI) / 180);
+	const crank = mirrored ? -deg : deg;
+	const s = sectionLayout(boreMm, strokeMm, rodMm, (crank * Math.PI) / 180);
 	const [inlet, exhaust] = f.valves;
 	const fromTdcMm = s.crownTravel.to - s.crownX;
 	const area = (Math.PI * boreMm * boreMm) / 4;
 	return {
 		stroke: strokeAt(deg, PISTON_CYCLE_DEG),
-		crankDeg: ((deg % 360) + 360) % 360,
+		crankDeg: ((crank % 360) + 360) % 360,
 		pinX: s.pinX,
 		crownX: s.crownX,
 		crankPin: [s.crankPin.x, s.crankPin.y],
@@ -265,13 +265,19 @@ export const camOutline = (f: PistonFrame, v: ValveFrame, lobeScale = 1): string
 	return `${pts.join("")}Z`;
 };
 
+export const bankPose = (f: PistonFrame, bank: SectionBank, i: number, deg: number): PistonPose =>
+	pistonPose(f, deg - bank.offsetDeg, i > 0);
+
+export const bankTransform = (bank: SectionBank, i: number): string | undefined =>
+	i === 0 ? undefined : `rotate(${-bank.axisDeg}) scale(1 -1)`;
+
 export const bankPin = (bank: SectionBank): number =>
 	(((bank.axisDeg - bank.offsetDeg) % 360) + 360) % 360;
 
 const IMPELLER_TURNS_PER_CRANK_TURN = 3;
 
-export const impellerTransform = (turbo: Turbo, pose: PistonPose): string =>
-	`translate(${turbo.centre[0]} ${turbo.centre[1]}) rotate(${-pose.crankDeg * IMPELLER_TURNS_PER_CRANK_TURN})`;
+export const impellerTransform = (turbo: Turbo, shaftDeg: number): string =>
+	`translate(${turbo.centre[0]} ${turbo.centre[1]}) rotate(${-shaftDeg * IMPELLER_TURNS_PER_CRANK_TURN})`;
 
 export const voluteOutline = (radius: number): string => {
 	const pts: Array<string> = [];
@@ -309,6 +315,7 @@ export type RotorFrame = {
 	ports: { in: Point; ex: Point };
 	plugs: readonly [Point, Point];
 	spark: Point;
+	turbo: Turbo | null;
 	view: View;
 	still: Record<RotorSpot, Point>;
 	recessCc: number;
@@ -337,6 +344,14 @@ export const rotorFrame = (shape: RotaryShape): RotorFrame => {
 			onHousing(radiusMm, eccentricityMm, 285, 1),
 		],
 		spark: onHousing(radiusMm, eccentricityMm, 270, 0.97),
+		turbo:
+			shape.turbo === undefined
+				? null
+				: {
+						centre: [radiusMm * 1.1, -radiusMm * 1.45],
+						radius: radiusMm * 0.2,
+						layout: shape.turbo,
+					},
 		view: {
 			x: -reach,
 			y: -reach - radiusMm * 0.35,
