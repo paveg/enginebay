@@ -13,17 +13,27 @@ export type BalloonsProps = {
 	unit: number;
 	lettering?: number;
 	span?: { x: number; width: number };
+	topFrom?: number;
 };
 
-export const Balloons = ({ pinned, view, unit, lettering = 1, span = view }: BalloonsProps) => {
+export const Balloons = ({
+	pinned,
+	view,
+	unit,
+	lettering = 1,
+	span = view,
+	topFrom = -Infinity,
+}: BalloonsProps) => {
 	const r = unit * 0.105 * lettering;
 	const top = view.y + r * 1.4;
 	const bottom = view.y + view.height - r * 1.4;
 	const sorted = pinned.toSorted((a, b) => a.at[0] - b.at[0]);
-	const row = (ay: number) => sorted.filter((p) => p.at[1] < 0 === ay < 0);
-	return sorted.map(({ item, at: [ax, ay], follows, mark }) => {
-		const by = ay < 0 ? top : bottom;
-		const mates = row(ay);
+	const above = ([x, y]: readonly [number, number]) => y < 0 && x >= topFrom;
+	return sorted.map(({ item, at, follows, mark }) => {
+		const [ax, ay] = at;
+		const up = above(at);
+		const by = up ? top : bottom;
+		const mates = sorted.filter((p) => above(p.at) === up);
 		const i = mates.findIndex((p) => p.item === item);
 		const slot = span.x + ((i + 0.5) * span.width) / mates.length;
 		const bx = (slot + ax) / 2;
@@ -32,7 +42,7 @@ export const Balloons = ({ pinned, view, unit, lettering = 1, span = view }: Bal
 				<g key={item}>
 					<path
 						className={styles.leader}
-						d={`M${bx} ${by + (ay < 0 ? r * 0.7 : -r * 0.7)}L${ax} ${ay}`}
+						d={`M${bx} ${by + (up ? r * 0.7 : -r * 0.7)}L${ax} ${ay}`}
 					/>
 					<text
 						className={styles.markText}
@@ -50,9 +60,9 @@ export const Balloons = ({ pinned, view, unit, lettering = 1, span = view }: Bal
 			<g key={item}>
 				<path
 					className={styles.leader}
-					d={`M${bx} ${by + (ay < 0 ? r : -r)}L${ax} ${ay}`}
+					d={`M${bx} ${by + (up ? r : -r)}L${ax} ${ay}`}
 					data-follows={follows}
-					data-from={follows === undefined ? undefined : `${bx} ${by + (ay < 0 ? r : -r)}`}
+					data-from={follows === undefined ? undefined : `${bx} ${by + (up ? r : -r)}`}
 				/>
 				<circle className={styles.balloon} cx={bx} cy={by} r={r} />
 				<text

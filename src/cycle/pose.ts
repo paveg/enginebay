@@ -86,6 +86,7 @@ export type PistonFrame = {
 	boreDimX: number;
 	view: View;
 	own: View;
+	across: ReadonlyArray<View>;
 	still: Record<PistonSpot, Point>;
 };
 
@@ -170,6 +171,7 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 		boreDimX,
 		view: across.reduce(union, own),
 		own,
+		across,
 		still: {
 			case: [-s.caseHalf * 0.5, -b * 0.9],
 			crank: [0, b * 0.24],
@@ -315,6 +317,7 @@ export type RotorFrame = {
 	ports: { in: Point; ex: Point };
 	plugs: readonly [Point, Point];
 	spark: Point;
+	exhaustOut: Point;
 	turbo: Turbo | null;
 	view: View;
 	still: Record<RotorSpot, Point>;
@@ -344,6 +347,7 @@ export const rotorFrame = (shape: RotaryShape): RotorFrame => {
 			onHousing(radiusMm, eccentricityMm, 285, 1),
 		],
 		spark: onHousing(radiusMm, eccentricityMm, 270, 0.97),
+		exhaustOut: onHousing(radiusMm * WALL, eccentricityMm, 58, 1),
 		turbo:
 			shape.turbo === undefined
 				? null

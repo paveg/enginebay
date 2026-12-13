@@ -166,11 +166,14 @@ const RotorCycleDrawing = ({
 				<g className={styles.hidden}>
 					<ellipse cx={f.ports.in[0]} cy={f.ports.in[1]} rx={R * 0.16} ry={R * 0.07} />
 					<ellipse cx={f.ports.ex[0]} cy={f.ports.ex[1]} rx={R * 0.16} ry={R * 0.07} />
+					{f.turbo === null ? null : (
+						<path d={`M${f.ports.ex[0]} ${f.ports.ex[1]}L${f.exhaustOut[0]} ${f.exhaustOut[1]}`} />
+					)}
 				</g>
 				{f.turbo === null ? null : (
 					<Charger
 						turbo={f.turbo}
-						feed={`M${f.ports.ex[0]} ${f.ports.ex[1]}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
+						feed={`M${f.exhaustOut[0]} ${f.exhaustOut[1]}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
 						spinDeg={p.shaftDeg}
 						bank="0"
 					/>
@@ -191,15 +194,12 @@ const RotorCycleDrawing = ({
 			) : (
 				<>
 					<circle className={styles.detailMark} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
-					<text
-						className={drawing.dimensionText}
-						fontSize={R * 0.13 * lettering}
-						x={zoom.cx + zoom.r * 0.8}
-						y={zoom.cy + zoom.r * 0.95}
-					>
-						A
-					</text>
-					<Balloons pinned={pinned} view={f.view} unit={R} lettering={lettering} />
+					<Balloons
+						pinned={[...pinned, { item: 0, at: [zoom.cx, zoom.cy + zoom.r], mark: "A" }]}
+						view={f.view}
+						unit={R}
+						lettering={lettering}
+					/>
 				</>
 			)}
 		</svg>

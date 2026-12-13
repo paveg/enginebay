@@ -204,7 +204,7 @@ export const PistonDrawing = ({
 	const letter = b * 0.13 * lettering;
 	const upright = turnDeg === 90;
 	const at = (pt: Point): Point => turn(pt, turnDeg);
-	const band = shape.banks.length > 1 ? b * 0.105 * lettering * 2.8 : 0;
+	const band = b * 0.105 * lettering * 2.8;
 	const drawn: View = upright
 		? ((v) => ({ ...v, width: v.width + letter * 2.6 }))(turned(f.view, turnDeg))
 		: f.view;
@@ -228,7 +228,12 @@ export const PistonDrawing = ({
 				]
 			: [
 					{ text: boreText, x: bd.x + arrow * 3, y: b * 0.045, anchor: "start" },
-					{ text: strokeText, x: strokeMid, y: sd.y + b * 0.2, anchor: "middle" },
+					{
+						text: strokeText,
+						x: strokeMid,
+						y: sd.y + Math.max(b * 0.2, letter * 1.05),
+						anchor: "middle",
+					},
 				];
 
 	const pinned: ReadonlyArray<Pinned> = detail
@@ -392,6 +397,7 @@ export const PistonDrawing = ({
 						pinned={pinned}
 						view={view}
 						span={upright ? view : f.own}
+						topFrom={upright ? undefined : Math.max(...f.across.map((v) => v.x + v.width))}
 						unit={b}
 						lettering={lettering}
 					/>
