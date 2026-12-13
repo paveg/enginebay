@@ -137,9 +137,18 @@ const stageProblems = async (page: Page) => {
 	}
 	const row = page.locator("tbody tr[tabindex='0']:visible").nth(1);
 	await row.focus();
-	const lit = await page.locator("[data-balloon][data-lit]").count();
-	if (lit !== 1) {
-		problems.push(`focusing a parts row lit ${lit} balloons, expected 1`);
+	const litOnceMounted = await page
+		.waitForFunction(
+			() => document.querySelectorAll("[data-balloon][data-lit]").length === 1,
+			null,
+			{
+				timeout: 15_000,
+			},
+		)
+		.then(() => 1)
+		.catch(() => page.locator("[data-balloon][data-lit]").count());
+	if (litOnceMounted !== 1) {
+		problems.push(`focusing a parts row lit ${litOnceMounted} balloons, expected 1`);
 	}
 	await page.keyboard.press("Tab");
 	if (drawer) {
