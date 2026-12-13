@@ -1,32 +1,76 @@
 import { useId } from "react";
-import type { PistonSpot, RotorSpot, SectionSpot } from "../engines";
-import { formatMm } from "../lib/engine";
+import type { RotorSpot } from "../engines";
 import { STROKES } from "../lib/cycle";
 import { housing, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
 import {
-	camOutline,
-	camTransform,
+	INDICATOR_BOX,
+	INDICATOR_STEP,
 	chartRows,
 	cycleOf,
-	followerPath,
-	pistonFrame,
-	pistonPose,
+	indicatorTable,
 	readoutAt,
-	rodPath,
 	rotorFrame,
 	rotorPoseAt,
-	valveTransform,
+	tracePath,
 } from "../cycle/pose";
-import type { CycleShape, PistonFrame, PistonShape, ReadoutKey, RotaryShape } from "../cycle/pose";
+import type { CycleShape, PistonShape, ReadoutKey, RotaryShape, RotorFrame } from "../cycle/pose";
+import { formatRatio } from "../lib/engine";
 import { Button } from "./Button";
 import styles from "./CycleFigure.module.css";
 import drawing from "./SectionDrawing.module.css";
 import { Balloons } from "./drawing/Balloons";
-import { Block } from "./drawing/Block";
+import { Charger } from "./drawing/Charger";
+import { PistonDrawing, Plug } from "./drawing/PistonCycle";
+import type { CycleCallout } from "./drawing/PistonCycle";
+import { Hatches, sparkPath } from "./drawing/cycleParts";
 import { flankControl } from "./drawing/flank";
 
-export type CycleCallout = { item: number; spot: SectionSpot };
+export type { CycleCallout } from "./drawing/PistonCycle";
+
+const TURBO_NOTE = {
+	single: "",
+	"twin-scroll": "; the turbo's twin-scroll housing is split",
+	parallel: "; the second of the twin turbos is dashed",
+	sequential: "; the secondary turbo is dashed, behind its cut-in valve",
+} as const;
+
+const sectionTitle = (shape: CycleShape): string => {
+	if (shape.kind === "rotary") {
+		return "Section through rotor 1; the hatched chamber is face 1A";
+	}
+	const [, across] = shape.banks;
+	if (across === undefined) {
+		return "Section through cylinder 1";
+	}
+	const how =
+		across.axisDeg === 180
+			? "opposed across the crank"
+			: `${across.axisDeg}° apart on one crank pin`;
+	return `Section through cylinders 1 and ${across.n}, ${how}`;
+};
+
+const listed = (items: ReadonlyArray<string>): string =>
+	items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+const schematicNote = (shape: CycleShape, rodEstimated: boolean): string => {
+	const turbos = shape.turbo === undefined ? [] : ["turbos"];
+	const [published, drawn] =
+		shape.kind === "rotary"
+			? [
+					["rotor radius", "eccentricity", "rotor width", "compression"],
+					["ports", "plugs", ...turbos],
+				]
+			: [
+					["bore", "stroke", ...(rodEstimated ? [] : ["rod length"]), "compression"],
+					["valve gear", "ports", "injectors", ...turbos],
+				];
+	const rod = shape.kind === "piston" && rodEstimated ? "; the rod length is estimated" : "";
+	return `A schematic, not a factory drawing: ${listed(published)} are the published figures${rod}; ${listed(drawn)} show the layout, not their exact shape, size or timing.`;
+};
+
+const sectionCaption = (shape: CycleShape): string =>
+	`${sectionTitle(shape)}${shape.kind === "piston" && shape.valveLift === "switched" ? "; the switched high-lift cam lobes are dashed" : ""}${shape.turbo === undefined ? "" : TURBO_NOTE[shape.turbo]}`;
 
 export type CycleFigureProps = {
 	shape: CycleShape;
@@ -34,221 +78,12 @@ export type CycleFigureProps = {
 	callouts?: ReadonlyArray<CycleCallout>;
 	lettering?: { wide: number; narrow: number };
 	firingEstimated?: boolean;
+	rodEstimated?: boolean;
 };
 
-const ARROW = 0.035;
-const MOVING: ReadonlySet<SectionSpot> = new Set<SectionSpot>(["rod", "piston", "rotor"]);
 const START_FRACTION = 1 / 8;
 
 const startDeg = (shape: CycleShape) => cycleOf(shape) * START_FRACTION;
-
-const pistonSpot = (spot: SectionSpot): spot is PistonSpot =>
-	spot !== "housing" && spot !== "rotor" && spot !== "shaft";
-
-const sparkPath = (r: number) =>
-	[0, 45, 90, 135]
-		.map((a) => {
-			const t = (a * Math.PI) / 180;
-			return `M${-r * Math.cos(t)} ${-r * Math.sin(t)}L${r * Math.cos(t)} ${r * Math.sin(t)}`;
-		})
-		.join("");
-
-const Hatches = ({ id, unit }: { id: string; unit: number }) => (
-	<defs>
-		{[0.09, 0.045, 0.035, 0.07].map((gap, stroke) => (
-			<pattern
-				key={gap}
-				id={`${id}-h${stroke}`}
-				patternUnits="userSpaceOnUse"
-				width={unit * gap}
-				height={unit * gap}
-				patternTransform={`rotate(${stroke === 2 ? -45 : 45})`}
-			>
-				<line className={styles.hatch} data-hatch={stroke} x1={0} y1={0} x2={0} y2={unit * gap} />
-			</pattern>
-		))}
-	</defs>
-);
-
-const Ring = ({ radius, unit }: { radius: number; unit: number }) => {
-	const ticks = [];
-	for (let a = 0; a < 360; a += 10) {
-		const t = (a * Math.PI) / 180;
-		const long = a % 90 === 0;
-		const l = long ? unit * 0.08 : a % 30 === 0 ? unit * 0.05 : unit * 0.025;
-		ticks.push(
-			<path
-				key={a}
-				d={`M${radius * Math.cos(t)} ${radius * Math.sin(t)}L${(radius + l) * Math.cos(t)} ${(radius + l) * Math.sin(t)}`}
-			/>,
-		);
-	}
-	return (
-		<g className={styles.ring}>
-			<circle cx={0} cy={0} r={radius} />
-			{ticks}
-		</g>
-	);
-};
-
-type DrawingProps = {
-	shape: PistonShape;
-	lettering: number;
-	callouts: ReadonlyArray<CycleCallout>;
-	label: string;
-};
-
-const PistonDrawing = ({ shape, lettering, callouts, label }: DrawingProps) => {
-	const id = useId();
-	const f: PistonFrame = pistonFrame(shape, lettering);
-	const b = f.bore;
-	const s = f.s;
-	const half = b / 2;
-	const caseH = b * 0.9;
-	const p = pistonPose(f, startDeg(shape));
-	const arrow = b * ARROW;
-	const bd = { x: f.boreDimX, from: -half, to: half };
-	const sd = { y: half + s.finDepth + b * 0.3, from: s.crownTravel.from, to: s.crownTravel.to };
-	const headH = half + s.finDepth * 0.7;
-	const x0 = s.head.from;
-	const pinned = callouts.flatMap(({ item, spot }) => {
-		if (!pistonSpot(spot)) {
-			return [];
-		}
-		const at = spot === "rod" || spot === "piston" ? p.moving[spot] : f.still[spot];
-		return [{ item, at, follows: MOVING.has(spot) ? spot : undefined }];
-	});
-	return (
-		<svg
-			className={drawing.drawing}
-			viewBox={`${f.view.x} ${f.view.y} ${f.view.width} ${f.view.height}`}
-			role="img"
-			aria-label={label}
-			data-drawing=""
-		>
-			<Hatches id={id} unit={b} />
-			<g className={drawing.centre}>
-				<path d={`M${f.view.x + b * 0.2} 0H${f.view.x + f.view.width - b * 0.2}`} />
-			</g>
-			<rect
-				data-charge=""
-				data-hatch-id={id}
-				x={p.crownX}
-				y={-half}
-				width={s.head.from - p.crownX}
-				height={b}
-				fill={`url(#${id}-h${p.stroke})`}
-			/>
-			<Block s={s} bore={b} water={shape.cooling === "water"} />
-			<g className={drawing.part}>
-				{f.valves.map((v) => (
-					<path
-						key={v.key}
-						d={`M${x0} ${v.side * b * 0.1}Q${x0 + b * 0.3} ${v.side * b * 0.12} ${x0 + b * 0.36} ${v.side * headH}M${x0} ${v.side * b * 0.4}Q${x0 + b * 0.12} ${v.side * b * 0.45} ${x0 + b * 0.14} ${v.side * headH}`}
-					/>
-				))}
-			</g>
-			<rect
-				className={drawing.part}
-				x={-s.caseHalf}
-				y={-caseH}
-				width={s.caseHalf * 2}
-				height={caseH * 2}
-				rx={b * 0.08}
-			/>
-			<Ring radius={s.crankRadius + b * 0.28} unit={b} />
-			<g data-crank="" transform={`rotate(${-p.crankDeg})`}>
-				<rect
-					className={drawing.part}
-					x={-b * 0.34}
-					y={-b * 0.26}
-					width={s.crankRadius + b * 0.52}
-					height={b * 0.52}
-					rx={b * 0.24}
-				/>
-				<path
-					className={styles.pointer}
-					d={`M${-s.crankRadius * 0.4} 0H${s.crankRadius + b * 0.38}`}
-				/>
-			</g>
-			<circle className={drawing.solid} cx={0} cy={0} r={b * 0.2} />
-			<path className={drawing.solid} data-rod="" d={rodPath(b, p.crankPin, p.pinX)} />
-			<g data-crank="" transform={`rotate(${-p.crankDeg})`}>
-				<circle className={drawing.solid} cx={s.crankRadius} cy={0} r={b * 0.15} />
-			</g>
-			<g data-piston="" transform={`translate(${p.pinX} 0)`}>
-				<rect
-					className={drawing.solid}
-					x={s.piston.pinOffset - s.piston.length}
-					y={-half + b * 0.02}
-					width={s.piston.length}
-					height={b * 0.96}
-					rx={b * 0.03}
-				/>
-				<path
-					className={drawing.part}
-					d={`M${s.piston.pinOffset - b * 0.08} ${-half}V${half}M${s.piston.pinOffset - b * 0.14} ${-half}V${half}`}
-				/>
-				<circle className={drawing.solid} cx={0} cy={0} r={b * 0.09} />
-			</g>
-			{f.valves.map((v) => {
-				const w = b * 0.15;
-				const neck = b * 0.07;
-				const lift = p.lift[v.key];
-				return (
-					<g key={v.key}>
-						<g data-valve={v.key} transform={valveTransform(lift)}>
-							<path
-								className={drawing.solid}
-								d={`M${v.seatX} ${v.y - w}V${v.y + w}L${v.seatX + neck} ${v.y + w * 0.25}V${v.y - w * 0.25}Z`}
-							/>
-							<path className={drawing.part} d={`M${v.seatX + neck} ${v.y}H${v.tipX}`} />
-						</g>
-						{v.pivot === null ? null : (
-							<g className={drawing.part}>
-								<circle cx={v.pivot[0] + b * 0.02} cy={v.pivot[1]} r={b * 0.035} />
-								<path
-									d={`M${v.pivot[0] + b * 0.02} ${v.pivot[1] + v.side * b * 0.035}V${v.pivot[1] + v.side * b * 0.12}`}
-								/>
-							</g>
-						)}
-						<path className={drawing.solid} data-follower={v.key} d={followerPath(f, v, lift)} />
-						<g data-cam={v.key} transform={camTransform(v, p.camDeg[v.key])}>
-							<path className={drawing.part} d={camOutline(f, v)} />
-							<circle className={drawing.part} cx={0} cy={0} r={b * 0.025} />
-						</g>
-					</g>
-				);
-			})}
-			<g transform={`translate(${f.spark[0]} ${f.spark[1]})`}>
-				<path className={styles.spark} data-spark="" d={sparkPath(b * 0.07)} />
-			</g>
-			<g className={drawing.dimension}>
-				<path
-					d={`M${s.head.to} ${bd.from}H${bd.x + arrow * 2}M${s.head.to} ${bd.to}H${bd.x + arrow * 2}M${bd.x} ${bd.from}V${bd.to}`}
-				/>
-				<path
-					d={`M${bd.x - arrow} ${bd.from + arrow * 2}L${bd.x} ${bd.from}L${bd.x + arrow} ${bd.from + arrow * 2}M${bd.x - arrow} ${bd.to - arrow * 2}L${bd.x} ${bd.to}L${bd.x + arrow} ${bd.to - arrow * 2}`}
-				/>
-				<path
-					d={`M${sd.from} ${half}V${sd.y + arrow * 2}M${sd.to} ${half}V${sd.y + arrow * 2}M${sd.from} ${sd.y}H${sd.to}`}
-				/>
-				<path
-					d={`M${sd.from + arrow * 2} ${sd.y - arrow}L${sd.from} ${sd.y}L${sd.from + arrow * 2} ${sd.y + arrow}M${sd.to - arrow * 2} ${sd.y - arrow}L${sd.to} ${sd.y}L${sd.to - arrow * 2} ${sd.y + arrow}`}
-				/>
-			</g>
-			<g className={drawing.dimensionText} fontSize={b * 0.13 * lettering}>
-				<text x={bd.x + arrow * 3} y={b * 0.045}>
-					Ø {formatMm(shape.boreMm)}
-				</text>
-				<text x={(sd.from + sd.to) / 2} y={sd.y + b * 0.2} textAnchor="middle">
-					{formatMm(shape.strokeMm)}
-				</text>
-			</g>
-			<Balloons pinned={pinned} view={f.view} unit={b} lettering={lettering} />
-		</svg>
-	);
-};
 
 const flip = ([x, y]: Point): Point => [x, -y];
 
@@ -258,21 +93,34 @@ const outline = (pts: ReadonlyArray<Point>) =>
 		.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`)
 		.join("")}Z`;
 
-const plugMark = ([x, y]: Point, out: number) => {
-	const n = Math.hypot(x, y);
-	return `M${x} ${y}L${x + (x / n) * out} ${y + (y / n) * out}`;
-};
+const outwardDeg = ([x, y]: Point) => (Math.atan2(-y, x) * 180) / Math.PI;
 
 type RotorDrawingProps = {
 	shape: RotaryShape;
 	lettering: number;
 	callouts: ReadonlyArray<CycleCallout>;
 	label: string;
+	detail?: boolean;
 };
 
-const RotorCycleDrawing = ({ shape, lettering, callouts, label }: RotorDrawingProps) => {
+const rotorDetail = (f: RotorFrame) => {
+	const [a, b] = f.plugs;
+	return { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 - f.radius * 0.08, r: f.radius * 0.42 };
+};
+
+const RotorCycleDrawing = ({
+	shape,
+	lettering,
+	callouts,
+	label,
+	detail = false,
+}: RotorDrawingProps) => {
 	const id = useId();
 	const f = rotorFrame(shape);
+	const zoom = rotorDetail(f);
+	const view = detail
+		? { x: zoom.cx - zoom.r, y: zoom.cy - zoom.r, width: zoom.r * 2, height: zoom.r * 2 }
+		: f.view;
 	const R = f.radius;
 	const e = f.eccentricity;
 	const p = rotorPoseAt(f, startDeg(shape));
@@ -285,7 +133,7 @@ const RotorCycleDrawing = ({ shape, lettering, callouts, label }: RotorDrawingPr
 		})
 		.join("");
 	const pinned = callouts.flatMap(({ item, spot }) =>
-		spot === "housing" || spot === "rotor" || spot === "shaft"
+		!detail && (spot === "housing" || spot === "rotor" || spot === "shaft")
 			? [
 					{
 						item,
@@ -298,56 +146,123 @@ const RotorCycleDrawing = ({ shape, lettering, callouts, label }: RotorDrawingPr
 	return (
 		<svg
 			className={drawing.drawing}
-			viewBox={`${f.view.x} ${f.view.y} ${f.view.width} ${f.view.height}`}
-			role="img"
-			aria-label={label}
+			viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+			role={detail ? undefined : "img"}
+			aria-label={detail ? undefined : label}
+			aria-hidden={detail ? "true" : undefined}
 			data-drawing=""
 		>
 			<Hatches id={id} unit={R} />
-			<g className={drawing.centre}>
-				<path d={`M${f.view.x} 0H${-f.view.x}M0 ${-f.view.x}V${f.view.x}`} />
-			</g>
-			<path
-				className={drawing.part}
-				d={outline(housing({ radiusMm: R * 1.28, eccentricityMm: e }, 240))}
-			/>
-			<path data-charge="" data-hatch-id={id} d={p.chamber} fill={`url(#${id}-h${p.stroke})`} />
-			<path
-				className={drawing.part}
-				d={outline(housing({ radiusMm: R, eccentricityMm: e }, 240))}
-			/>
-			<g className={drawing.part}>
+			{detail ? (
+				<clipPath id={`${id}-clip`}>
+					<circle cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
+				</clipPath>
+			) : null}
+			<g clipPath={detail ? `url(#${id}-clip)` : undefined}>
+				<g className={drawing.centre}>
+					<path d={`M${f.view.x} 0H${-f.view.x}M0 ${-f.view.x}V${f.view.x}`} />
+				</g>
+				<path
+					className={drawing.part}
+					d={outline(housing({ radiusMm: R * 1.28, eccentricityMm: e }, 240))}
+				/>
+				<path data-charge="" data-hatch-id={id} d={p.chamber} fill={`url(#${id}-h${p.stroke})`} />
+				<path
+					className={drawing.part}
+					d={outline(housing({ radiusMm: R, eccentricityMm: e }, 240))}
+				/>
 				{f.plugs.map((at) => (
-					<path key={at[0]} d={plugMark(at, R * 0.28)} />
+					<Plug key={at[0]} at={at} b={R * 0.55} turnDeg={outwardDeg(at)} />
 				))}
+				<g
+					data-rotor=""
+					transform={`translate(${p.centre[0]} ${p.centre[1]}) rotate(${-p.turnDeg})`}
+				>
+					<path className={drawing.solid} d={`${flanks}Z`} />
+					<circle className={drawing.part} cx={0} cy={0} r={R * 0.42} />
+					<circle className={drawing.solid} cx={0} cy={0} r={R * 0.3} />
+				</g>
+				<g className={styles.hidden}>
+					<ellipse cx={f.ports.in[0]} cy={f.ports.in[1]} rx={R * 0.16} ry={R * 0.07} />
+				</g>
+				<path
+					className={drawing.part}
+					d={f.ports.ex
+						.map(([x, y], i) => `M${x} ${y}L${f.exhaustOut[i]?.[0]} ${f.exhaustOut[i]?.[1]}`)
+						.join("")}
+				/>
+				{f.turbo === null ? null : (
+					<Charger
+						turbo={f.turbo}
+						feed={`M${(f.exhaustOut[0][0] + f.exhaustOut[1][0]) / 2} ${(f.exhaustOut[0][1] + f.exhaustOut[1][1]) / 2}V${f.turbo.centre[1]}H${f.turbo.centre[0] - f.turbo.radius * 0.95}`}
+						spinDeg={p.shaftDeg}
+						bank="0"
+					/>
+				)}
+				<circle className={drawing.solid} cx={0} cy={0} r={R * 0.16} />
+				<path
+					className={styles.pointer}
+					data-shaft=""
+					transform={`rotate(${-p.shaftDeg})`}
+					d={`M0 0L${R * 0.15} 0`}
+				/>
+				<g transform={`translate(${f.spark[0]} ${f.spark[1]})`}>
+					<path className={styles.spark} data-spark="" d={sparkPath(R * 0.07)} />
+				</g>
 			</g>
-			<g data-rotor="" transform={`translate(${p.centre[0]} ${p.centre[1]}) rotate(${-p.turnDeg})`}>
-				<path className={drawing.solid} d={`${flanks}Z`} />
-				<circle className={drawing.part} cx={0} cy={0} r={R * 0.42} />
-				<circle className={drawing.solid} cx={0} cy={0} r={R * 0.3} />
-			</g>
-			<g className={styles.hidden}>
-				<ellipse cx={f.ports.in[0]} cy={f.ports.in[1]} rx={R * 0.16} ry={R * 0.07} />
-				<ellipse cx={f.ports.ex[0]} cy={f.ports.ex[1]} rx={R * 0.16} ry={R * 0.07} />
-			</g>
-			<circle className={drawing.solid} cx={0} cy={0} r={R * 0.16} />
-			<path
-				className={styles.pointer}
-				data-shaft=""
-				transform={`rotate(${-p.shaftDeg})`}
-				d={`M0 0L${R * 0.15} 0`}
-			/>
-			<g transform={`translate(${f.spark[0]} ${f.spark[1]})`}>
-				<path className={styles.spark} data-spark="" d={sparkPath(R * 0.07)} />
-			</g>
-			<Balloons pinned={pinned} view={f.view} unit={R} lettering={lettering} />
+			{detail ? (
+				<circle className={drawing.part} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
+			) : (
+				<>
+					<circle className={styles.detailMark} cx={zoom.cx} cy={zoom.cy} r={zoom.r} />
+					<Balloons
+						pinned={[...pinned, { item: 0, at: [zoom.cx, zoom.cy + zoom.r], mark: "A" }]}
+						view={f.view}
+						unit={R}
+						lettering={lettering}
+					/>
+				</>
+			)}
 		</svg>
 	);
 };
 
 const SCALE = [0, 1, 2, 3, 4] as const;
 
+const Indicator = ({ shape, start }: { shape: CycleShape; start: number }) => {
+	const points = indicatorTable(shape);
+	const loop = tracePath(points, cycleOf(shape));
+	const { left, right, top, bottom } = INDICATOR_BOX;
+	const pen = points[Math.floor(start / INDICATOR_STEP)] ?? [left, bottom];
+	return (
+		<svg className={styles.indicator} viewBox="0 0 120 100" aria-hidden="true">
+			<path className={styles.axis} d={`M${left} ${top - 4}V${bottom}H${right + 4}`} />
+			<path className={styles.loop} d={loop} />
+			<path className={styles.trace} data-trace="" d={tracePath(points, start)} />
+			<circle className={styles.pen} data-pen="" cx={pen[0]} cy={pen[1]} r={1.6} />
+			<g className={styles.axisText} fontSize={6.5}>
+				<text x={left + 2} y={top - 1} textAnchor="start">
+					log p
+				</text>
+				<text x={(left + right) / 2} y={bottom + 9} textAnchor="middle">
+					log V
+				</text>
+				<text x={left} y={bottom + 9} textAnchor="middle">
+					TDC
+				</text>
+				<text x={right} y={bottom + 9} textAnchor="middle">
+					BDC
+				</text>
+			</g>
+		</svg>
+	);
+};
+
+const drawnRows = (shape: CycleShape): ReadonlyArray<string> =>
+	shape.kind === "piston" ? shape.banks.map((b) => String(b.n)) : ["1A"];
+
 const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) => {
+	const drawn = drawnRows(shape);
 	const opening = readoutAt(shape, startDeg(shape));
 	const cycle = cycleOf(shape);
 	const rows = chartRows(shape);
@@ -372,7 +287,12 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 				<div className={styles.lanes}>
 					{rows.map((row) => (
 						<div key={row.label} className={styles.row}>
-							<span className={styles.rowLabel}>{row.label}</span>
+							<span
+								className={styles.rowLabel}
+								data-drawn={drawn.includes(row.label) ? "" : undefined}
+							>
+								{row.label}
+							</span>
 							<span className={styles.laneBox}>
 								<svg
 									className={styles.fill}
@@ -437,6 +357,16 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 	);
 };
 
+const detailCaption = (shape: PistonShape): string => {
+	const fuel = {
+		port: "injector in the inlet port",
+		direct: "injector in the chamber",
+		dual: "injectors in the port and the chamber",
+	}[shape.injection];
+	const plugs = shape.plugs === 2 ? "two plugs" : "plug";
+	return `Detail A, enlarged: chamber, ${plugs}, ${fuel}`;
+};
+
 const readouts = (shape: CycleShape): ReadonlyArray<{ key: ReadoutKey; label: string }> =>
 	shape.kind === "piston"
 		? [
@@ -458,6 +388,7 @@ export const CycleFigure = ({
 	callouts = [],
 	lettering = { wide: 1, narrow: 1 },
 	firingEstimated = false,
+	rodEstimated = false,
 }: CycleFigureProps) => {
 	const attach = (root: HTMLDivElement | null) => {
 		if (root === null) {
@@ -503,6 +434,7 @@ export const CycleFigure = ({
 							lettering={lettering.wide}
 							callouts={callouts}
 							label={label}
+							startDeg={start}
 						/>
 					</div>
 					<div className={styles.narrow}>
@@ -511,6 +443,7 @@ export const CycleFigure = ({
 							lettering={lettering.narrow}
 							callouts={callouts}
 							label={label}
+							startDeg={start}
 						/>
 					</div>
 				</>
@@ -524,6 +457,40 @@ export const CycleFigure = ({
 					/>
 				</div>
 			)}
+			<p className={styles.caption}>{sectionCaption(shape)}</p>
+			<p className={styles.caption}>{schematicNote(shape, rodEstimated)}</p>
+			<div className={styles.plates}>
+				{shape.kind === "piston" ? (
+					<figure className={styles.plate}>
+						<div className={styles.detail}>
+							<PistonDrawing
+								shape={shape}
+								lettering={1}
+								callouts={[]}
+								label={label}
+								startDeg={start}
+								detail
+							/>
+						</div>
+						<figcaption className={styles.caption}>{detailCaption(shape)}</figcaption>
+					</figure>
+				) : (
+					<figure className={styles.plate}>
+						<div className={styles.detail}>
+							<RotorCycleDrawing shape={shape} lettering={1} callouts={[]} label={label} detail />
+						</div>
+						<figcaption className={styles.caption}>
+							Detail A, enlarged: leading and trailing plugs
+						</figcaption>
+					</figure>
+				)}
+				<figure className={styles.plate}>
+					<Indicator shape={shape} start={start} />
+					<figcaption className={styles.caption}>
+						{`Indicator diagram, ${shape.kind === "piston" ? "cylinder 1" : "rotor face 1A"}, log scales: the ideal cycle at ${formatRatio(shape.compression)} compression, not a measurement`}
+					</figcaption>
+				</figure>
+			</div>
 			<div className={styles.panel}>
 				<dl className={styles.readout}>
 					{readouts(shape).map((r) => (

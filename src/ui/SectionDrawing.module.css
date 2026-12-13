@@ -54,14 +54,23 @@
 }
 
 .dimensionText,
-.balloonText {
+.balloonText,
+.markText {
 	font-family: var(--font-mono);
 }
 
-.dimensionText {
+.dimensionText,
+.markText {
 	fill: var(--color-dimension);
 }
 
 .balloonText {
 	fill: var(--color-text);
+}
+
+.knockout text {
+	paint-order: stroke;
+	stroke: var(--color-bg);
+	stroke-width: var(--space-1);
+	stroke-linejoin: round;
 }

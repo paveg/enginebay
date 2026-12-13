@@ -6,6 +6,7 @@
 	"layout": "rotary",
 	"cooling": "water",
 	"induction": "turbo",
+	"turbo": "sequential",
 	"rotors": 2,
 	"radiusMm": 105,
 	"eccentricityMm": 15,

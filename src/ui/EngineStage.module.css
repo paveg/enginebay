@@ -111,6 +111,7 @@
 	grid-area: frame;
 	min-width: 0;
 	min-height: 0;
+	overflow: clip;
 }
 
 .canvas {
@@ -294,10 +295,6 @@
 		gap: var(--space-1) var(--space-4);
 		align-items: baseline;
 		white-space: nowrap;
-	}
-
-	.frame {
-		overflow: clip;
 	}
 
 	.view:has(.drawer[data-open]) .title h2 {

@@ -12,7 +12,7 @@ import {
 	Vector3,
 	WebGLRenderer,
 } from "three";
-import { placeBalloons } from "../lib/balloons";
+import { HIT_RADIUS, placeBalloons } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
 import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
 import { buildEngine } from "./engine";
@@ -54,8 +54,20 @@ const FIT_WIDE = 0.9;
 const FIT_TALL = 0.96;
 const FLOOR_DROP = 3.4;
 const NARROW_PX = 600;
-const NARROW: Omit<Field, "width" | "height"> = { radius: 13, reach: 30, gap: 3, rings: 2 };
-const WIDE: Omit<Field, "width" | "height"> = { radius: 15, reach: 44, gap: 6, rings: 3 };
+const NARROW: Omit<Field, "width" | "height"> = {
+	radius: 13,
+	margin: HIT_RADIUS,
+	reach: 30,
+	gap: 3,
+	rings: 2,
+};
+const WIDE: Omit<Field, "width" | "height"> = {
+	radius: 15,
+	margin: HIT_RADIUS,
+	reach: 44,
+	gap: 6,
+	rings: 3,
+};
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

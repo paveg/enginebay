@@ -9,6 +9,7 @@
 	"numbering": "alternate",
 	"valvesPerCylinder": 4,
 	"follower": "rocker",
+	"injection": "dual",
 	"boreMm": 86,
 	"strokeMm": 86,
 	"rodMm": 129.3,

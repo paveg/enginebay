@@ -1,0 +1,23 @@
+name: Correction
+description: A wrong figure, a drawing error or a missing source on an engine page
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Engine page
+      description: The page's address, such as https://enginebay.pavegy.workers.dev/engines/2jz-gte
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: The figure, part or motion, and what it should be.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A published reference for the correct value, if you have one.

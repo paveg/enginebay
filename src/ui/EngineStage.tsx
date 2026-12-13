@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import type { StagePart } from "../engines";
+import { HIT_RADIUS } from "../lib/balloons";
 import type { EngineSpec } from "../stage/engine";
 import type { Pin } from "../stage/mount";
 import { Button } from "./Button";
@@ -128,7 +129,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 								<text className={styles.number} textAnchor="middle" dominantBaseline="central">
 									{p.item}
 								</text>
-								<circle className={styles.hit} r={22} />
+								<circle className={styles.hit} r={HIT_RADIUS} />
 							</g>
 						))}
 					</svg>

@@ -9,6 +9,8 @@
 	"cylinders": 4,
 	"valvesPerCylinder": 4,
 	"follower": "rocker",
+	"valveLift": "switched",
+	"injection": "port",
 	"boreMm": 86,
 	"strokeMm": 86,
 	"rodMm": 139,

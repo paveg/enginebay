@@ -1,27 +1,34 @@
 import { createDraggable } from "animejs/draggable";
 import { spring } from "animejs/easings";
 import { createTimeline } from "animejs/timeline";
-import { STROKES } from "../lib/cycle";
+import { PISTON_CYCLE_DEG, STROKES } from "../lib/cycle";
 import type { Point } from "../lib/rotary";
 import {
+	INDICATOR_STEP,
 	camTransform,
 	cycleOf,
 	followerPath,
+	impellerTransform,
+	indicatorTable,
 	pistonFrame,
-	pistonPose,
+	bankPose,
 	readoutAt,
 	rodPath,
 	rotorFrame,
 	rotorPoseAt,
+	tracePath,
 	valveTransform,
 } from "./pose";
-import type { CycleShape, PistonShape, RotaryShape } from "./pose";
+import type { CycleShape, PistonPose, PistonShape, RotaryShape } from "./pose";
 
 const MS_PER_STROKE = { piston: 1100, rotary: 1300 } as const;
 const START_FRACTION = 1 / 8;
 const KEY_STEP = 5;
 const FIRING_WINDOW = 18;
 const IDLE_WAIT_MS = 2000;
+const FIRE_FROM = 345;
+const FIRE_TO = 365;
+const INJECT = { direct: [25, 160], port: [560, 700] } as const;
 
 type Draw = (deg: number) => number;
 
@@ -41,37 +48,74 @@ const follow = (list: ReturnType<typeof leaders>, at: Record<string, Point>) => 
 	}
 };
 
+const within = (deg: number, from: number, to: number) => {
+	const d = ((deg % PISTON_CYCLE_DEG) + PISTON_CYCLE_DEG) % PISTON_CYCLE_DEG;
+	return d >= from && d < to;
+};
+
 const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 	const f = pistonFrame(shape);
 	const cranks = [...svg.querySelectorAll("[data-crank]")];
-	const rod = svg.querySelector("[data-rod]");
-	const piston = svg.querySelector("[data-piston]");
-	const charge = svg.querySelector<SVGElement>("[data-charge]");
-	const hatch = charge?.dataset.hatchId ?? "";
 	const lines = leaders(svg);
-	const parts = f.valves.map((v) => ({
-		v,
-		valve: svg.querySelector(`[data-valve="${v.key}"]`),
-		follower: svg.querySelector(`[data-follower="${v.key}"]`),
-		cam: svg.querySelector(`[data-cam="${v.key}"]`),
-	}));
+	const banks = shape.banks.map((bank, i) => {
+		const one = (name: string, key = String(i)) => svg.querySelector(`[data-${name}="${key}"]`);
+		const charge = svg.querySelector<SVGElement>(`[data-charge="${i}"]`);
+		return {
+			bank,
+			rod: one("rod"),
+			piston: one("piston"),
+			charge,
+			hatch: charge?.dataset.hatchId ?? "",
+			spark: one("spark"),
+			impeller: one("impeller"),
+			sprays: [...svg.querySelectorAll<SVGElement>(`[data-spray="${i}"]`)].map((el) => ({
+				el,
+				kind: el.dataset.kind === "port" ? ("port" as const) : ("direct" as const),
+			})),
+			parts: f.valves.map((v) => ({
+				v,
+				valve: one("valve", `${i}-${v.key}`),
+				follower: one("follower", `${i}-${v.key}`),
+				cam: one("cam", `${i}-${v.key}`),
+			})),
+		};
+	});
 	return (deg) => {
-		const p = pistonPose(f, deg);
+		let first: PistonPose | null = null;
+		for (const [i, b] of banks.entries()) {
+			const local = deg - b.bank.offsetDeg;
+			const p = bankPose(f, b.bank, i, deg);
+			first ??= p;
+			b.rod?.setAttribute("d", rodPath(f.bore, p.crankPin, p.pinX));
+			b.piston?.setAttribute("transform", `translate(${p.pinX} 0)`);
+			b.charge?.setAttribute("x", String(p.crownX));
+			b.charge?.setAttribute("width", String(f.s.head.from - p.crownX));
+			b.charge?.setAttribute("fill", `url(#${b.hatch}-h${p.stroke})`);
+			b.spark?.toggleAttribute("data-on", within(local, FIRE_FROM, FIRE_TO));
+			for (const spray of b.sprays) {
+				const [from, to] = INJECT[spray.kind];
+				spray.el.toggleAttribute("data-on", within(local, from, to));
+			}
+			if (f.turbo !== null) {
+				b.impeller?.setAttribute("transform", impellerTransform(f.turbo, p.crankDeg));
+			}
+			for (const { v, valve, follower, cam } of b.parts) {
+				valve?.setAttribute("transform", valveTransform(p.lift[v.key]));
+				follower?.setAttribute("d", followerPath(f, v, p.lift[v.key]));
+				cam?.setAttribute("transform", camTransform(v, p.camDeg[v.key]));
+			}
+		}
+		if (first === null) {
+			return 0;
+		}
 		for (const crank of cranks) {
-			crank.setAttribute("transform", `rotate(${-p.crankDeg})`);
+			crank.setAttribute("transform", `rotate(${-first.crankDeg})`);
 		}
-		rod?.setAttribute("d", rodPath(f.bore, p.crankPin, p.pinX));
-		piston?.setAttribute("transform", `translate(${p.pinX} 0)`);
-		charge?.setAttribute("x", String(p.crownX));
-		charge?.setAttribute("width", String(f.s.head.from - p.crownX));
-		charge?.setAttribute("fill", `url(#${hatch}-h${p.stroke})`);
-		for (const { v, valve, follower, cam } of parts) {
-			valve?.setAttribute("transform", valveTransform(p.lift[v.key]));
-			follower?.setAttribute("d", followerPath(f, v, p.lift[v.key]));
-			cam?.setAttribute("transform", camTransform(v, p.camDeg[v.key]));
-		}
-		follow(lines, p.moving);
-		return p.stroke;
+		follow(lines, {
+			rod: first.moving.rod,
+			piston: first.moving.piston,
+		});
+		return first.stroke;
 	};
 };
 
@@ -81,6 +125,7 @@ const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
 	const shaft = svg.querySelector("[data-shaft]");
 	const charge = svg.querySelector<SVGElement>("[data-charge]");
 	const hatch = charge?.dataset.hatchId ?? "";
+	const impeller = svg.querySelector("[data-impeller]");
 	const lines = leaders(svg);
 	return (deg) => {
 		const p = rotorPoseAt(f, deg);
@@ -89,6 +134,9 @@ const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
 			`translate(${p.centre[0]} ${p.centre[1]}) rotate(${-p.turnDeg})`,
 		);
 		shaft?.setAttribute("transform", `rotate(${-p.shaftDeg})`);
+		if (f.turbo !== null) {
+			impeller?.setAttribute("transform", impellerTransform(f.turbo, p.shaftDeg));
+		}
 		charge?.setAttribute("d", p.chamber);
 		charge?.setAttribute("fill", `url(#${hatch}-h${p.stroke})`);
 		follow(lines, p.moving);
@@ -104,6 +152,9 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		shape.kind === "piston" ? pistonDraw(svg, shape) : rotorDraw(svg, shape),
 	);
 	const cursor = root.querySelector("[data-cursor]");
+	const trace = root.querySelector("[data-trace]");
+	const pen = root.querySelector("[data-pen]");
+	const card = indicatorTable(shape);
 	const track = root.querySelector<HTMLElement>("[data-track]");
 	const thumb = root.querySelector<HTMLElement>("[data-thumb]");
 	const button = root.querySelector<HTMLButtonElement>("[data-cycle-play] button");
@@ -125,6 +176,10 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 			stroke = draw(deg);
 		}
 		cursor?.setAttribute("d", `M${deg} 0V1`);
+		trace?.setAttribute("d", tracePath(card, deg));
+		const [px, py] = card[Math.floor(deg / INDICATOR_STEP)] ?? [0, 0];
+		pen?.setAttribute("cx", String(px));
+		pen?.setAttribute("cy", String(py));
 		const values = readoutAt(shape, deg);
 		for (const cell of cells) {
 			const key = cell.dataset.readout;

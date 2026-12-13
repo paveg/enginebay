@@ -47,3 +47,13 @@
 		text-decoration-color: var(--color-dimension);
 	}
 }
+
+.report {
+	margin: var(--space-4) 0 0;
+	color: var(--color-text-sub);
+	font-size: var(--text-small);
+}
+
+.report a {
+	color: var(--color-text);
+}

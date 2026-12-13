@@ -120,3 +120,48 @@ export const inlineLayout = (
 		};
 	});
 };
+
+export type CylinderSpec = {
+	layout: "flat" | "inline" | "v";
+	cylinders: number;
+	firingOrder: ReadonlyArray<number>;
+	boreMm: number;
+	numbering: Numbering;
+	bankAngleDeg?: number | undefined;
+};
+
+export const cylinderPlaces = (spec: CylinderSpec): ReadonlyArray<CylinderPlace> => {
+	if (spec.layout === "inline") {
+		return inlineLayout(spec.cylinders, spec.firingOrder, spec.boreMm);
+	}
+	if (spec.layout === "v") {
+		return vLayout(
+			spec.cylinders,
+			spec.firingOrder,
+			spec.boreMm,
+			spec.numbering,
+			spec.bankAngleDeg ?? 90,
+		);
+	}
+	return flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering);
+};
+
+export type SectionBank = { n: number; axisDeg: number; offsetDeg: number };
+
+export const sectionBanks = (places: ReadonlyArray<CylinderPlace>): ReadonlyArray<SectionBank> =>
+	places
+		.filter((p) => p.n === 1)
+		.flatMap((first) => [
+			{ n: 1, axisDeg: 0, offsetDeg: 0 },
+			...places
+				.filter((p) => p.bank !== first.bank)
+				.slice(0, 1)
+				.map((partner) => ({
+					n: partner.n,
+					axisDeg: mod(axisDeg(first) - axisDeg(partner), 360),
+					offsetDeg: mod(partner.fireAtDeg - first.fireAtDeg, 720),
+				})),
+		]);
+
+export const opposed = (banks: ReadonlyArray<SectionBank>): boolean =>
+	banks.some((b) => b.axisDeg === 180);

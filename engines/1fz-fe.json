@@ -9,6 +9,7 @@
 	"cylinders": 6,
 	"valvesPerCylinder": 4,
 	"follower": "bucket",
+	"injection": "port",
 	"boreMm": 100,
 	"strokeMm": 95,
 	"rodMm": 154,

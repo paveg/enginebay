@@ -2,10 +2,13 @@ import fc from "fast-check";
 import { describe, expect } from "vite-plus/test";
 import {
 	axisDeg,
+	cylinderPlaces,
 	flatLayout,
 	inlineLayout,
 	pinDeg,
 	pistonPose,
+	opposed,
+	sectionBanks,
 	sinceFiring,
 	vLayout,
 } from "../../src/lib/cylinders";
@@ -387,6 +390,171 @@ describe("V engine layout (src/lib/cylinders)", () => {
 			{
 				name: "a row shifted by a pitch",
 				corrupt: (e, h) => e.map((x) => x + h.boreMm * 1.22 * 1e6),
+			},
+		],
+	});
+});
+
+type Places = ReturnType<typeof flatLayout>;
+type Paired = { kind: "flat" | "v" | "inline"; places: Places };
+
+const pairs: fc.Arbitrary<Paired> = fc.oneof(
+	engines.map((h) => ({
+		kind: "flat" as const,
+		places: flatLayout(h.cylinders, h.order, h.boreMm, h.numbering),
+	})),
+	vees.map((h) => ({
+		kind: "v" as const,
+		places: vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg),
+	})),
+	inlines.map((h) => ({
+		kind: "inline" as const,
+		places: inlineLayout(h.cylinders, h.order, h.boreMm),
+	})),
+);
+
+type BankView = { n: number; pinGap: number; axisGap: number };
+type Section = { opposed: boolean; banks: ReadonlyArray<BankView> };
+
+const sameTurn = (x: number, y: number) => close(x, y) || close(Math.abs(x - y), 360e6);
+
+const modelBanks = (places: Places): ReadonlyArray<BankView> => {
+	let one = places[0];
+	for (const p of places) {
+		if (p.n === 1) {
+			one = p;
+		}
+	}
+	if (one === undefined) {
+		return [];
+	}
+	let best = null;
+	let bestGap = Number.POSITIVE_INFINITY;
+	for (const p of places) {
+		const gap = Math.abs(p.alongMm - one.alongMm);
+		if (p.bank !== one.bank && gap < bestGap) {
+			best = p;
+			bestGap = gap;
+		}
+	}
+	const own = { n: 1, pinGap: 0, axisGap: 0 };
+	if (best === null) {
+		return [own];
+	}
+	return [
+		own,
+		{
+			n: best.n,
+			pinGap: Math.round(wrap(pinDeg(one) - pinDeg(best)) * 1e6),
+			axisGap: Math.round(wrap(axisDeg(one) - axisDeg(best)) * 1e6),
+		},
+	];
+};
+
+const withSecond = (e: Section, change: (b: BankView) => BankView): Section => ({
+	...e,
+	banks: e.banks.map((b, i) => (i === 0 ? b : change(b))),
+});
+
+describe("section banks (src/lib/cylinders)", () => {
+	oracle<Paired, Section>({
+		id: "CL10",
+		law: "the section draws cylinder 1 and, on a two-bank engine, the nearest cylinder across the crank, turned and timed so its crank pin sits where the crankshaft puts it; only a flat engine's banks are opposed",
+		histories: pairs,
+		run: ({ places }) => {
+			const banks = sectionBanks(places);
+			return {
+				opposed: opposed(banks),
+				banks: banks.map((b) => ({
+					n: b.n,
+					pinGap: Math.round(wrap(b.axisDeg - b.offsetDeg) * 1e6),
+					axisGap: Math.round(wrap(b.axisDeg) * 1e6),
+				})),
+			};
+		},
+		model: ({ kind, places }) => ({ opposed: kind === "flat", banks: modelBanks(places) }),
+		check: (a, e) => {
+			expect(a.opposed).toBe(e.opposed);
+			expect(
+				a.banks.length === e.banks.length &&
+					a.banks.every((x, i) => {
+						const y = e.banks[i];
+						return (
+							y !== undefined &&
+							x.n === y.n &&
+							sameTurn(x.pinGap, y.pinGap) &&
+							sameTurn(x.axisGap, y.axisGap)
+						);
+					}),
+			).toBe(true);
+		},
+		calibrations: [
+			{
+				name: "a partner on the same bank",
+				corrupt: (e, { places }) =>
+					withSecond(e, (b) => ({
+						...b,
+						n: places.find((p) => p.n !== 1 && p.bank === places[0]?.bank)?.n ?? 1,
+					})),
+			},
+			{
+				name: "a partner timed by its own pin, not the crank's",
+				corrupt: (e) => withSecond(e, (b) => ({ ...b, pinGap: b.pinGap + 180e6 })),
+			},
+			{
+				name: "a second bank drawn on the first bank's axis",
+				corrupt: (e) => withSecond(e, (b) => ({ ...b, axisGap: 0 })),
+			},
+			{
+				name: "a second bank drawn on an inline engine",
+				corrupt: (e) => ({ ...e, banks: [...e.banks, { n: 2, pinGap: 0, axisGap: 0 }] }),
+			},
+			{ name: "a V called opposed", corrupt: (e) => ({ ...e, opposed: true }) },
+		],
+	});
+});
+
+type Spec = Parameters<typeof cylinderPlaces>[0];
+
+const specs: fc.Arbitrary<Spec> = engines.chain((h) =>
+	fc
+		.record({
+			layout: fc.constantFrom<Spec["layout"]>("flat", "inline", "v"),
+			bankAngleDeg: fc.option(fc.integer({ min: 30, max: 150 }), { nil: undefined }),
+		})
+		.map(({ layout, bankAngleDeg }) => ({
+			layout,
+			cylinders: h.cylinders,
+			firingOrder: h.order,
+			boreMm: h.boreMm,
+			numbering: h.numbering,
+			bankAngleDeg,
+		})),
+);
+
+describe("cylinder places by layout (src/lib/cylinders)", () => {
+	oracle<Spec, ReturnType<typeof cylinderPlaces>>({
+		id: "CL11",
+		law: "an engine's cylinders are placed by its own layout; a V given no bank angle is drawn at 90°",
+		histories: specs,
+		run: cylinderPlaces,
+		model: (s) =>
+			s.layout === "inline"
+				? inlineLayout(s.cylinders, s.firingOrder, s.boreMm)
+				: s.layout === "flat"
+					? flatLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering)
+					: vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, s.bankAngleDeg ?? 90),
+		calibrations: [
+			{
+				name: "every engine placed inline",
+				corrupt: (_e, s) => inlineLayout(s.cylinders, s.firingOrder, s.boreMm),
+			},
+			{
+				name: "a V with no angle laid flat",
+				corrupt: (e, s) =>
+					s.layout === "v" && s.bankAngleDeg === undefined
+						? vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, 180)
+						: e,
 			},
 		],
 	});

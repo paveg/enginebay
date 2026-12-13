@@ -10,6 +10,7 @@ const fields = fc.record({
 	width: fc.integer({ min: 200, max: 1400 }),
 	height: fc.integer({ min: 200, max: 900 }),
 	radius: fc.integer({ min: 8, max: 20 }),
+	margin: fc.integer({ min: 8, max: 30 }),
 	reach: fc.integer({ min: 0, max: 60 }),
 	gap: fc.integer({ min: 0, max: 8 }),
 	rings: fc.integer({ min: 0, max: 4 }),
@@ -48,7 +49,7 @@ const candidates = ([ax, ay]: Point, f: Field): Array<Point> => {
 };
 
 const inView = ([x, y]: Point, f: Field) =>
-	!(x < f.radius || y < f.radius || f.width - x < f.radius || f.height - y < f.radius);
+	!(x < f.margin || y < f.margin || f.width - x < f.margin || f.height - y < f.margin);
 
 const model = ({ anchors, field }: History): Array<Point | null> => {
 	const step = (rest: Array<Point>, shown: Array<Point>): Array<Point | null> => {
@@ -90,6 +91,10 @@ describe("stage balloons (src/lib/balloons)", () => {
 		check: same,
 		calibrations: [
 			{
+				name: "balloons whose tap circle may leave the view",
+				corrupt: (_, h) => model({ ...h, field: { ...h.field, margin: h.field.radius } }),
+			},
+			{
 				name: "balloons that may overlap",
 				corrupt: (_, h) =>
 					h.anchors.map((a) => candidates(a, h.field).find((c) => inView(c, h.field)) ?? null),
@@ -111,14 +116,14 @@ describe("stage balloons (src/lib/balloons)", () => {
 	});
 
 	it("BL2 keeps a balloon off its anchor and drops it when nothing fits", () => {
-		const field = { width: 400, height: 400, radius: 10, reach: 30, gap: 4, rings: 2 };
+		const field = { width: 400, height: 400, radius: 10, margin: 10, reach: 30, gap: 4, rings: 2 };
 		expect(placeBalloons([[300, 200]], field)).toEqual([[330, 200]]);
 		expect(placeBalloons([[200, 200]], field)).toEqual([[200, 170]]);
 		expect(placeBalloons([[200, 200]], { ...field, width: 10 })).toEqual([null]);
 	});
 
 	it("BL3 lets a balloon touch the edge of the view", () => {
-		const field = { width: 100, height: 100, radius: 10, reach: 30, gap: 0, rings: 1 };
+		const field = { width: 100, height: 100, radius: 10, margin: 10, reach: 30, gap: 0, rings: 1 };
 		const edges: Array<Point> = [
 			[60, 50],
 			[40, 50],
@@ -134,7 +139,7 @@ describe("stage balloons (src/lib/balloons)", () => {
 	});
 
 	it("BL4 lets two balloons sit exactly one balloon apart", () => {
-		const field = { width: 400, height: 400, radius: 10, reach: 20, gap: 0, rings: 1 };
+		const field = { width: 400, height: 400, radius: 10, margin: 10, reach: 20, gap: 0, rings: 1 };
 		expect(
 			placeBalloons(
 				[

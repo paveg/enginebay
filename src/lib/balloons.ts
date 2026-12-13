@@ -4,16 +4,18 @@ export type Field = {
 	width: number;
 	height: number;
 	radius: number;
+	margin: number;
 	reach: number;
 	gap: number;
 	rings: number;
 };
 
 export const RING_STEP = 1.2;
+export const HIT_RADIUS = 22;
 export const TURNS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, Math.PI] as const;
 
 const fits = ([x, y]: Point, f: Field) =>
-	x >= f.radius && x <= f.width - f.radius && y >= f.radius && y <= f.height - f.radius;
+	x >= f.margin && x <= f.width - f.margin && y >= f.margin && y <= f.height - f.margin;
 
 const outward = ([x, y]: Point, f: Field): Point => {
 	const dx = x - f.width / 2;
