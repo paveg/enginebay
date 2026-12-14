@@ -77,6 +77,7 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 				valve: one("valve", `${i}-${v.key}`),
 				follower: one("follower", `${i}-${v.key}`),
 				cam: one("cam", `${i}-${v.key}`),
+				press: one("press", `${i}-${v.key}`),
 			})),
 		};
 	});
@@ -99,7 +100,8 @@ const pistonDraw = (svg: SVGSVGElement, shape: PistonShape): Draw => {
 			if (f.turbo !== null) {
 				b.impeller?.setAttribute("transform", impellerTransform(f.turbo, p.crankDeg));
 			}
-			for (const { v, valve, follower, cam } of b.parts) {
+			for (const { v, valve, follower, cam, press } of b.parts) {
+				press?.toggleAttribute("data-on", p.lift[v.key] > 0);
 				valve?.setAttribute("transform", valveTransform(p.lift[v.key]));
 				follower?.setAttribute("d", followerPath(f, v, p.lift[v.key]));
 				cam?.setAttribute("transform", camTransform(v, p.camDeg[v.key]));

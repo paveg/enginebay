@@ -73,6 +73,15 @@
 	stroke-dasharray: 6 4;
 }
 
+.behind {
+	stroke-dasharray: 6 4;
+}
+
+[data-press][data-on] path,
+[data-press][data-on] circle {
+	stroke-width: calc(var(--line-width) * 2);
+}
+
 .hidden ellipse {
 	vector-effect: non-scaling-stroke;
 }
