@@ -307,13 +307,13 @@ const wrap = (deg: number) => {
 describe("V engine layout (src/lib/cylinders)", () => {
 	oracle({
 		id: "CL8",
-		law: "a V engine leans its banks the bank angle apart, either side of upright, and each crank pin points up its own bore at top dead centre",
+		law: "a V engine leans its banks the bank angle apart, either side of upright, and each crank pin points up its own bore at top dead centre (the section mirrors the stage, whose crank turns the other way round)",
 		histories: vees,
 		run: (h) =>
 			vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg).map((p) => ({
 				n: p.n,
 				axis: Math.round(axisDeg(p) * 1e6),
-				pinAtFiring: Math.round(wrap(pinDeg(p) - p.fireAtDeg) * 1e6),
+				pinAtFiring: Math.round(wrap(-pinDeg(p) - p.fireAtDeg) * 1e6),
 				tdc: Math.round(pistonPose(p, h, p.fireAtDeg).reachMm * 1e6),
 			})),
 		model: (h) => {
@@ -445,7 +445,7 @@ const modelBanks = (places: Places): ReadonlyArray<BankView> => {
 		own,
 		{
 			n: best.n,
-			pinGap: Math.round(wrap(pinDeg(one) - pinDeg(best)) * 1e6),
+			pinGap: Math.round(wrap(pinDeg(best) - pinDeg(one)) * 1e6),
 			axisGap: Math.round(wrap(axisDeg(one) - axisDeg(best)) * 1e6),
 		},
 	];

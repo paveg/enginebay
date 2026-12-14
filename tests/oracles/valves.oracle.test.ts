@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { describe } from "vite-plus/test";
+import { crankTurn } from "../../src/lib/cylinders";
 import { camAngle, lobeAngle } from "../../src/lib/valves";
 import type { CamDrive } from "../../src/lib/valves";
 import { oracle } from "./oracle";
@@ -56,9 +57,11 @@ describe("cam drive laws", () => {
 		histories: drives,
 		run: (h) =>
 			Math.round(
-				(camAngle(h.deg + 2, h.drive) - camAngle(h.deg, h.drive)) * (180 / Math.PI) * 1e6,
+				((camAngle(h.deg + 2, h.drive) - camAngle(h.deg, h.drive)) /
+					(crankTurn(h.deg + 2) - crankTurn(h.deg))) *
+					1e6,
 			) / 1e6,
-		model: (h) => (h.drive === "crank" ? 1 : -1),
+		model: (h) => (h.drive === "crank" ? 0.5 : -0.5),
 		calibrations: [
 			{ name: "a layshaft that turns its cams with the crank", corrupt: (e) => Math.abs(e) },
 			{ name: "a cam at crank speed", corrupt: (e) => e * 2 },

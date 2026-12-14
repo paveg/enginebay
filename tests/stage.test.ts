@@ -56,7 +56,43 @@ const turns = (engine: Engine) => {
 	];
 };
 
+const fromPulley = (o: Object3D) => {
+	const v = o.getWorldPosition(new Vector3());
+	return [-v.z, v.y] as const;
+};
+
+const sense = (engine: Engine) => {
+	const model = buildEngine(engine, surface);
+	const crank = model.parts.find((p) => p.name === "crank")?.group.children[0];
+	const pins = model.parts
+		.filter((p) => p.name === (engine.layout === "rotary" ? "piston" : "rod"))
+		.flatMap((p) => p.group.children);
+	const at = (deg: number) => {
+		model.turn(deg);
+		model.root.updateMatrixWorld(true);
+		const [cx, cy] = crank === undefined ? [0, 0] : fromPulley(crank);
+		return pins.map((pin) => {
+			const [x, y] = fromPulley(pin);
+			return [x - cx, y - cy] as const;
+		});
+	};
+	const [a, b] = [at(10), at(14)];
+	return [
+		...new Set(
+			a.map(([x0, y0], i) => {
+				const [x1, y1] = b[i] ?? [x0, y0];
+				return x0 * y1 - y0 * x1 < 0 ? "clockwise" : "anticlockwise";
+			}),
+		),
+	];
+};
+
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
+	it("G10 turns every engine clockwise seen from its pulley, as a real crank turns", () =>
+		expect(Object.fromEntries(engines.map((e) => [e.slug, sense(e)]))).toEqual(
+			Object.fromEntries(engines.map((e) => [e.slug, ["clockwise"]])),
+		));
+
 	it("G1 points every part's stage at a group the engine's own 3D model builds", () =>
 		expect(engines.flatMap((e) => unbuilt(e, built(e)))).toEqual([]));
 

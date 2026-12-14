@@ -76,19 +76,21 @@ export const vLayout = (
 	paired({
 		offsetPerPitch: V_OFFSET_PER_PITCH,
 		firstBank: -1,
-		tiltDeg: (bank) => -bank * (90 - bankAngleDeg / 2),
+		tiltDeg: (bank) => bank * (90 - bankAngleDeg / 2),
 	})(cylinders, firingOrder, boreMm, numbering);
 
-export const pinDeg = (place: CylinderPlace): number => mod(place.phaseDeg - place.tiltDeg, 360);
+export const crankTurn = (crankDeg: number): number => (-crankDeg * Math.PI) / 180;
+
+export const pinDeg = (place: CylinderPlace): number => mod(-place.phaseDeg - place.tiltDeg, 360);
 
 export const axisDeg = (place: CylinderPlace): number =>
-	mod((place.bank === 1 ? 0 : OPPOSITE_DEG) - place.tiltDeg, 360);
+	mod((place.bank === 1 ? 0 : OPPOSITE_DEG) + place.tiltDeg, 360);
 
 export type PistonPose = { pinRadialMm: number; pinLateralMm: number; reachMm: number };
 
 export const pistonPose = (place: CylinderPlace, crank: Crank, crankDeg: number): PistonPose => {
 	const r = crank.strokeMm / 2;
-	const a = ((place.phaseDeg - crankDeg) * Math.PI) / 180;
+	const a = ((crankDeg - place.phaseDeg) * Math.PI) / 180;
 	const pinLateralMm = r * Math.sin(a);
 	const pinRadialMm = r * Math.cos(a);
 	const toward = place.bank * pinRadialMm;
