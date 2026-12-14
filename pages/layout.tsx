@@ -16,8 +16,10 @@ const Layout = ({ children }: { children: ReactNode }) => {
 	return (
 		<div className={styles.shell}>
 			<Masthead home={PAGES[locale].home}>
-				<Link href={PAGES[locale].home}>{m.site.engines}</Link>
-				<a href={localePath(other, path)} hrefLang={other} lang={other}>
+				<Link href={PAGES[locale].home} className={styles.home}>
+					{m.site.engines}
+				</Link>
+				<a href={localePath(other, path)} hrefLang={other} lang={other} className={styles.language}>
 					{LANGUAGE_NAMES[other]}
 				</a>
 			</Masthead>

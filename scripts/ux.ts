@@ -244,6 +244,27 @@ const navProblems = async (page: Page) => {
 	return chapter === "0" ? [] : [`chapter ${chapter} carried over to ${href}`];
 };
 
+const languageProblems = async (page: Page) => {
+	const boxes = () =>
+		page.locator("header nav a").evaluateAll((links) =>
+			links.map((a) => {
+				const r = a.getBoundingClientRect();
+				return [Math.round(r.x), Math.round(r.width)];
+			}),
+		);
+	const before = await boxes();
+	const link = page.locator("header nav a[hreflang]");
+	const href = await link.getAttribute("href");
+	await link.click();
+	await page.waitForURL(`**${href ?? ""}`);
+	const after = await boxes();
+	return JSON.stringify(before) === JSON.stringify(after)
+		? []
+		: [
+				`switching language moved the masthead links ${JSON.stringify(before)} -> ${JSON.stringify(after)}`,
+			];
+};
+
 const visit = async (browser: Browser, base: string, v: Viewport, path: string) => {
 	const context = await browser.newContext(v.options);
 	const page = await context.newPage();
@@ -263,6 +284,7 @@ const visit = async (browser: Browser, base: string, v: Viewport, path: string) 
 				...(await stageProblems(page)),
 				...(await assemblyProblems(page)),
 				...(await navProblems(page)),
+				...(await languageProblems(page)),
 			);
 		}
 		return [...problems, ...errors].map((p) => `${v.name} ${path}: ${p}`);
