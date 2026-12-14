@@ -2,6 +2,8 @@
 	"slug": "1lr-gue",
 	"name": "Dry sump · 9,000 rpm",
 	"code": "1LR-GUE",
+	"maker": "Toyota",
+	"cars": ["Lexus LFA"],
 	"summary": "A 4.8-litre, 72° V10 for even firing: dry-sump lubrication, ten individual throttles, and a 9,000 rpm redline.",
 	"layout": "v",
 	"bankAngleDeg": 72,

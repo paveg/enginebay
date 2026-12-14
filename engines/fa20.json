@@ -2,6 +2,8 @@
 	"slug": "fa20",
 	"name": "Square bore · dual injection",
 	"code": "FA20",
+	"maker": "Subaru",
+	"cars": ["BRZ", "Toyota 86", "Scion FR-S"],
 	"summary": "A two-litre square-bore flat four mounted low in the chassis, with one direct and one port injector per cylinder.",
 	"layout": "flat",
 	"cooling": "water",

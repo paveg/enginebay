@@ -136,7 +136,7 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 				<div className={styles.top}>
 					<div className={styles.intro}>
 						<p className={styles.eyebrow}>
-							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.code}
+							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.maker} {engine.code}
 						</p>
 						<h1 className={styles.display}>
 							<Traits name={engine.name} />
@@ -174,7 +174,12 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 								label: "Type",
 								value: `${engine.code} · ${displacementCc.toLocaleString("en")} cc`,
 							},
+							{ label: "Maker", value: engine.maker },
 							{ label: "Years", value: yearRange(engine.years) },
+							{
+								label: "Fitted to",
+								value: engine.cars.map((c) => c.replaceAll(" ", "\u00a0")).join(", "),
+							},
 							{ label: "Compression", value: formatRatio(engine.compression) },
 							...kind.rows,
 						]}

@@ -3,6 +3,8 @@ import { SITE_IMAGE, SITE_NAME, SITE_ORIGIN } from "./site";
 export type EngineFacts = {
 	slug: string;
 	code: string;
+	maker: string;
+	cars: ReadonlyArray<string>;
 	name: string;
 	summary: string;
 	layout: string;
@@ -11,8 +13,10 @@ export type EngineFacts = {
 	piston?: { boreMm: number; strokeMm: number; firingOrder: ReadonlyArray<number> };
 };
 
-export const engineTitle = (e: Pick<EngineFacts, "code" | "name">): string =>
-	`${e.code} engine: ${e.name}`;
+const makerCode = (e: Pick<EngineFacts, "maker" | "code">): string => `${e.maker} ${e.code}`;
+
+export const engineTitle = (e: Pick<EngineFacts, "maker" | "code" | "name">): string =>
+	`${makerCode(e)} engine: ${e.name}`;
 
 const specs = (e: EngineFacts): Array<string> => [
 	e.layout,
@@ -23,7 +27,7 @@ const specs = (e: EngineFacts): Array<string> => [
 ];
 
 export const engineDescription = (e: EngineFacts): string =>
-	`${e.code} specs: ${specs(e).join(", ")}. ${e.summary}`;
+	`${makerCode(e)} specs: ${specs(e).join(", ")}. Fitted to ${e.cars.join(", ")}. ${e.summary}`;
 
 const enginePath = (slug: string): string => `${SITE_ORIGIN}/engines/${slug}`;
 
@@ -37,21 +41,21 @@ export const engineGraph = (e: EngineFacts) => ({
 			url: enginePath(e.slug),
 			image: SITE_IMAGE,
 			inLanguage: "en",
-			about: { "@type": "Thing", name: `${e.code} engine`, description: e.summary },
+			about: { "@type": "Thing", name: `${makerCode(e)} engine`, description: e.summary },
 			isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
 		},
 		{
 			"@type": "BreadcrumbList",
 			itemListElement: [
 				{ "@type": "ListItem", position: 1, name: "Engines", item: `${SITE_ORIGIN}/` },
-				{ "@type": "ListItem", position: 2, name: e.code, item: enginePath(e.slug) },
+				{ "@type": "ListItem", position: 2, name: makerCode(e), item: enginePath(e.slug) },
 			],
 		},
 	] as const,
 });
 
 export const indexGraph = (
-	engines: ReadonlyArray<Pick<EngineFacts, "slug" | "code" | "name">>,
+	engines: ReadonlyArray<Pick<EngineFacts, "slug" | "maker" | "code" | "name">>,
 ) => ({
 	"@context": "https://schema.org",
 	"@type": "CollectionPage",

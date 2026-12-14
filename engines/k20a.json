@@ -2,6 +2,8 @@
 	"slug": "k20a",
 	"name": "Square bore · cam switching",
 	"code": "K20A",
+	"maker": "Honda",
+	"cars": ["Civic Type R (EP3, FD2)", "Integra Type R (DC5)"],
 	"summary": "A two-litre square-bore four with chain-driven twin camshafts and switching cam lobes; the redline is above 8,000 rpm.",
 	"layout": "inline",
 	"cooling": "water",

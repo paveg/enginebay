@@ -20,4 +20,5 @@ rule becomes a check (add-a-check skill), not prose here or in a code comment.
 - `bun run budget`, `smoke` and `ux` (phone + desktop checks of every page) need `bun run build` first.
 - Before writing a small helper, look for an existing one: similarity-ts (Stop hook) misses
   copies under about 18 lines.
-- Fan site: no maker names, logos or brand styling; dimensions only from published figures; a value the sources do not give is listed in `estimated` and marked on the page.
+- Fan site: maker and car names only as plain text (`maker`, `cars`); no logos or brand styling;
+  dimensions only from published figures; a value the sources do not give is listed in `estimated`.

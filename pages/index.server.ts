@@ -59,7 +59,7 @@ export const head = defineHead((c) => {
 		title: TITLE,
 		meta: pageMeta({
 			title: TITLE,
-			description: `Real engines drawn from their published dimensions and taken apart one part at a time: ${listed.map((e) => e.code).join(", ")}.`,
+			description: `Real engines drawn from their published dimensions and taken apart one part at a time: ${listed.map((e) => `${e.maker} ${e.code}`).join(", ")}.`,
 			url: c.req.url,
 		}),
 		link: canonicalLink(c.req.url),

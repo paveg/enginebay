@@ -14,6 +14,8 @@ const word = fc.string({
 const engine: fc.Arbitrary<LlmsEngine> = fc.record({
 	slug: fc.string({ unit: fc.constantFrom("a", "b", "1", "-"), minLength: 1, maxLength: 6 }),
 	code: word,
+	maker: word,
+	cars: fc.array(word, { minLength: 1, maxLength: 3 }),
 	name: word,
 	summary: word,
 	layout: word,

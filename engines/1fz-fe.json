@@ -2,6 +2,8 @@
 	"slug": "1fz-fe",
 	"name": "Large bore · cast-iron block",
 	"code": "1FZ-FE",
+	"maker": "Toyota",
+	"cars": ["Land Cruiser (80, 100)", "Lexus LX 450"],
 	"summary": "A 4.5-litre cast-iron straight six with a 100 mm bore and seven main bearings, tuned for low-speed torque in heavy four-wheel-drive wagons.",
 	"layout": "inline",
 	"cooling": "water",

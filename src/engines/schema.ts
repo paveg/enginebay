@@ -87,6 +87,8 @@ const common = {
 	slug: pipe(string(), regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),
 	name: pipe(string(), nonEmpty()),
 	code: pipe(string(), nonEmpty()),
+	maker: pipe(string(), nonEmpty(), maxLength(30)),
+	cars: pipe(array(pipe(string(), nonEmpty(), maxLength(40))), nonEmpty(), maxLength(5)),
 	summary: pipe(string(), nonEmpty(), maxLength(160)),
 	cooling: picklist(["air", "water"]),
 	induction: optional(picklist(["natural", "turbo"]), "natural"),
