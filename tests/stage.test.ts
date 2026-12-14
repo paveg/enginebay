@@ -87,7 +87,24 @@ const sense = (engine: Engine) => {
 	];
 };
 
+const lowBarrels = (engine: Engine) => {
+	const model = buildEngine(engine, surface);
+	model.turn(0);
+	model.root.updateMatrixWorld(true);
+	const centre = (name: string) =>
+		model.parts
+			.filter((p) => p.name === name)
+			.map((p) => new Box3().setFromObject(p.group).getCenter(new Vector3()).y);
+	const [crank] = centre("crank");
+	return centre("barrel").flatMap((y, i) =>
+		crank !== undefined && y < crank - 0.05 ? [`${engine.slug} barrel ${i}`] : [],
+	);
+};
+
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
+	it("G11 stands every engine the right way up: no cylinder sits below the crank", () =>
+		expect(engines.flatMap(lowBarrels)).toEqual([]));
+
 	it("G10 turns every engine clockwise seen from its pulley, as a real crank turns", () =>
 		expect(Object.fromEntries(engines.map((e) => [e.slug, sense(e)]))).toEqual(
 			Object.fromEntries(engines.map((e) => [e.slug, ["clockwise"]])),
