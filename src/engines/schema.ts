@@ -125,6 +125,7 @@ const pistonEngine = strictObject({
 	injection: picklist(["port", "direct", "dual"]),
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
 	lubrication: optional(picklist(["wet", "dry"]), "wet"),
+	exhaustManifold: optional(picklist(["separate", "in-head"]), "separate"),
 	boreMm: positive,
 	strokeMm: positive,
 	publishedCc: optional(count),
@@ -177,6 +178,10 @@ export const engineSchema = pipe(
 			e.publishedCc === undefined ||
 			Math.abs(e.publishedCc - displacementCc(e.cylinders, e.boreMm, e.strokeMm)) <= 1,
 		"publishedCc must be within 1 cc of bore and stroke: it only settles the maker's rounding",
+	),
+	check(
+		(e) => e.layout === "flat" || e.layout === "rotary" || e.exhaustManifold === "separate",
+		"exhaustManifold in-head is drawn only for a flat engine: leave it out on inline and V engines",
 	),
 	check(
 		(e) => e.years.to === undefined || e.years.from <= e.years.to,

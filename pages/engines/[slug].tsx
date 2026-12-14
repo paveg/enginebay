@@ -25,14 +25,15 @@ import type { Props } from "./[slug].server";
 
 type Pin = { item: number; spot: SectionSpot };
 
+const reach = (e: PistonEngine): number => (e.rodMm + e.strokeMm / 2) / e.boreMm;
+
+const phoneLettering = (e: PistonEngine, base: number, longestReach: number): number =>
+	base * Math.max(1, reach(e) / longestReach);
+
 const PHONE_LETTERING = 2.9;
 const LONGEST_REACH_AT_BASE_LETTERING = 2.2;
-
-const phoneLettering = (e: PistonEngine): number =>
-	PHONE_LETTERING *
-	Math.max(1, (e.rodMm + e.strokeMm / 2) / e.boreMm / LONGEST_REACH_AT_BASE_LETTERING);
-
 const OPPOSED_PHONE_LETTERING = 4;
+const OPPOSED_LONGEST_REACH_AT_BASE_LETTERING = 2.0;
 const OPPOSED_WIDE_LETTERING = 1.35;
 
 const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyArray<Pin> }) => {
@@ -60,7 +61,9 @@ const PistonFigure = ({ engine, pins }: { engine: PistonEngine; pins: ReadonlyAr
 			callouts={pins}
 			lettering={{
 				wide: opposed(banks) ? OPPOSED_WIDE_LETTERING : 1,
-				narrow: opposed(banks) ? OPPOSED_PHONE_LETTERING : phoneLettering(engine),
+				narrow: opposed(banks)
+					? phoneLettering(engine, OPPOSED_PHONE_LETTERING, OPPOSED_LONGEST_REACH_AT_BASE_LETTERING)
+					: phoneLettering(engine, PHONE_LETTERING, LONGEST_REACH_AT_BASE_LETTERING),
 			}}
 			firingEstimated={engine.estimated.includes("firingOrder")}
 			rodEstimated={engine.estimated.includes("rodMm")}

@@ -1,0 +1,292 @@
+{
+	"slug": "cb18",
+	"name": "Long stroke · lean burn",
+	"code": "CB18",
+	"maker": "Subaru",
+	"cars": [
+		"Subaru Levorg (VN5)",
+		"Subaru Forester (SK5)",
+		"Subaru Legacy Outback (BT5)",
+		"Subaru Forester (SL5)"
+	],
+	"summary": "A 1.8-litre long-stroke flat four with one turbocharger and direct injection only; at light load it runs lean, at twice the air of a stoichiometric mix.",
+	"ja": {
+		"maker": "スバル",
+		"name": "ロング ストローク · リーンバーン",
+		"summary": "ロングストロークの1.8リッター水平対向4気筒。ターボチャージャー1基で過給し、燃料は直噴のみ。軽負荷では理論空燃比の2倍の空気で希薄燃焼する。",
+		"cars": [
+			"スバル レヴォーグ (VN5)",
+			"スバル フォレスター (SK5)",
+			"スバル レガシィ アウトバック (BT5)",
+			"スバル フォレスター (SL5)"
+		]
+	},
+	"layout": "flat",
+	"cooling": "water",
+	"induction": "turbo",
+	"turbo": "single",
+	"cylinders": 4,
+	"numbering": "alternate",
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"injection": "direct",
+	"exhaustManifold": "in-head",
+	"boreMm": 80.6,
+	"strokeMm": 88,
+	"publishedCc": 1795,
+	"rodMm": 140,
+	"estimated": ["rodMm"],
+	"compression": 10.4,
+	"firingOrder": [1, 3, 2, 4],
+	"years": {
+		"from": 2020
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド"
+			}
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー"
+			}
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector, direct",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 4,
+			"ja": {
+				"name": "燃料インジェクター（直噴）"
+			}
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4,
+			"ja": {
+				"name": "スパークプラグ"
+			}
+		},
+		{
+			"item": 7,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 2,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
+		},
+		{
+			"item": 8,
+			"name": "Valve adjusting screw",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16,
+			"note": "Screws, not shims, set the clearance; there are no hydraulic lash adjusters.",
+			"ja": {
+				"name": "バルブ調整スクリュー",
+				"note": "シムではなくスクリューでクリアランスを調整する。油圧ラッシュアジャスターはない。"
+			}
+		},
+		{
+			"item": 9,
+			"name": "Cam cover, one per camshaft",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 4,
+			"ja": {
+				"name": "カムカバー（カムシャフトごと）"
+			}
+		},
+		{
+			"item": 10,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 4,
+			"ja": {
+				"name": "カムシャフト"
+			}
+		},
+		{
+			"item": 11,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16,
+			"ja": {
+				"name": "バルブ"
+			}
+		},
+		{
+			"item": 12,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 2,
+			"note": "The exhaust ports merge inside the head, which serves as the exhaust manifold.",
+			"ja": {
+				"name": "シリンダーヘッド",
+				"note": "排気ポートはヘッドの中で集合し、ヘッドがエキゾーストマニホールドを兼ねる。"
+			}
+		},
+		{
+			"item": 13,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 4,
+			"ja": {
+				"name": "シリンダーボア"
+			}
+		},
+		{
+			"item": 14,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 4,
+			"ja": {
+				"name": "ピストン"
+			}
+		},
+		{
+			"item": 15,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 4,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
+		},
+		{
+			"item": 16,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"note": "Thin webs and counterweights keep it 315.9 mm long; the bores sit 98.6 mm apart.",
+			"ja": {
+				"name": "クランクシャフト",
+				"note": "薄いウェブとカウンターウェイトで、全長は315.9 mm。ボアピッチは98.6 mm。"
+			}
+		},
+		{
+			"item": 17,
+			"name": "Cylinder block half, open deck",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーブロック半割（オープンデッキ）"
+			}
+		},
+		{
+			"item": 18,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
+		},
+		{
+			"item": 19,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
+		},
+		{
+			"item": 20,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
+		},
+		{
+			"item": 21,
+			"name": "Turbocharger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1,
+			"ja": {
+				"name": "ターボチャージャー"
+			}
+		}
+	],
+	"sources": [
+		{
+			"publisher": "Toyota-Club.net",
+			"title": "CB18 engine",
+			"url": "https://toyota-club.net/files/faq/20-10-20_faq_subaru_cb_en.htm"
+		},
+		{
+			"publisher": "MotorReviewer",
+			"title": "CB18 1.8L turbo engine",
+			"url": "https://www.motorreviewer.com/engine.php?engine_id=215"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "CB engine (applications and chassis codes)",
+			"url": "https://en.wikipedia.org/wiki/Subaru_CB_engine"
+		},
+		{
+			"publisher": "Motor-Fan",
+			"title": "CB18 engine article, part 2 (lean burn)",
+			"url": "https://motor-fan.jp/article/781245/",
+			"lang": "ja"
+		}
+	]
+}

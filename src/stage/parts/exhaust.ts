@@ -2,6 +2,7 @@ import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_Z, bake, lathe, merged, mesh, tube } from "../kit";
 import { BANKS, alongShift, deckShift, part, still, xOf } from "../rig";
+import { turbo } from "./inline";
 import type { Build, Built } from "../rig";
 
 export const exhaust = (b: Build): Built => {
@@ -88,14 +89,37 @@ export const exhaust = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
+const centreOf = (b: Build) => {
+	const xs = b.places.map(xOf);
+	return {
+		mid: (Math.min(...xs) + Math.max(...xs)) / 2,
+		back: -Math.max(...xs.map(Math.abs)) - 1.6,
+	};
+};
+
+const collector = (b: Build) => {
+	const { mid, back } = centreOf(b);
+	return [
+		bake(new RoundedBoxGeometry(0.6, 0.36, 0.7, 4, 0.14), [mid, -1.48, 0]),
+		tube(
+			[
+				[mid - 0.2, -1.5, 0],
+				[mid - 1.0, -1.55, 0.05],
+				[back, -1.55, 0.1],
+			],
+			0.13,
+			24,
+		),
+		bake(new RoundedBoxGeometry(0.9, 0.42, 0.5, 4, 0.16), [back + 0.9, -1.55, 0.1]),
+	];
+};
+
 export const headers = (b: Build): Built => {
 	const { places, surface } = b;
 	const at = deckShift(b);
+	const { mid } = centreOf(b);
 	const p = part("exhaust", [0, -3.0, 0]);
 	const pipes = [];
-	const xs = places.map(xOf);
-	const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-	const back = -Math.max(...xs.map(Math.abs)) - 1.6;
 	for (const c of places) {
 		const s = c.bank;
 		const x = xOf(c);
@@ -113,19 +137,49 @@ export const headers = (b: Build): Built => {
 			bake(new TorusGeometry(0.095, 0.02, 8, 24), [x, -0.72, s * at(2.22)], ALONG_Z),
 		);
 	}
-	pipes.push(
-		bake(new RoundedBoxGeometry(0.6, 0.36, 0.7, 4, 0.14), [mid, -1.48, 0]),
-		tube(
-			[
-				[mid - 0.2, -1.5, 0],
-				[mid - 1.0, -1.55, 0.05],
-				[back, -1.55, 0.1],
-			],
-			0.13,
-			24,
-		),
-		bake(new RoundedBoxGeometry(0.9, 0.42, 0.5, 4, 0.16), [back + 0.9, -1.55, 0.1]),
-	);
+	pipes.push(...collector(b));
 	merged(pipes, surface.pipe, p.group);
 	return { parts: [p], turn: still };
 };
+
+export const inHeadExhaust = (b: Build): Built => {
+	const { surface } = b;
+	const at = deckShift(b);
+	const { mid } = centreOf(b);
+	const p = part("exhaust", [0, -3.0, 0]);
+	const pipes = [];
+	for (const s of BANKS) {
+		pipes.push(
+			tube(
+				[
+					[mid, -0.7, s * at(2.22)],
+					[mid, -1.05, s * at(2.05)],
+					[mid + 0.1, -1.4, s * 1.0],
+					[mid + 0.2, -1.45, s * 0.25],
+				],
+				0.13,
+				32,
+			),
+			bake(new TorusGeometry(0.15, 0.025, 8, 24), [mid, -0.72, s * at(2.22)], ALONG_Z),
+		);
+	}
+	pipes.push(...collector(b));
+	merged(pipes, surface.pipe, p.group);
+	return { parts: [p], turn: still };
+};
+
+export const turbocharged =
+	(make: (b: Build) => Built, turbos: 1 | 2) =>
+	(b: Build): Built => {
+		const built = make(b);
+		const { mid } = centreOf(b);
+		const zs = turbos === 1 ? [0] : [-0.55, 0.55];
+		for (const p of built.parts.filter((x) => x.name === "exhaust")) {
+			merged(
+				zs.flatMap((z) => turbo(mid - 0.3, -1.9, z)),
+				b.surface.cast,
+				p.group,
+			);
+		}
+		return built;
+	};

@@ -51,6 +51,7 @@ const sump = (slug: string) => {
 				.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0);
 };
 
+const builtFresh = (x: Engine) => new Set(buildEngine(x, surface).parts.map((p) => p.name));
 const built = (engine: Engine) => new Set(modelOf(engine).parts.map((p) => p.name));
 
 const unbuilt = (engine: Engine, groups: ReadonlySet<string>) =>
@@ -173,10 +174,13 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			sr20det: [0.5],
 			rb26dett: [0.5],
 			"1gr-fe": [0.5],
+			fa24: [0.5],
+			"g16e-gts": [0.5],
+			cb18: [0.5],
 		});
 	});
 
-	it("G12 draws one turbo housing for a single or twin-scroll turbo and two for a pair", () => {
+	it("G12 draws one turbo housing for a single or twin-scroll turbo and two for a pair, flat engines too", () => {
 		const perTurbo = turbo(0, 0, 0).reduce((n, g) => n + g.getAttribute("position").count, 0);
 		const housings = (e: Engine) =>
 			meshesOf(modelOf(e).root)
@@ -186,7 +190,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		expect(
 			Object.fromEntries(
 				engines.flatMap((e) =>
-					e.layout === "inline" && e.turbo !== undefined ? [[e.slug, [e.turbo, housings(e)]]] : [],
+					e.layout !== "rotary" && e.turbo !== undefined ? [[e.slug, [e.turbo, housings(e)]]] : [],
 				),
 			),
 		).toEqual({
@@ -196,7 +200,32 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			n54: ["parallel", 2],
 			rb26dett: ["parallel", 2],
 			sr20det: ["single", 1],
+			"g16e-gts": ["single", 1],
+			cb18: ["single", 1],
 		});
+	});
+
+	it("G12 calibration: a flat engine with a pair of turbos draws two housings", () => {
+		const cb = engines.find((x) => x.slug === "cb18");
+		const perTurbo = turbo(0, 0, 0).reduce((n, g) => n + g.getAttribute("position").count, 0);
+		const housings = (e: Engine) => {
+			const model = buildEngine(e, surface);
+			const exhaust = model.parts.filter((p) => p.name === "exhaust");
+			return (
+				meshesOf(model.root)
+					.filter((m) => m.material === surface.cast)
+					.filter((m) => exhaust.some((p) => isIn(m, p.group)))
+					.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0) / perTurbo
+			);
+		};
+		expect(cb && [housings(cb), housings({ ...cb, turbo: "parallel" })]).toEqual([1, 2]);
+	});
+
+	it("G15 keeps the shroud and fan on an air-cooled flat engine when it gains a turbo", () => {
+		const e = engines.find((x) => x.slug === "flat-six-993");
+		expect(
+			e && [...builtFresh({ ...e, induction: "turbo", turbo: "parallel" })].toSorted(),
+		).toEqual(e && [...builtFresh(e)].toSorted());
 	});
 
 	it("G13 hangs a wet sump under a V engine and scavenge pumps only under a dry one", () => {
@@ -228,6 +257,9 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			sr20det: [2],
 			rb26dett: [2],
 			"1gr-fe": [2, 2],
+			fa24: [2, 2],
+			"g16e-gts": [2],
+			cb18: [2, 2],
 		});
 	});
 
@@ -461,6 +493,9 @@ describe("section cams (src/cycle)", () => {
 			sr20det: [0.5],
 			rb26dett: [0.5],
 			"1gr-fe": [0.5, 0.5],
+			fa24: [0.5, 0.5],
+			"g16e-gts": [0.5],
+			cb18: [0.5, 0.5],
 		});
 	});
 });

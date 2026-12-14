@@ -7,7 +7,7 @@ import { crankcase } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
 import { cylinders } from "./parts/cylinders";
-import { exhaust, headers } from "./parts/exhaust";
+import { exhaust, headers, inHeadExhaust, turbocharged } from "./parts/exhaust";
 import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
 import { buildRotary } from "./parts/rotary";
@@ -29,6 +29,7 @@ export type PistonSpec = {
 	induction: "natural" | "turbo";
 	turbo?: TurboLayout | undefined;
 	lubrication?: "wet" | "dry" | undefined;
+	exhaustManifold?: "separate" | "in-head" | undefined;
 	firingOrder: ReadonlyArray<number>;
 	boreMm: number;
 	strokeMm: number;
@@ -53,11 +54,6 @@ const upright =
 		return built;
 	};
 
-const FLAT: Readonly<Record<PistonSpec["cooling"], ReadonlyArray<Builder>>> = {
-	air: [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, exhaust, cooling],
-	water: [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, headers, accessories],
-};
-
 export type TurboLayout = "single" | "twin-scroll" | "parallel" | "sequential";
 
 export const TURBOS: Readonly<Record<TurboLayout, 1 | 2>> = {
@@ -69,6 +65,15 @@ export const TURBOS: Readonly<Record<TurboLayout, 1 | 2>> = {
 
 const inlineExhaust = (spec: PistonSpec): Builder =>
 	spec.induction === "turbo" ? turboExhaust(TURBOS[spec.turbo ?? "single"]) : plainExhaust;
+
+const flat = (spec: PistonSpec): ReadonlyArray<Builder> => {
+	const water = spec.exhaustManifold === "in-head" ? inHeadExhaust : headers;
+	const pipes = spec.cooling === "air" ? exhaust : water;
+	const out =
+		spec.induction === "turbo" ? turbocharged(pipes, TURBOS[spec.turbo ?? "single"]) : pipes;
+	const around = spec.cooling === "air" ? cooling : accessories;
+	return [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, out, around];
+};
 
 const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	crankcase,
@@ -99,7 +104,10 @@ const buildersOf = (spec: PistonSpec) => {
 	if (spec.layout === "inline") {
 		return inline(spec);
 	}
-	return spec.layout === "v" ? vee(spec) : FLAT[spec.cooling];
+	if (spec.layout === "v") {
+		return vee(spec);
+	}
+	return flat(spec);
 };
 
 const tilt = (parts: ReadonlyArray<Part>, places: ReturnType<typeof cylinderPlaces>) => {

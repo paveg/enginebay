@@ -36,7 +36,7 @@ const rotaryValid = {
 };
 
 const MAKERS =
-	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ)\b|ポルシェ|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ/i;
+	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ|Yaris|Corolla|Levorg|Forester|Outback|Legacy)\b|ポルシェ|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ|ヤリス|カローラ|レヴォーグ|フォレスター|アウトバック|レガシィ/i;
 const copy = (e: (typeof engines)[number]) => {
 	const { sources: _sources, maker: _maker, cars: _cars, ja, ...rest } = e;
 	const { maker: _jaMaker, cars: _jaCars, ...jaCopy } = ja;
@@ -137,10 +137,22 @@ describe("engine definitions (engines/*.json)", () => {
 		["sr20det", 1998, 4],
 		["rb26dett", 2568, 6],
 		["1gr-fe", 3956, 6],
+		["fa24", 2387, 4],
+		["g16e-gts", 1618, 3],
+		["cb18", 1795, 4],
 	])("E26 gives the %s its published %i cc on %i cylinders", (slug, cc, cylinders) => {
 		const e = piston(slug);
 		expect(e && sweptCc(e)).toBe(cc);
 		expect(e?.cylinders).toBe(cylinders);
+	});
+
+	it("E28 draws the exhaust manifold inside the heads only on a flat engine", () => {
+		expect(piston("cb18")?.exhaustManifold).toBe("in-head");
+		expect(piston("fa24")?.exhaustManifold).toBe("separate");
+		expect(() => parseOne({ ...valid, exhaustManifold: "in-head" })).not.toThrow();
+		expect(() =>
+			parseOne({ ...structuredClone(findEngine("2jz-gte")), exhaustManifold: "in-head" }),
+		).toThrow(/in-head is drawn only for a flat engine/);
 	});
 
 	it("E27 lets a published displacement settle the maker's rounding, and nothing more", () => {

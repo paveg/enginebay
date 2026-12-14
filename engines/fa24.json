@@ -1,0 +1,283 @@
+{
+	"slug": "fa24",
+	"name": "Short stroke · dual injection",
+	"code": "FA24",
+	"maker": "Subaru",
+	"cars": ["Toyota GR86 (ZN8)", "Subaru BRZ (ZD8)"],
+	"summary": "A 2.4-litre flat four, wider in bore than the FA20 on the same 86 mm stroke, with one direct and one port injector per cylinder.",
+	"ja": {
+		"maker": "スバル",
+		"name": "ショート ストローク · デュアル インジェクション",
+		"summary": "FA20と同じ86 mm のストロークのまま、ボアを広げた2.4リッター水平対向4気筒。1気筒に直噴とポート噴射のインジェクターを1本ずつ備える。",
+		"cars": ["トヨタ GR86 (ZN8)", "スバル BRZ (ZD8)"]
+	},
+	"layout": "flat",
+	"cooling": "water",
+	"cylinders": 4,
+	"numbering": "alternate",
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"injection": "dual",
+	"boreMm": 94,
+	"strokeMm": 86,
+	"rodMm": 129.3,
+	"estimated": ["rodMm"],
+	"compression": 12.5,
+	"firingOrder": [1, 3, 2, 4],
+	"years": {
+		"from": 2021
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"note": "Shorter, wider runners than on the FA20, and mounted lower.",
+			"ja": {
+				"name": "インテークマニホールド",
+				"note": "FA20よりランナーが短く太く、取付位置も低い。"
+			}
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector, direct and port",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 8,
+			"note": "One injector in the chamber and one in the port, per cylinder.",
+			"ja": {
+				"name": "燃料インジェクター（直噴・ポート）",
+				"note": "1気筒につき、燃焼室に1本、ポートに1本。"
+			}
+		},
+		{
+			"item": 4,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
+		},
+		{
+			"item": 5,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4,
+			"ja": {
+				"name": "スパークプラグ"
+			}
+		},
+		{
+			"item": 6,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
+		},
+		{
+			"item": 7,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 2,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
+		},
+		{
+			"item": 8,
+			"name": "Valve cover, plastic",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2,
+			"ja": {
+				"name": "バルブカバー（樹脂）"
+			}
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 4,
+			"ja": {
+				"name": "カムシャフト"
+			}
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16,
+			"ja": {
+				"name": "バルブ"
+			}
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore, cast-in iron liner",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 4,
+			"ja": {
+				"name": "シリンダーボア（鋳鉄ライナー鋳込み）"
+			}
+		},
+		{
+			"item": 13,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 4,
+			"ja": {
+				"name": "ピストン"
+			}
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 4,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
+		},
+		{
+			"item": 16,
+			"name": "Cylinder block half, open deck",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーブロック半割（オープンデッキ）"
+			}
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
+		},
+		{
+			"item": 18,
+			"name": "Oil cooler",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1,
+			"note": "New with the 2.4 litre; the FA20 had none.",
+			"ja": {
+				"name": "オイルクーラー",
+				"note": "2.4リッターで新たに加わった。FA20にはなかった。"
+			}
+		},
+		{
+			"item": 19,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
+		},
+		{
+			"item": 21,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
+		}
+	],
+	"sources": [
+		{
+			"publisher": "MotorReviewer",
+			"title": "FA24D 2.4L engine",
+			"url": "https://www.motorreviewer.com/engine.php?engine_id=213"
+		},
+		{
+			"publisher": "Motor-Fan",
+			"title": "FA24 engine article",
+			"url": "https://motor-fan.jp/article/9117/",
+			"lang": "ja"
+		},
+		{
+			"publisher": "Rallispec",
+			"title": "FA20/FA24 replacement rod set (rod 129.3 mm)",
+			"url": "https://www.rallispec.com/products/saenz-h-beam-connecting-rod-set-fa"
+		},
+		{
+			"publisher": "Flatirons Tuning",
+			"title": "FA24 timing kit (two chains)",
+			"url": "https://www.flatironstuning.com/fa24-timing-kit"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "86, second generation (chassis codes)",
+			"url": "https://en.wikipedia.org/wiki/Toyota_86"
+		}
+	]
+}
