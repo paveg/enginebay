@@ -21,6 +21,19 @@
 	line-height: 1;
 }
 
+.title {
+	display: block;
+}
+
+.traits {
+	display: block;
+	margin-top: var(--space-3);
+	color: var(--color-text-sub);
+	font-size: var(--text-heading);
+	letter-spacing: normal;
+	line-height: 1.15;
+}
+
 .heading {
 	font-size: var(--text-heading);
 	font-weight: 500;
@@ -169,5 +182,9 @@
 @media (max-width: 24em) {
 	.display {
 		font-size: var(--text-heading);
+	}
+
+	.traits {
+		font-size: var(--text-lead);
 	}
 }

@@ -139,10 +139,15 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 				<div className={styles.top}>
 					<div className={styles.intro}>
 						<p className={styles.eyebrow}>
-							Sheet {two(sheet.number)} / {two(sheet.total)} · {engine.maker} {engine.code}
+							Sheet {two(sheet.number)} / {two(sheet.total)}
 						</p>
 						<h1 className={styles.display}>
-							<Traits name={engine.name} />
+							<span className={styles.title}>
+								{engine.maker} <span className={styles.word}>{engine.code}</span>
+							</span>{" "}
+							<span className={styles.traits}>
+								<Traits name={engine.name} />
+							</span>
 						</h1>
 					</div>
 					<p className={styles.lead}>{bindUnits(engine.summary)}</p>
