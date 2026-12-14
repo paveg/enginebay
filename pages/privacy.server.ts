@@ -10,7 +10,7 @@ const PAGE = {
 	ja: {
 		title: "プライバシー",
 		description:
-			"enginebay が訪問について記録すること。Cookie・アカウント・広告はなく、Cloudflare Web Analytics による匿名の閲覧数だけを数える。",
+			"enginebay が訪問について記録する内容。Cookie・アカウント・広告はなく、Cloudflare Web Analytics による匿名の閲覧数を数える。",
 	},
 };
 

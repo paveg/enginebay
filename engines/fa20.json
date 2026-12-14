@@ -7,8 +7,8 @@
 	"summary": "A two-litre square-bore flat four mounted low in the chassis, with one direct and one port injector per cylinder.",
 	"ja": {
 		"maker": "スバル",
-		"name": "スクエアボア · デュアル インジェクション",
-		"summary": "車体の低い位置に積む、スクエアボアの2リッター水平対向4気筒。1気筒に直噴とポート噴射のインジェクターを1本ずつ持つ。",
+		"name": "スクエア · デュアル インジェクション",
+		"summary": "車体の低い位置に積む、ボアとストロークが等しい2リッター水平対向4気筒。1気筒に直噴とポート噴射のインジェクターを1本ずつ備える。",
 		"cars": ["スバル BRZ (ZC6)", "トヨタ 86 (ZN6)", "サイオン FR-S"]
 	},
 	"layout": "flat",

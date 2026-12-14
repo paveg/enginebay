@@ -12,7 +12,7 @@
 	"ja": {
 		"maker": "日産",
 		"name": "6連スロットル · ツインターボ",
-		"summary": "6連の独立スロットル、並列2基のターボチャージャー、ベルト駆動のツインカムを持つ2.6リッター鋳鉄直列6気筒。",
+		"summary": "6連の独立スロットル、並列2基のターボチャージャー、ベルト駆動のツインカムを備えた、鋳鉄ブロックの2.6リッター直列6気筒。",
 		"cars": [
 			"日産 スカイライン GT-R (BNR32)",
 			"日産 スカイライン GT-R (BCNR33)",
@@ -57,7 +57,7 @@
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
 				"name": "独立スロットルボディ",
-				"note": "1気筒に1枚のバタフライを持ち、スロットル操作に即応する。"
+				"note": "1気筒に1枚ずつバタフライを備え、スロットル操作に即応する。"
 			}
 		},
 		{
@@ -119,7 +119,7 @@
 			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier.",
 			"ja": {
 				"name": "ソリッドリフター",
-				"note": "油圧アジャスターを持たないソリッドリフター。高回転でも正確だが、音は大きい。"
+				"note": "油圧アジャスターのないソリッドリフター。高回転でも正確だが、音は大きい。"
 			}
 		},
 		{
@@ -278,7 +278,7 @@
 			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds.",
 			"ja": {
 				"name": "ターボチャージャー（セラミックタービン）",
-				"note": "2基のターボは順次ではなく並列で稼働し、全回転域で両基が作動する。"
+				"note": "2基のターボは順次ではなく並列で稼働し、全回転域で2基とも作動する。"
 			}
 		}
 	],

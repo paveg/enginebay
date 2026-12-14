@@ -106,7 +106,7 @@
 			"note": "Seals each rotor tip against the housing; its wear determines engine life.",
 			"ja": {
 				"name": "アペックスシール",
-				"note": "ローターの頂点とハウジングの間をシールする。その摩耗がエンジンの寿命を決める。"
+				"note": "ローターの頂点とハウジングの間をシールする。シールの摩耗が、エンジンの寿命を左右する。"
 			}
 		},
 		{
@@ -149,7 +149,7 @@
 			"note": "Meters a small quantity of oil into the chambers to lubricate the seals.",
 			"ja": {
 				"name": "メタリングオイルポンプ",
-				"note": "少量のオイルを計って作動室へ送り、シールを潤滑する。"
+				"note": "少量のオイルを計量して作動室へ送り、シールを潤滑する。"
 			}
 		},
 		{

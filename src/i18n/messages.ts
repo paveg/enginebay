@@ -266,7 +266,7 @@ const ja: Messages = {
 		title: "エンジンの諸元・断面図・分解図",
 		description: (listed: ReadonlyArray<string>): string =>
 			`実在のエンジンを公表寸法から作図し、部品を1点ずつ分解して見せる技術資料集: ${listed.join("、")}。`,
-		eyebrow: "図面登録簿",
+		eyebrow: "図面台帳",
 		display: (n: number): string => `${n}基のエンジンを縮尺どおりに描き、スクロールで分解する。`,
 		lead: "1基につき図面1枚。寸法入りの断面図のあとに3Dの組立図が続き、スクロールすると部品が1点ずつ分かれる。",
 		mark: "クランク、コネクティングロッド、ピストン。ストロークとボアの寸法入り",
@@ -277,8 +277,8 @@ const ja: Messages = {
 		group: (title: string): string => `${title}エンジン`,
 		sheets: (n: number): string => `${n}枚`,
 		card: { layout: "形式", capacity: "排気量", built: "生産" },
-		halfSection: (code: string): string => `${code} の半断面`,
-		rotorSection: (code: string): string => `${code} のローターハウジング断面`,
+		halfSection: (code: string): string => `${code} の半断面図`,
+		rotorSection: (code: string): string => `${code} のローターハウジング断面図`,
 		drawing: { stroke: "ストローク", bore: "ボア", width: "幅" },
 	},
 	engine: {
@@ -318,7 +318,7 @@ const ja: Messages = {
 		section: "01 · 断面",
 		assembly: "02 · 組立",
 		exploded: "分解図",
-		assembled: (code: string): string => `組み上がった ${code}。スクロールで部品が分かれる`,
+		assembled: (code: string): string => `組み立てた状態の ${code}。スクロールすると部品が分かれる`,
 		parts: "03 · 部品",
 		partsList: "部品表",
 		sources: "出典",
@@ -332,15 +332,15 @@ const ja: Messages = {
 		prev: "前の図面",
 		next: "次の図面",
 		pistonFigure: (banks, bore, stroke) =>
-			`${banks.length === 2 ? `1番・${banks[1]?.n}番気筒` : "1番気筒"}の断面。ボア ${formatMm(bore)} mm、ストローク ${formatMm(stroke)} mm。吸気・圧縮・膨張・排気と回る`,
+			`${banks.length === 2 ? `1番・${banks[1]?.n}番気筒` : "1番気筒"}の断面図。ボア ${formatMm(bore)} mm、ストローク ${formatMm(stroke)} mm。吸気・圧縮・膨張・排気の行程を繰り返す`,
 		rotaryFigure: (radius, eccentricity) =>
-			`ローターハウジング1室の断面。ローター半径 ${formatMm(radius)} mm、偏心量 ${formatMm(eccentricity)} mm。吸気・圧縮・膨張・排気と回る`,
+			`ローターハウジング1室の断面図。ローター半径 ${formatMm(radius)} mm、偏心量 ${formatMm(eccentricity)} mm。吸気・圧縮・膨張・排気の行程を繰り返す`,
 	},
 	partsTable: { item: "番号", part: "部品", qty: "数量" },
 	stage: {
 		chapters: [
 			{ step: "1 / 3 · 組立", line: "すべての部品が組み付いた状態。", moving: " 回転中。" },
-			{ step: "2 / 3 · 分解", line: "各部品が組付けの軸に沿って抜けていく。", moving: "" },
+			{ step: "2 / 3 · 分解", line: "各部品が、組み付けた方向に沿って抜けていく。", moving: "" },
 			{
 				step: "3 / 3 · 番号",
 				line: "バルーンの数字は部品番号。部品表の行を選ぶと、その部品が強調される。",
@@ -358,17 +358,17 @@ const ja: Messages = {
 		turnOf: (deg: number): string => `${deg}° / 360°`,
 		sectionTitle: (shape: CycleShape): string => {
 			if (shape.kind === "rotary") {
-				return "第1ローターの断面。ハッチングの作動室が 1A";
+				return "第1ローターの断面図。ハッチングの作動室が 1A";
 			}
 			const [, across] = shape.banks;
 			if (across === undefined) {
-				return "1番気筒の断面";
+				return "1番気筒の断面図";
 			}
 			const how =
 				across.axisDeg === 180
 					? "クランクを挟んで向かい合う"
 					: `${sharesPin(across) ? "1本のクランクピン上" : "別々のクランクピン上"}で ${across.axisDeg}° 開く`;
-			return `1番・${across.n}番気筒の断面。両者は${how}`;
+			return `1番・${across.n}番気筒の断面図。2つの気筒は${how}`;
 		},
 		switched: "。切替式の高リフトカムローブは破線",
 		turbo: {
@@ -389,7 +389,7 @@ const ja: Messages = {
 			}`,
 		rotorDetail: "詳細A（拡大）: リーディングプラグとトレーリングプラグ",
 		indicator: (piston, compression) =>
-			`指圧線図、${piston ? "1番気筒" : "作動室 1A"}、両対数目盛。圧縮比 ${formatRatio(compression)} の理論サイクルで、実測ではない`,
+			`指圧線図、${piston ? "1番気筒" : "作動室 1A"}、両対数目盛。圧縮比 ${formatRatio(compression)} の理論サイクルを描いたもので、実測値ではない`,
 		readouts: {
 			piston: ["クランク角", "1番気筒", "TDC から", "容積"],
 			rotary: ["シャフト角", "作動室 1A", "ローター", "容積"],

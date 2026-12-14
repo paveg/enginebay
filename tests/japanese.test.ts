@@ -62,15 +62,15 @@ describe("Japanese copy (src/i18n/glossary.ts)", () => {
 	});
 
 	it("JA3 calibration: catches an unbroken long trait, passes one with a break mark", () => {
-		expect(longTraitWords("スクエアボア · シーケンシャルツインターボ")).toEqual([
+		expect(longTraitWords("スクエア · シーケンシャルツインターボ")).toEqual([
 			"シーケンシャルツインターボ",
 		]);
-		expect(longTraitWords("スクエアボア · シーケンシャル ツインターボ")).toEqual([]);
+		expect(longTraitWords("スクエア · シーケンシャル ツインターボ")).toEqual([]);
 	});
 
 	it("JA3 drops a break mark between Japanese words and keeps a space beside Latin", () => {
-		expect(tightName("スクエアボア · シーケンシャル ツインターボ")).toBe(
-			"スクエアボア · シーケンシャルツインターボ",
+		expect(tightName("スクエア · シーケンシャル ツインターボ")).toBe(
+			"スクエア · シーケンシャルツインターボ",
 		);
 		expect(tightName("654 cc ローター")).toBe("654 cc ローター");
 		expect(joinsTight("シーケンシャル", "ツインターボ")).toBe(true);

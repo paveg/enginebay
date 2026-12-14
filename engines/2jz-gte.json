@@ -7,8 +7,8 @@
 	"summary": "A three-litre cast-iron straight six, square in bore and stroke, with two turbochargers in sequence.",
 	"ja": {
 		"maker": "トヨタ",
-		"name": "スクエアボア · シーケンシャル ツインターボ",
-		"summary": "ボアとストロークが等しい3リッター鋳鉄直列6気筒。2基のターボチャージャーが順次過給する。",
+		"name": "スクエア · シーケンシャル ツインターボ",
+		"summary": "ボアとストロークが等しい、鋳鉄ブロックの3リッター直列6気筒。2基のターボチャージャーが順次過給する。",
 		"cars": ["トヨタ スープラ (JZA80)", "トヨタ アリスト (JZS147, JZS161)"]
 	},
 	"layout": "inline",

@@ -73,7 +73,7 @@
 			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke.",
 			"ja": {
 				"name": "燃料インジェクター（ピエゾ直噴）",
-				"note": "燃焼室のピエゾインジェクターは開弁応答が速く、1行程あたり複数回の噴射が可能。"
+				"note": "燃焼室のピエゾインジェクターは開弁が速く、1行程に複数回噴射できる。"
 			}
 		},
 		{

@@ -8,7 +8,7 @@
 	"ja": {
 		"maker": "ポルシェ",
 		"name": "空冷 · SOHC · 2バルブ",
-		"summary": "993世代の3.6リッター空冷水平対向6気筒。1気筒2バルブ、ツインプラグ点火で、1基の軸流ファンで冷却する。",
+		"summary": "993世代の3.6リッター空冷水平対向6気筒。1気筒2バルブ、ツインプラグ点火。1基の軸流ファンで冷却する。",
 		"cars": ["ポルシェ 911 (993)"]
 	},
 	"layout": "flat",
@@ -81,7 +81,7 @@
 			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore.",
 			"ja": {
 				"name": "ディストリビューター（プライマリー・セカンダリー）",
-				"note": "ツインプラグ点火。1気筒2本のプラグが、100 mm のボアを渡る火炎の距離を縮める。"
+				"note": "ツインプラグ点火。1気筒に2本あるプラグが、100 mm のボアの中で火炎が伝わる距離を縮める。"
 			}
 		},
 		{
@@ -166,7 +166,7 @@
 			"note": "Individually finned barrels; airflow, not coolant, removes the heat.",
 			"ja": {
 				"name": "フィン付きシリンダー",
-				"note": "1本ずつフィンを持つシリンダー。冷却水ではなく空気流で放熱する。"
+				"note": "1本ずつフィンの付いたシリンダー。冷却水ではなく空気の流れで放熱する。"
 			}
 		},
 		{

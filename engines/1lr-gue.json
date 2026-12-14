@@ -8,7 +8,7 @@
 	"ja": {
 		"maker": "トヨタ",
 		"name": "ドライサンプ · 9,000 rpm",
-		"summary": "等間隔燃焼のための72° V型10気筒、4.8リッター。ドライサンプ潤滑、10連の独立スロットル、レッドラインは9,000 rpm。",
+		"summary": "バンク角72°で等間隔燃焼となる、4.8リッター V型10気筒。ドライサンプ潤滑、10連の独立スロットル、レッドラインは9,000 rpm。",
 		"cars": ["レクサス LFA"]
 	},
 	"layout": "v",
@@ -49,7 +49,7 @@
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
 				"name": "独立スロットルボディ",
-				"note": "1気筒に1枚のバタフライを持ち、スロットル操作に即応する。"
+				"note": "1気筒に1枚ずつバタフライを備え、スロットル操作に即応する。"
 			}
 		},
 		{
@@ -166,7 +166,7 @@
 			"note": "Low reciprocating mass enables the 9,000 rpm redline.",
 			"ja": {
 				"name": "チタンコネクティングロッド",
-				"note": "往復質量を抑え、9,000 rpm のレッドラインを可能にする。"
+				"note": "往復質量が小さく、レッドラインの9,000 rpm まで回せる。"
 			}
 		},
 		{
@@ -200,7 +200,7 @@
 			"note": "Lowers the centre of gravity and maintains oil supply under high lateral load.",
 			"ja": {
 				"name": "ドライサンプとスカベンジポンプ",
-				"note": "重心を下げ、大きな横Gの下でもオイルの供給を保つ。"
+				"note": "重心を下げ、大きな横Gがかかってもオイルの供給を保つ。"
 			}
 		},
 		{

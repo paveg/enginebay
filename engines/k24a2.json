@@ -7,8 +7,8 @@
 	"summary": "A 2.4-litre long-stroke four in an aluminium block with cast-in iron liners, with chain-driven twin camshafts and switching cam lobes.",
 	"ja": {
 		"maker": "ホンダ",
-		"name": "ロング ストローク · カム切替",
-		"summary": "鋳鉄ライナーを鋳込んだアルミブロックに収めた、ロングストロークの2.4リッター直列4気筒。チェーン駆動のツインカムと切替式のカムローブを持つ。",
+		"name": "ロング ストローク · 可変バルブリフト",
+		"summary": "鋳鉄ライナーを鋳込んだアルミブロックに収めた、ロングストロークの2.4リッター直列4気筒。チェーン駆動のツインカムと切替式のカムローブを備える。",
 		"cars": ["アキュラ TSX (CL9)"]
 	},
 	"layout": "inline",
@@ -98,7 +98,7 @@
 			"note": "The rockers switch to high-lift cam lobes at high engine speed, near 6,000 rpm.",
 			"ja": {
 				"name": "ロッカーアーム",
-				"note": "高回転域、約6,000 rpm で高リフトのカムローブに切り替わる。"
+				"note": "約6,000 rpm の高回転域で高リフトのカムローブに切り替わる。"
 			}
 		},
 		{

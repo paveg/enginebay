@@ -7,8 +7,8 @@
 	"summary": "A two-litre square-bore four with chain-driven twin camshafts and switching cam lobes; the redline is above 8,000 rpm.",
 	"ja": {
 		"maker": "ホンダ",
-		"name": "スクエアボア · カム切替",
-		"summary": "スクエアボアの2リッター直列4気筒。チェーン駆動のツインカムと切替式のカムローブを持ち、レッドラインは8,000 rpm を超える。",
+		"name": "スクエア · 可変バルブリフト",
+		"summary": "ボアとストロークが等しい2リッター直列4気筒。チェーン駆動のツインカムと切替式のカムローブを備え、レッドラインは8,000 rpm を超える。",
 		"cars": [
 			"ホンダ シビック TYPE R (EP3)",
 			"ホンダ シビック TYPE R (FD2)",

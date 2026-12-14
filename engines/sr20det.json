@@ -7,8 +7,8 @@
 	"summary": "A two-litre square-bore four in a closed-deck aluminium block, with chain-driven twin camshafts and one turbocharger.",
 	"ja": {
 		"maker": "日産",
-		"name": "スクエアボア · シングルターボ",
-		"summary": "クローズドデッキのアルミブロックに収めた、スクエアボアの2リッター直列4気筒。チェーン駆動のツインカムとターボチャージャー1基を持つ。",
+		"name": "スクエア · シングルターボ",
+		"summary": "クローズドデッキのアルミブロックに収めた、ボアとストロークが等しい2リッター直列4気筒。チェーン駆動のツインカムとターボチャージャー1基を備える。",
 		"cars": ["日産 シルビア (S13, S14, S15)", "日産 180SX (RPS13)", "日産 ブルーバード (U12, U13)"]
 	},
 	"layout": "inline",
