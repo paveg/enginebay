@@ -11,6 +11,7 @@
 	"valvesPerCylinder": 2,
 	"follower": "rocker",
 	"camsPerHead": 1,
+	"camDrive": "intermediate",
 	"injection": "port",
 	"plugsPerCylinder": 2,
 	"boreMm": 100,
@@ -71,7 +72,6 @@
 			"item": 7,
 			"name": "Camshaft housing",
 			"role": "valvetrain",
-			"section": "cam",
 			"stage": "cam",
 			"qty": 2
 		},
@@ -79,6 +79,7 @@
 			"item": 8,
 			"name": "Camshaft",
 			"role": "valvetrain",
+			"section": "cam",
 			"stage": "camshaft",
 			"qty": 2
 		},

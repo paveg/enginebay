@@ -2,6 +2,7 @@ import { Group, Vector3 } from "three";
 import type { Material } from "three";
 import type { StagePart } from "../engines/schema";
 import type { Bank, Crank, CylinderPlace } from "../lib/cylinders";
+import type { CamDrive } from "../lib/valves";
 import type { Triple } from "./kit";
 import type { Role } from "./theme";
 
@@ -14,6 +15,7 @@ export type Build = {
 	crank: Crank;
 	boreMm: number;
 	valvesPerCylinder: number;
+	camDrive: CamDrive;
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	surface: Readonly<Record<Role, Material>>;

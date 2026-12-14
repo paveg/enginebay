@@ -2,6 +2,7 @@ import { Group, Vector3 } from "three";
 import type { Material } from "three";
 import { cylinderPlaces } from "../lib/cylinders";
 import type { Numbering } from "../lib/cylinders";
+import type { CamDrive } from "../lib/valves";
 import { crankcase } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
@@ -22,6 +23,7 @@ export type PistonSpec = {
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
 	valvesPerCylinder: number;
+	camDrive: CamDrive;
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	induction: "natural" | "turbo";
@@ -123,6 +125,7 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
 		boreMm: spec.boreMm,
 		valvesPerCylinder: spec.valvesPerCylinder,
+		camDrive: spec.camDrive,
 		follower: spec.follower,
 		cooling: spec.cooling,
 		surface,

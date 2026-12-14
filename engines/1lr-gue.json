@@ -56,7 +56,6 @@
 			"item": 5,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
-			"section": "cam",
 			"stage": "cam",
 			"qty": 2
 		},
@@ -64,6 +63,7 @@
 			"item": 6,
 			"name": "Camshaft",
 			"role": "valvetrain",
+			"section": "cam",
 			"stage": "camshaft",
 			"qty": 4
 		},
