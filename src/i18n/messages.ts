@@ -324,8 +324,8 @@ const ja: Messages = {
 		sources: "出典",
 		references: "参考文献",
 		report: {
-			before: "数値や図の誤りは、出典があれば添えて",
-			link: "GitHub で報告を",
+			before: "数値や図の誤りに気づいたら、出典とあわせて",
+			link: "GitHub で知らせてほしい",
 			after: "。",
 		},
 		nav: "ほかのエンジン",
@@ -339,7 +339,11 @@ const ja: Messages = {
 	partsTable: { item: "番号", part: "部品", qty: "数量" },
 	stage: {
 		chapters: [
-			{ step: "1 / 3 · 組立", line: "すべての部品が組み付いた状態。", moving: " 回転中。" },
+			{
+				step: "1 / 3 · 組立",
+				line: "すべての部品を組み付けた状態。",
+				moving: " エンジンを回して見せている。",
+			},
 			{ step: "2 / 3 · 分解", line: "各部品が、組み付けた方向に沿って抜けていく。", moving: "" },
 			{
 				step: "3 / 3 · 番号",
@@ -351,14 +355,14 @@ const ja: Messages = {
 		open: { text: "開く", label: "部品表を開く" },
 		close: { text: "閉じる", label: "部品表を閉じる" },
 		fallback:
-			"このブラウザでは3D表示ができない（WebGL が無効）。すべての部品は部品表で確認できる。",
+			"このブラウザでは WebGL が無効なため、3D を表示できない。部品はすべて部品表で確認できる。",
 	},
 	cycle: {
 		strokes: ["吸気", "圧縮", "膨張", "排気"],
 		turnOf: (deg: number): string => `${deg}° / 360°`,
 		sectionTitle: (shape: CycleShape): string => {
 			if (shape.kind === "rotary") {
-				return "第1ローターの断面図。ハッチングの作動室が 1A";
+				return "第1ローターの断面図。ハッチングした作動室が 1A";
 			}
 			const [, across] = shape.banks;
 			if (across === undefined) {
@@ -367,7 +371,7 @@ const ja: Messages = {
 			const how =
 				across.axisDeg === 180
 					? "クランクを挟んで向かい合う"
-					: `${sharesPin(across) ? "1本のクランクピン上" : "別々のクランクピン上"}で ${across.axisDeg}° 開く`;
+					: `${sharesPin(across) ? "同じクランクピンを共有し" : "別々のクランクピンに付き"}、${across.axisDeg}° の角度をなす`;
 			return `1番・${across.n}番気筒の断面図。2つの気筒は${how}`;
 		},
 		switched: "。切替式の高リフトカムローブは破線",
@@ -378,7 +382,7 @@ const ja: Messages = {
 			sequential: "。セカンダリーターボは切替バルブの奥に破線で描く",
 		},
 		schematic: (published, drawn, rodEstimated) =>
-			`模式図であり、工場の図面ではない。${published.map((t) => JA_TERMS[t]).join("・")}は公表値${rodEstimated ? "（ロッド長は推定）" : ""}。${drawn.map((t) => JA_TERMS[t]).join("・")}は配置を示すもので、正確な形状・寸法・タイミングではない。`,
+			`模式図であって、メーカーの設計図ではない。${published.map((t) => JA_TERMS[t]).join("・")}は公表値どおり${rodEstimated ? "（ロッド長のみ推定）" : ""}。${drawn.map((t) => JA_TERMS[t]).join("・")}は位置関係を示すだけで、形状・寸法・タイミングは実物と異なる。`,
 		pistonDetail: (injection, plugs) =>
 			`詳細A（拡大）: 燃焼室、${plugs === 2 ? "プラグ2本" : "プラグ"}、${
 				{
@@ -389,7 +393,7 @@ const ja: Messages = {
 			}`,
 		rotorDetail: "詳細A（拡大）: リーディングプラグとトレーリングプラグ",
 		indicator: (piston, compression) =>
-			`指圧線図、${piston ? "1番気筒" : "作動室 1A"}、両対数目盛。圧縮比 ${formatRatio(compression)} の理論サイクルを描いたもので、実測値ではない`,
+			`${piston ? "1番気筒" : "作動室 1A"}の指圧線図（両対数目盛）。圧縮比 ${formatRatio(compression)} の理論サイクルから描いたもので、実測値ではない`,
 		readouts: {
 			piston: ["クランク角", "1番気筒", "TDC から", "容積"],
 			rotary: ["シャフト角", "作動室 1A", "ローター", "容積"],
@@ -401,7 +405,7 @@ const ja: Messages = {
 		stop: "止める",
 		turnOver: "回す",
 		hint: (piston) =>
-			`チャート下のつまみをドラッグすると${piston ? "クランク" : "シャフト"}を手で回せる。離すと近いほうの死点で止まる。`,
+			`${piston ? "クランク" : "シャフト"}はチャート下のつまみで手回しできる。つまみを放すと、近いほうの死点で止まる。`,
 	},
 	notFound: "該当なし",
 };
