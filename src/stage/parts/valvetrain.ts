@@ -21,6 +21,7 @@ const LOBE_LIFT = 0.022;
 const SPROCKET_R = 0.18;
 const CRANK_SPROCKET_R = 0.3;
 const CHAIN_GAP = 0.1;
+const LAYSHAFT_DROP = 0.75;
 
 export const driveX = (b: Build, bank: number) =>
 	span(b.places) + 0.7 + (bank === 1 ? 0 : CHAIN_GAP);
@@ -62,7 +63,7 @@ export const valvetrain = (b: Build): Built => {
 				const x = xOf(c);
 				const lobes = cams.flatMap((peak, k) =>
 					(twin ? [x - pitch, x + pitch] : [x + (k === 0 ? -1 : 1) * stagger]).map(
-						(lx) => [lx, lobeAngle(c.fireAtDeg, s, peak)] as const,
+						(lx) => [lx, lobeAngle(c.fireAtDeg, s, peak, b.camDrive)] as const,
 					),
 				);
 				for (const [lx, phase] of lobes) {
@@ -81,14 +82,15 @@ export const valvetrain = (b: Build): Built => {
 
 		const drive = part("camdrive", [1.8, 0, s * 3.2], s);
 		const top = Math.max(...camYs) + SPROCKET_R;
+		const hub = b.camDrive === "crank" ? 0 : -LAYSHAFT_DROP;
 		const loop = new CatmullRomCurve3(
 			[
-				new Vector3(front, CRANK_SPROCKET_R, 0),
+				new Vector3(front, hub + CRANK_SPROCKET_R, 0),
 				new Vector3(front, top, camZ),
 				new Vector3(front, 0, camZ + s * (SPROCKET_R + 0.02)),
 				new Vector3(front, -top, camZ),
-				new Vector3(front, -CRANK_SPROCKET_R, 0),
-				new Vector3(front, 0, -s * (CRANK_SPROCKET_R + 0.02)),
+				new Vector3(front, hub - CRANK_SPROCKET_R, 0),
+				new Vector3(front, hub, -s * (CRANK_SPROCKET_R + 0.02)),
 			],
 			true,
 		);
@@ -97,7 +99,7 @@ export const valvetrain = (b: Build): Built => {
 				bake(new TubeGeometry(loop, 120, 0.022, 8, true)),
 				bake(
 					new CylinderGeometry(CRANK_SPROCKET_R, CRANK_SPROCKET_R, 0.05, 40),
-					[front, 0, 0],
+					[front, hub, 0],
 					ALONG_X,
 				),
 			],
@@ -148,7 +150,7 @@ export const valvetrain = (b: Build): Built => {
 		parts,
 		turn: (deg) => {
 			for (const spin of spins) {
-				spin.rotation.x = camAngle(deg);
+				spin.rotation.x = camAngle(deg, b.camDrive);
 			}
 		},
 	};

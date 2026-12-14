@@ -29,6 +29,7 @@ const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 
 export const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
 export const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
+export const CAM_DRIVES = ["crank", "intermediate"] as const;
 export const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
 export const STAGE_PARTS = [
 	"case",
@@ -109,6 +110,7 @@ const pistonEngine = strictObject({
 	valvesPerCylinder: picklist([2, 4]),
 	follower: picklist(["bucket", "rocker"]),
 	camsPerHead: optional(picklist([1, 2]), 2),
+	camDrive: optional(picklist(CAM_DRIVES), "crank"),
 	valveLift: optional(picklist(["fixed", "switched"]), "fixed"),
 	injection: picklist(["port", "direct", "dual"]),
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
@@ -132,6 +134,10 @@ export const engineSchema = pipe(
 	check(
 		(e) => e.layout === "rotary" || isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
+	),
+	check(
+		(e) => e.parts.every((p) => p.section !== "cam" || p.stage === "camshaft"),
+		"the section's cam turns: point the cam spot at the camshaft (stage camshaft), not its cover or housing",
 	),
 	check(
 		(e) => e.layout === "rotary" || e.camsPerHead === 2 || e.follower === "rocker",

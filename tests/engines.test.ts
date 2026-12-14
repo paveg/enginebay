@@ -156,6 +156,16 @@ describe("engine definitions (engines/*.json)", () => {
 		["a turbo engine with no turbo layout", { induction: "turbo" }, "turbo (single"],
 		["a turbo layout on an aspirated engine", { turbo: "sequential" }, "turbo (single"],
 		["one cam per head on bucket followers", { follower: "bucket" }, "through rockers"],
+		[
+			"the turning cam spot on a cam housing",
+			{
+				parts: [
+					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft" },
+					{ item: 2, name: "B", role: "valvetrain", qty: 2, section: "cam", stage: "cam" },
+				],
+			},
+			"point the cam spot at the camshaft",
+		],
 
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
@@ -192,6 +202,13 @@ describe("engine definitions (engines/*.json)", () => {
 			e.layout === "rotary" ? [] : [`${e.slug} ${e.camsPerHead}`],
 		);
 		expect(cams.filter((c) => c.endsWith(" 1"))).toEqual(["flat-six-993 1"]);
+	});
+
+	it("E21 drives only the 993's cams through a layshaft, so only they turn against the crank", () => {
+		const drives = engines.flatMap((e) =>
+			e.layout === "rotary" ? [] : [`${e.slug} ${e.camDrive}`],
+		);
+		expect(drives.filter((d) => !d.endsWith(" crank"))).toEqual(["flat-six-993 intermediate"]);
 	});
 
 	it("E19 accepts every turbo layout on a turbo engine", () => {

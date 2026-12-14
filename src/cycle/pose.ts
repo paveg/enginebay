@@ -15,6 +15,8 @@ import { FIRING_PRESSURE_RISE, GAMMA, idealPressure } from "../lib/indicator";
 import { housingPoint, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
 import { sectionLayout } from "../lib/section";
+import { camSense } from "../lib/valves";
+import type { CamDrive } from "../lib/valves";
 import type { SectionLayout } from "../lib/section";
 import { flankControl } from "../ui/drawing/flank";
 
@@ -27,6 +29,7 @@ export type PistonShape = {
 	cooling: "air" | "water";
 	follower: "bucket" | "rocker";
 	camsPerHead: 1 | 2;
+	camDrive: CamDrive;
 	firingOrder: ReadonlyArray<number>;
 	banks: ReadonlyArray<SectionBank>;
 	injection: "port" | "direct" | "dual";
@@ -255,6 +258,7 @@ export type PistonPose = {
 export const pistonPose = (f: PistonFrame, deg: number, mirrored = false): PistonPose => {
 	const { boreMm, strokeMm, rodMm } = f.shape;
 	const crank = mirrored ? -deg : deg;
+	const turn = (mirrored ? 1 : -1) * camSense(f.shape.camDrive);
 	const s = sectionLayout(boreMm, strokeMm, rodMm, (crank * Math.PI) / 180);
 	const [inlet, exhaust] = f.valves;
 	const fromTdcMm = s.crownTravel.to - s.crownX;
@@ -270,8 +274,8 @@ export const pistonPose = (f: PistonFrame, deg: number, mirrored = false): Pisto
 			ex: valveLift(deg, exhaust.peak) * f.maxLift,
 		},
 		camDeg: {
-			in: ((mirrored ? 1 : -1) * (deg - inlet.peak)) / 2,
-			ex: ((mirrored ? 1 : -1) * (deg - exhaust.peak)) / 2,
+			in: (turn * (deg - inlet.peak)) / 2,
+			ex: (turn * (deg - exhaust.peak)) / 2,
 		},
 		fromTdcMm,
 		volumeCc: (area * (fromTdcMm + f.clearance)) / 1000,

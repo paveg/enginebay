@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { STAGE_PARTS } from "../src/engines/schema";
 import type { Engine } from "../src/engines";
+import { bankPose, pistonFrame } from "../src/cycle/pose";
+import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
 import { buildEngine } from "../src/stage/engine";
 import { paperTheme } from "../src/stage/theme";
 
@@ -38,6 +40,19 @@ const shafts = (engine: Engine) =>
 		.parts.filter((p) => p.name === "camshaft")
 		.map((p) => p.group.children.length);
 
+const turns = (engine: Engine) => {
+	const model = buildEngine(engine, surface);
+	model.turn(90);
+	const crank = model.parts.find((p) => p.name === "crank")?.group.children[0]?.rotation.x;
+	return [
+		...new Set(
+			model.parts
+				.filter((p) => p.name === "camshaft")
+				.flatMap((p) => p.group.children.map((c) => c.rotation.x / (crank ?? 0))),
+		),
+	];
+};
+
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G1 points every part's stage at a group the engine's own 3D model builds", () =>
 		expect(engines.flatMap((e) => unbuilt(e, built(e)))).toEqual([]));
@@ -48,18 +63,22 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G3 lists as stage groups exactly the groups the 3D models build", () =>
 		expect(new Set(engines.flatMap((e) => [...built(e)]))).toEqual(new Set(STAGE_PARTS)));
 
-	it("G4 turns each camshaft the same way as the crank at half its speed", () => {
-		const engine = engines.find((e) => e.slug === "fa20");
-		expect(engine).toBeDefined();
-		if (engine !== undefined) {
-			const model = buildEngine(engine, surface);
-			model.turn(90);
-			const crank = model.parts.find((p) => p.name === "crank")?.group.children[0]?.rotation.x;
-			const spins = model.parts
-				.filter((p) => p.name === "camshaft")
-				.flatMap((p) => p.group.children.map((c) => c.rotation.x / (crank ?? 0)));
-			expect(spins).toEqual([0.5, 0.5, 0.5, 0.5]);
-		}
+	it("G4 turns each camshaft at half crank speed: with the crank, against it on the 993's layshaft", () => {
+		expect(
+			Object.fromEntries(
+				engines.flatMap((e) => (e.layout === "rotary" ? [] : [[e.slug, turns(e)]])),
+			),
+		).toEqual({
+			"flat-six-993": [-0.5],
+			fa20: [0.5],
+			"2jz-gte": [0.5],
+			"1fz-fe": [0.5],
+			"1lr-gue": [0.5],
+			"1jz-gte": [0.5],
+			k20a: [0.5],
+			b58: [0.5],
+			n54: [0.5],
+		});
 	});
 
 	it("G5 builds one camshaft per bank for two valves a cylinder and two for four", () => {
@@ -119,5 +138,51 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			};
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
+	});
+});
+
+const turnRatio = (engine: Engine, bank: number) => {
+	if (engine.layout === "rotary") {
+		return [];
+	}
+	const banks = sectionBanks(cylinderPlaces(engine));
+	const f = pistonFrame({
+		kind: "piston",
+		...engine,
+		plugs: engine.plugsPerCylinder,
+		banks,
+	});
+	const at = (deg: number) => {
+		const b = banks[bank];
+		return b === undefined ? undefined : bankPose(f, b, bank, deg);
+	};
+	const [a, z] = [at(100), at(110)];
+	if (a === undefined || z === undefined) {
+		return [];
+	}
+	const crankSvg = (p: typeof a) => (Math.atan2(p.crankPin[1], p.crankPin[0]) * 180) / Math.PI;
+	const sweep = ((crankSvg(z) - crankSvg(a) + 540) % 360) - 180;
+	return [Math.round(((z.camDeg.in - a.camDeg.in) / sweep) * 100) / 100];
+};
+
+describe("section cams (src/cycle)", () => {
+	it("G7 turns the drawn cams like the 3D camshafts: with the crank, against it on the 993, on both banks", () => {
+		expect(
+			Object.fromEntries(
+				engines.flatMap((e) =>
+					e.layout === "rotary" ? [] : [[e.slug, [...turnRatio(e, 0), ...turnRatio(e, 1)]]],
+				),
+			),
+		).toEqual({
+			"flat-six-993": [-0.5, -0.5],
+			fa20: [0.5, 0.5],
+			"2jz-gte": [0.5],
+			"1fz-fe": [0.5],
+			"1lr-gue": [0.5, 0.5],
+			"1jz-gte": [0.5],
+			k20a: [0.5],
+			b58: [0.5],
+			n54: [0.5],
+		});
 	});
 });
