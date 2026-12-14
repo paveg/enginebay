@@ -83,12 +83,14 @@ const Piston = ({ f, at }: { f: PistonFrame; at: Placed }) => {
 
 const Valves = ({ f, at, switched }: { f: PistonFrame; at: Placed; switched: boolean }) => {
 	const b = f.bore;
+	const shared = f.shape.camsPerHead === 1;
 	return f.valves.map((v) => {
 		const w = b * 0.15;
 		const neck = b * 0.07;
 		const lift = at.pose.lift[v.key];
+		const behind = shared && v.key === "ex";
 		return (
-			<g key={v.key}>
+			<g key={v.key} data-press={`${at.i}-${v.key}`} data-on={lift > 0 ? "" : undefined}>
 				<g data-valve={`${at.i}-${v.key}`} transform={valveTransform(lift)}>
 					<path
 						className={drawing.solid}
@@ -111,7 +113,10 @@ const Valves = ({ f, at, switched }: { f: PistonFrame; at: Placed; switched: boo
 				/>
 				<g data-cam={`${at.i}-${v.key}`} transform={camTransform(v, at.pose.camDeg[v.key])}>
 					{switched ? <path className={styles.hidden} d={camOutline(f, v, SWITCHED_LOBE)} /> : null}
-					<path className={drawing.part} d={camOutline(f, v)} />
+					<path
+						className={behind ? `${drawing.part} ${styles.behind}` : drawing.part}
+						d={camOutline(f, v)}
+					/>
 					<circle className={drawing.part} cx={0} cy={0} r={b * 0.025} />
 				</g>
 			</g>
