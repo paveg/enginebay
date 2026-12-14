@@ -19,6 +19,8 @@ import { MM, deckShift, part, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
 
 const FINS = 20;
+
+export const BIG_END_REACH = 0.4;
 const HEAD_FINS = 12;
 
 export const cylinders = (b: Build): Built => {

@@ -10,6 +10,7 @@ import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
 import { TURBOS, buildEngine } from "../src/stage/engine";
 import { turbo } from "../src/stage/parts/inline";
 import { meshesOf } from "../src/stage/kit";
+import { caseBox } from "../src/stage/parts/case";
 import { paperTheme } from "../src/stage/theme";
 
 const { surface } = paperTheme({
@@ -118,6 +119,21 @@ const lowBarrels = (engine: Engine) => {
 	return centre("barrel").flatMap((y, i) =>
 		crank !== undefined && y < crank - 0.05 ? [`${engine.slug} barrel ${i}`] : [],
 	);
+};
+
+const outsideCase = (p: Vector3, box: ReturnType<typeof caseBox>, bank: number) => {
+	const centre = new Vector3(0, (box.top + box.bottom) / 2, (bank * box.depth) / 2);
+	const halfSize = new Vector3(box.half, (box.top - box.bottom) / 2, box.depth / 2);
+	const q = new Vector3(Math.abs(p.x), Math.abs(p.y - centre.y), Math.abs(p.z - centre.z));
+	q.sub(halfSize).addScalar(box.round);
+	const out = new Vector3(Math.max(q.x, 0), Math.max(q.y, 0), Math.max(q.z, 0)).length();
+	const inBox = out + Math.min(Math.max(q.x, q.y, q.z), 0) - box.round <= 0;
+	const onFace =
+		Math.abs(p.x) <= box.half + box.face &&
+		Math.abs(p.y - centre.y) <= halfSize.y + box.face &&
+		bank * p.z >= 0 &&
+		bank * p.z <= box.face;
+	return !inBox && !onFace;
 };
 
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
@@ -285,6 +301,54 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			};
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
+	});
+
+	it("G14 keeps every connecting rod inside its crankcase through a full turn", () => {
+		const poking = engines.flatMap((engine) => {
+			if (engine.layout === "rotary") {
+				return [];
+			}
+			const box = caseBox({
+				places: cylinderPlaces(engine),
+				crank: { strokeMm: engine.strokeMm, rodMm: engine.rodMm },
+			});
+			const model = buildEngine(engine, surface);
+			const rods = model.parts.filter((p) => p.name === "rod");
+			const halves = model.parts.filter((p) => p.name === "case" || p.name === "sump");
+			const found = new Set<string>();
+			for (let deg = 0; deg < 360; deg += 15) {
+				model.turn(deg);
+				model.root.updateMatrixWorld(true);
+				const intoHalves = halves.flatMap((h) =>
+					h.bank === undefined
+						? []
+						: [{ bank: h.bank, toLocal: h.group.matrixWorld.clone().invert() }],
+				);
+				const pans = halves.flatMap((h) =>
+					h.bank === undefined ? [new Box3().setFromObject(h.group)] : [],
+				);
+				for (const rod of rods) {
+					for (const m of meshesOf(rod.group)) {
+						const pos = m.geometry.getAttribute("position");
+						for (let i = 0; i < pos.count; i++) {
+							const v = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+							const held =
+								pans.some((pan) => pan.containsPoint(v)) ||
+								intoHalves.some(({ bank, toLocal }) => {
+									const local = v.clone().applyMatrix4(toLocal);
+									return !outsideCase(local, box, bank);
+								});
+							const own = v.clone().applyMatrix4(rod.group.matrixWorld.clone().invert());
+							if (!held && Math.abs(own.z) < box.depth) {
+								found.add(`${engine.slug} bank ${rod.bank}`);
+							}
+						}
+					}
+				}
+			}
+			return [...found];
+		});
+		expect(poking).toEqual([]);
 	});
 });
 
