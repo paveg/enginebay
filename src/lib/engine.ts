@@ -1,6 +1,11 @@
 export const displacementCc = (cylinders: number, boreMm: number, strokeMm: number): number =>
 	Math.round((cylinders * Math.PI * boreMm ** 2 * strokeMm) / 4000);
 
+export type Swept = { cylinders: number; boreMm: number; strokeMm: number; publishedCc?: number };
+
+export const sweptCc = (e: Swept): number =>
+	e.publishedCc ?? displacementCc(e.cylinders, e.boreMm, e.strokeMm);
+
 export const isFiringOrder = (order: ReadonlyArray<number>, cylinders: number): boolean =>
 	order.length === cylinders &&
 	new Set(order).size === cylinders &&
@@ -55,6 +60,9 @@ const SMALL = [
 ] as const;
 
 export const spelledCount = (n: number): string => SMALL[n] ?? String(n);
+
+export const breakOnlyBeforeChassisCode = (car: string): string =>
+	car.replaceAll(/ (?!\()/g, "\u00a0").replaceAll(/-(?![^(]*\))/g, "-\u2060");
 
 export const bindUnits = (text: string): string =>
 	text.replaceAll(/(\d) (mm|cc|rpm)\b/g, "$1\u00a0$2").replaceAll(" ·", "\u00a0·");

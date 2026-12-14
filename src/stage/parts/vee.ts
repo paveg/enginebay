@@ -81,14 +81,32 @@ export const vHeaders = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
-export const drySump = (b: Build): Built => {
-	const { places, surface } = b;
-	const half = span(places) + 0.93;
+const pan = (b: Build, depth: number) => {
+	const half = span(b.places) + 0.93;
+	const top = -0.7 - depth / 2;
+	return {
+		half,
+		cast: [
+			bake(new RoundedBoxGeometry(half * 2, depth, 1.6, 5, 0.14), [0, top, 0]),
+			bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2, 3, 0.06), [
+				0,
+				top - depth / 2 - 0.05,
+				0,
+			]),
+		],
+	};
+};
+
+export const wetSump = (b: Build): Built => {
 	const p = part("sump", [0, -3.4, 0]);
-	const cast = [
-		bake(new RoundedBoxGeometry(half * 2, 0.5, 1.6, 5, 0.14), [0, -0.95, 0]),
-		bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2, 3, 0.06), [0, -1.25, 0]),
-	];
+	merged(pan(b, 0.9).cast, b.surface.cast, p.group);
+	return { parts: [p], turn: still };
+};
+
+export const drySump = (b: Build): Built => {
+	const { surface } = b;
+	const p = part("sump", [0, -3.4, 0]);
+	const { half, cast } = pan(b, 0.5);
 	for (let i = 0; i < 4; i++) {
 		cast.push(
 			bake(

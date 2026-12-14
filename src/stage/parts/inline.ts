@@ -95,39 +95,45 @@ const manifold = (b: Build) => {
 	return { at, lo, hi, pipes };
 };
 
-export const turboExhaust = (b: Build): Built => {
-	const { surface } = b;
-	const p = part("exhaust", [0, -2.8, 0]);
-	const { at, lo, hi, pipes } = manifold(b);
-	const units = [lo * 0.45 - 0.4, hi * 0.45 - 0.4];
-	const housings = units.flatMap((tx) => turbo(tx, -1.85, at(1.7)));
-	for (const tx of units) {
+export const turboExhaust =
+	(turbos: 1 | 2) =>
+	(b: Build): Built => {
+		const { surface } = b;
+		const p = part("exhaust", [0, -2.8, 0]);
+		const { at, lo, hi, pipes } = manifold(b);
+		const units = (turbos === 1 ? [(lo + hi) / 2] : [lo, hi]).map((x) => x * 0.45 - 0.4);
+		const housings = units.flatMap((tx) => turbo(tx, -1.85, at(1.7)));
+		for (const tx of units) {
+			pipes.push(
+				tube(
+					[
+						[tx, -1.45, at(1.95)],
+						[tx, -1.62, at(1.82)],
+					],
+					0.11,
+					8,
+				),
+				tube(
+					[
+						[tx - 0.05, -1.95, at(1.5)],
+						[tx - 0.1, -2.0, at(1.0)],
+						[tx - 0.2, -1.9, at(0.2)],
+					],
+					0.13,
+				),
+			);
+		}
 		pipes.push(
-			tube(
-				[
-					[tx, -1.45, at(1.95)],
-					[tx, -1.62, at(1.82)],
-				],
-				0.11,
-				8,
-			),
-			tube(
-				[
-					[tx - 0.05, -1.95, at(1.5)],
-					[tx - 0.1, -2.0, at(1.0)],
-					[tx - 0.2, -1.9, at(0.2)],
-				],
-				0.13,
-			),
+			bake(new RoundedBoxGeometry(0.9, 0.4, 0.5, 4, 0.16), [
+				(units[0] ?? 0) + 0.2,
+				-1.95,
+				at(0.05),
+			]),
 		);
-	}
-	pipes.push(
-		bake(new RoundedBoxGeometry(0.9, 0.4, 0.5, 4, 0.16), [(units[0] ?? 0) + 0.2, -1.95, at(0.05)]),
-	);
-	merged(pipes, surface.pipe, p.group);
-	merged(housings, surface.cast, p.group);
-	return { parts: [p], turn: still };
-};
+		merged(pipes, surface.pipe, p.group);
+		merged(housings, surface.cast, p.group);
+		return { parts: [p], turn: still };
+	};
 
 export const plainExhaust = (b: Build): Built => {
 	const { surface } = b;

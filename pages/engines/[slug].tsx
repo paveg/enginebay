@@ -10,7 +10,14 @@ import {
 	TitleBlock,
 } from "../../src/ui";
 import { cylinderPlaces, opposed, sectionBanks } from "../../src/lib/cylinders";
-import { bindUnits, formatMm, formatRatio, layoutLabel, yearRange } from "../../src/lib/engine";
+import {
+	bindUnits,
+	breakOnlyBeforeChassisCode,
+	formatMm,
+	formatRatio,
+	layoutLabel,
+	yearRange,
+} from "../../src/lib/engine";
 import styles from "../sheet.module.css";
 import type { Props } from "./[slug].server";
 
@@ -122,8 +129,6 @@ const Traits = ({ name }: { name: string }) => {
 		</span>
 	));
 };
-
-const breakOnlyBeforeChassisCode = (car: string) => car.replaceAll(/ (?!\()/g, "\u00a0");
 
 const two = (n: number) => String(n).padStart(2, "0");
 

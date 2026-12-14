@@ -1,0 +1,230 @@
+{
+	"slug": "rb26dett",
+	"name": "Six throttles · twin turbos",
+	"code": "RB26DETT",
+	"maker": "Nissan",
+	"cars": [
+		"Nissan Skyline GT-R (BNR32)",
+		"Nissan Skyline GT-R (BCNR33)",
+		"Nissan Skyline GT-R (BNR34)"
+	],
+	"summary": "A 2.6-litre cast-iron straight six with six individual throttles, two turbochargers in parallel and belt-driven twin camshafts.",
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "turbo",
+	"turbo": "parallel",
+	"cylinders": 6,
+	"valvesPerCylinder": 4,
+	"follower": "bucket",
+	"injection": "port",
+	"boreMm": 86,
+	"strokeMm": 73.7,
+	"publishedCc": 2568,
+	"rodMm": 121.5,
+	"compression": 8.5,
+	"firingOrder": [1, 5, 3, 6, 2, 4],
+	"years": {
+		"from": 1989,
+		"to": 2002
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake plenum",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Individual throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 6,
+			"note": "One butterfly per cylinder for immediate throttle response."
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 7,
+			"name": "Timing belt",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1
+		},
+		{
+			"item": 8,
+			"name": "Solid lifter",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 24,
+			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier."
+		},
+		{
+			"item": 9,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 10,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2
+		},
+		{
+			"item": 11,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 24
+		},
+		{
+			"item": 12,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 13,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6
+		},
+		{
+			"item": 14,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 15,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 16,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Closed-deck iron block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 22,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2
+		},
+		{
+			"item": 23,
+			"name": "Turbocharger, ceramic turbine",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2,
+			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds."
+		}
+	],
+	"sources": [
+		{
+			"publisher": "JDM Buy & Sell",
+			"title": "RB26DETT engine",
+			"url": "https://www.jdmbuysell.com/learn/engines/rb26dett/"
+		},
+		{
+			"publisher": "80/20 Automotive",
+			"title": "RB26DETT engine guide",
+			"url": "https://8020automotive.com/nissan-rb26dett-engine-guide/"
+		},
+		{
+			"publisher": "Drifted",
+			"title": "RB26DETT: Nissan's ultimate engine?",
+			"url": "https://www.drifted.com/rb26dett/"
+		},
+		{
+			"publisher": "MAHLE Motorsport",
+			"title": "RB26DETT 2.6L piston set (rod 121.5 mm)",
+			"url": "https://www.mahle.com/media/usa/motorsports/nissan-rb26dett-webpage.pdf"
+		},
+		{
+			"publisher": "Haltech",
+			"title": "RB20/25/26 engine: firing order 1-5-3-6-2-4",
+			"url": "https://support.haltech.com/portal/en/kb/articles/rb-engine"
+		}
+	]
+}
