@@ -3,7 +3,7 @@
 	"name": "Square bore · sequential turbos",
 	"code": "2JZ-GTE",
 	"maker": "Toyota",
-	"cars": ["Supra (A80)", "Aristo"],
+	"cars": ["Toyota Supra (JZA80)", "Toyota Aristo (JZS147, JZS161)"],
 	"summary": "A three-litre cast-iron straight six, square in bore and stroke, with two turbochargers in sequence.",
 	"layout": "inline",
 	"cooling": "water",

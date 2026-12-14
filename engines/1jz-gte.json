@@ -3,7 +3,12 @@
 	"name": "Short stroke · twin-turbo",
 	"code": "1JZ-GTE",
 	"maker": "Toyota",
-	"cars": ["Supra (JZA70)", "Mark II", "Chaser", "Soarer"],
+	"cars": [
+		"Toyota Supra (JZA70)",
+		"Toyota Mark II (JZX81, JZX90)",
+		"Toyota Chaser (JZX81, JZX90)",
+		"Toyota Soarer (JZZ30)"
+	],
 	"summary": "A 2.5-litre iron-block straight six with a short stroke and two small turbochargers working in parallel.",
 	"layout": "inline",
 	"cooling": "water",

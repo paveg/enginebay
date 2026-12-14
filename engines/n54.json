@@ -3,7 +3,7 @@
 	"name": "Twin-turbo · piezo injection",
 	"code": "N54",
 	"maker": "BMW",
-	"cars": ["135i", "335i", "535i", "1M Coupé"],
+	"cars": ["BMW 135i (E82)", "BMW 335i (E90, E92)", "BMW 535i (E60)", "BMW 1 Series M Coupé (E82)"],
 	"summary": "A three-litre aluminium straight six with two small turbochargers in parallel and piezo direct injection.",
 	"layout": "inline",
 	"cooling": "water",

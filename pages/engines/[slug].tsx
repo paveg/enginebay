@@ -123,6 +123,8 @@ const Traits = ({ name }: { name: string }) => {
 	));
 };
 
+const breakOnlyBeforeChassisCode = (car: string) => car.replaceAll(/ (?!\()/g, "\u00a0");
+
 const two = (n: number) => String(n).padStart(2, "0");
 
 const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
@@ -179,7 +181,7 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 							{ label: "Years", value: yearRange(engine.years) },
 							{
 								label: "Fitted to",
-								value: engine.cars.map((c) => c.replaceAll(" ", "\u00a0")).join(", "),
+								value: engine.cars.map(breakOnlyBeforeChassisCode).join(", "),
 							},
 							{ label: "Compression", value: formatRatio(engine.compression) },
 							...kind.rows,
