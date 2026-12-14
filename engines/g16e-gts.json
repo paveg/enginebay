@@ -4,7 +4,7 @@
 	"code": "G16E-GTS",
 	"maker": "Toyota",
 	"cars": ["Toyota GR Yaris (GXPA16)", "Toyota GR Corolla (GZEA14H)"],
-	"summary": "A 1.6-litre aluminium straight three with a balance shaft, direct and port injection, and one turbocharger cast into the exhaust manifold.",
+	"summary": "A 1.6-litre aluminium straight three with a balance shaft, direct and port injection, and one turbocharger built into the exhaust manifold.",
 	"ja": {
 		"maker": "トヨタ",
 		"name": "3気筒 · シングルターボ",
@@ -295,7 +295,7 @@
 		},
 		{
 			"publisher": "HKS",
-			"title": "G16E piston and rod kit (rod 143.7 mm)",
+			"title": "G16E conrod set, step 3 (stock rod 143.7 mm)",
 			"url": "https://www.hks-power.co.jp/product_search/product/download/5387/ja_en/23004-AT003.pdf"
 		}
 	]

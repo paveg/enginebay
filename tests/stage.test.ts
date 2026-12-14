@@ -51,6 +51,7 @@ const sump = (slug: string) => {
 				.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0);
 };
 
+const builtFresh = (x: Engine) => new Set(buildEngine(x, surface).parts.map((p) => p.name));
 const built = (engine: Engine) => new Set(modelOf(engine).parts.map((p) => p.name));
 
 const unbuilt = (engine: Engine, groups: ReadonlySet<string>) =>
@@ -202,6 +203,29 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			"g16e-gts": ["single", 1],
 			cb18: ["single", 1],
 		});
+	});
+
+	it("G12 calibration: a flat engine with a pair of turbos draws two housings", () => {
+		const cb = engines.find((x) => x.slug === "cb18");
+		const perTurbo = turbo(0, 0, 0).reduce((n, g) => n + g.getAttribute("position").count, 0);
+		const housings = (e: Engine) => {
+			const model = buildEngine(e, surface);
+			const exhaust = model.parts.filter((p) => p.name === "exhaust");
+			return (
+				meshesOf(model.root)
+					.filter((m) => m.material === surface.cast)
+					.filter((m) => exhaust.some((p) => isIn(m, p.group)))
+					.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0) / perTurbo
+			);
+		};
+		expect(cb && [housings(cb), housings({ ...cb, turbo: "parallel" })]).toEqual([1, 2]);
+	});
+
+	it("G15 keeps the shroud and fan on an air-cooled flat engine when it gains a turbo", () => {
+		const e = engines.find((x) => x.slug === "flat-six-993");
+		expect(
+			e && [...builtFresh({ ...e, induction: "turbo", turbo: "parallel" })].toSorted(),
+		).toEqual(e && [...builtFresh(e)].toSorted());
 	});
 
 	it("G13 hangs a wet sump under a V engine and scavenge pumps only under a dry one", () => {

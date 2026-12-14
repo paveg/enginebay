@@ -49,6 +49,12 @@ const layoutProblems = (page: Page, minTarget: number) =>
 	page.evaluate(
 		({ minText, minTarget }) => {
 			const problems: Array<string> = [];
+			for (const svg of document.querySelectorAll("svg")) {
+				const chargers = svg.querySelectorAll("[data-turbo]").length;
+				if (chargers > 1) {
+					problems.push(`one section draws ${chargers} turbochargers: draw them on one bank only`);
+				}
+			}
 			const doc = document.documentElement;
 			if (doc.scrollWidth > doc.clientWidth) {
 				problems.push(`page is ${doc.scrollWidth}px wide in a ${doc.clientWidth}px view`);

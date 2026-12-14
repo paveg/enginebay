@@ -364,7 +364,7 @@ export const PistonDrawing = ({
 								/>
 							))}
 						</g>
-						{f.turbo === null ? null : (
+						{f.turbo === null || at.i !== 0 ? null : (
 							<Charger
 								turbo={f.turbo}
 								feed={chargerFeed(f, f.turbo)}

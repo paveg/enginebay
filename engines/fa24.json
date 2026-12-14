@@ -21,6 +21,7 @@
 	"boreMm": 94,
 	"strokeMm": 86,
 	"rodMm": 129.3,
+	"estimated": ["rodMm"],
 	"compression": 12.5,
 	"firingOrder": [1, 3, 2, 4],
 	"years": {
@@ -33,8 +34,10 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 1,
+			"note": "Shorter, wider runners than on the FA20, and mounted lower.",
 			"ja": {
-				"name": "インテークマニホールド"
+				"name": "インテークマニホールド",
+				"note": "FA20よりランナーが短く太く、取付位置も低い。"
 			}
 		},
 		{
@@ -94,19 +97,19 @@
 			"name": "Timing chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1,
+			"qty": 2,
 			"ja": {
 				"name": "タイミングチェーン"
 			}
 		},
 		{
 			"item": 8,
-			"name": "Cam cover, twin cam",
+			"name": "Valve cover, plastic",
 			"role": "valvetrain",
 			"stage": "cam",
 			"qty": 2,
 			"ja": {
-				"name": "カムカバー（ツインカム）"
+				"name": "バルブカバー（樹脂）"
 			}
 		},
 		{
@@ -143,13 +146,13 @@
 		},
 		{
 			"item": 12,
-			"name": "Cylinder bore, water jacketed",
+			"name": "Cylinder bore, cast-in iron liner",
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
 			"qty": 4,
 			"ja": {
-				"name": "シリンダーボア（ウォータージャケット付き）"
+				"name": "シリンダーボア（鋳鉄ライナー鋳込み）"
 			}
 		},
 		{
@@ -187,15 +190,13 @@
 		},
 		{
 			"item": 16,
-			"name": "Cylinder block half",
+			"name": "Cylinder block half, open deck",
 			"role": "case",
 			"section": "case",
 			"stage": "case",
 			"qty": 2,
-			"note": "Split at the crankshaft centreline; the flat layout keeps the engine short and low.",
 			"ja": {
-				"name": "シリンダーブロック半割",
-				"note": "クランク軸心で左右に割れる。水平対向の配置でエンジンは短く、低く収まる。"
+				"name": "シリンダーブロック半割（オープンデッキ）"
 			}
 		},
 		{
@@ -265,8 +266,18 @@
 		},
 		{
 			"publisher": "Rallispec",
-			"title": "FA20/FA24 H-beam rod set (rod 129.3 mm)",
+			"title": "FA20/FA24 replacement rod set (rod 129.3 mm)",
 			"url": "https://www.rallispec.com/products/saenz-h-beam-connecting-rod-set-fa"
+		},
+		{
+			"publisher": "Flatirons Tuning",
+			"title": "FA24 timing kit (two chains)",
+			"url": "https://www.flatironstuning.com/fa24-timing-kit"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "86, second generation (chassis codes)",
+			"url": "https://en.wikipedia.org/wiki/Toyota_86"
 		}
 	]
 }

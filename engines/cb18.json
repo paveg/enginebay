@@ -3,16 +3,22 @@
 	"name": "Long stroke · lean burn",
 	"code": "CB18",
 	"maker": "Subaru",
-	"cars": ["Subaru Levorg (VN)", "Subaru Forester (SK)", "Subaru Legacy Outback (BT)"],
+	"cars": [
+		"Subaru Levorg (VN5)",
+		"Subaru Forester (SK5)",
+		"Subaru Legacy Outback (BT5)",
+		"Subaru Forester (SL5)"
+	],
 	"summary": "A 1.8-litre long-stroke flat four with one turbocharger and direct injection only; at light load it runs lean, at twice the air of a stoichiometric mix.",
 	"ja": {
 		"maker": "スバル",
 		"name": "ロング ストローク · リーンバーン",
 		"summary": "ロングストロークの1.8リッター水平対向4気筒。ターボチャージャー1基で過給し、燃料は直噴のみ。軽負荷では理論空燃比の2倍の空気で希薄燃焼する。",
 		"cars": [
-			"スバル レヴォーグ (VN)",
-			"スバル フォレスター (SK)",
-			"スバル レガシィ アウトバック (BT)"
+			"スバル レヴォーグ (VN5)",
+			"スバル フォレスター (SK5)",
+			"スバル レガシィ アウトバック (BT5)",
+			"スバル フォレスター (SL5)"
 		]
 	},
 	"layout": "flat",
@@ -24,6 +30,7 @@
 	"valvesPerCylinder": 4,
 	"follower": "rocker",
 	"injection": "direct",
+	"exhaustManifold": "in-head",
 	"boreMm": 80.6,
 	"strokeMm": 88,
 	"publishedCc": 1795,
@@ -107,14 +114,14 @@
 		},
 		{
 			"item": 8,
-			"name": "Rocker arm",
+			"name": "Valve adjusting screw",
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 16,
-			"note": "Set by adjusting screws; there are no hydraulic lash adjusters.",
+			"note": "Screws, not shims, set the clearance; there are no hydraulic lash adjusters.",
 			"ja": {
-				"name": "ロッカーアーム",
-				"note": "アジャストスクリューで調整する。油圧ラッシュアジャスターはない。"
+				"name": "バルブ調整スクリュー",
+				"note": "シムではなくスクリューでクリアランスを調整する。油圧ラッシュアジャスターはない。"
 			}
 		},
 		{
@@ -271,8 +278,13 @@
 			"url": "https://www.motorreviewer.com/engine.php?engine_id=215"
 		},
 		{
+			"publisher": "Wikipedia",
+			"title": "CB engine (applications and chassis codes)",
+			"url": "https://en.wikipedia.org/wiki/Subaru_CB_engine"
+		},
+		{
 			"publisher": "Motor-Fan",
-			"title": "CB18 engine article",
+			"title": "CB18 engine article, part 2 (lean burn)",
 			"url": "https://motor-fan.jp/article/781245/",
 			"lang": "ja"
 		}

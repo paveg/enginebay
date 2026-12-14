@@ -146,6 +146,15 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(e?.cylinders).toBe(cylinders);
 	});
 
+	it("E28 draws the exhaust manifold inside the heads only on a flat engine", () => {
+		expect(piston("cb18")?.exhaustManifold).toBe("in-head");
+		expect(piston("fa24")?.exhaustManifold).toBe("separate");
+		expect(() => parseOne({ ...valid, exhaustManifold: "in-head" })).not.toThrow();
+		expect(() =>
+			parseOne({ ...structuredClone(findEngine("2jz-gte")), exhaustManifold: "in-head" }),
+		).toThrow(/in-head is drawn only for a flat engine/);
+	});
+
 	it("E27 lets a published displacement settle the maker's rounding, and nothing more", () => {
 		const e = piston("rb26dett");
 		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(2569);
