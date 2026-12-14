@@ -5,6 +5,12 @@
 	"maker": "BMW",
 	"cars": ["BMW 340i (F30)", "BMW M340i (G20)", "BMW Z4 M40i (G29)", "Toyota GR Supra (A90)"],
 	"summary": "A three-litre aluminium straight six with one twin-scroll turbocharger and a water-cooled charge cooler inside the intake plenum.",
+	"ja": {
+		"maker": "BMW",
+		"name": "クローズド デッキ · ツインスクロール ターボ",
+		"summary": "3リッターのアルミ直列6気筒。ツインスクロールターボ1基と、インテークプレナムに内蔵した水冷インタークーラーを備える。",
+		"cars": ["BMW 340i (F30)", "BMW M340i (G20)", "BMW Z4 M40i (G29)", "トヨタ GRスープラ (A90)"]
+	},
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -29,56 +35,81 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 1,
-			"note": "A water-cooled charge cooler inside the plenum keeps the charge path short."
+			"note": "A water-cooled charge cooler inside the plenum keeps the charge path short.",
+			"ja": {
+				"name": "インテークプレナム（インタークーラー内蔵）",
+				"note": "プレナムに内蔵した水冷インタークーラーで、吸気の経路を短く保つ。"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Fuel injector, direct",
 			"role": "fuel",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター（直噴）"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Timing chain, at the gearbox end",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングチェーン（トランスミッション側）"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Roller finger follower",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "ローラーフィンガーフォロワー"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 9,
@@ -86,14 +117,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 11,
@@ -101,7 +138,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 12,
@@ -109,7 +149,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 13,
@@ -117,7 +160,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 14,
@@ -125,7 +171,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 15,
@@ -133,7 +182,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
 		},
 		{
 			"item": 16,
@@ -142,49 +194,71 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A closed deck and deep skirt keep the bores round under boost."
+			"note": "A closed deck and deep skirt keep the bores round under boost.",
+			"ja": {
+				"name": "クローズドデッキアルミブロック",
+				"note": "クローズドデッキと深いスカートが、過給下でもボアの真円を保つ。"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Exhaust manifold, six into two",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド（6-2集合）"
+			}
 		},
 		{
 			"item": 22,
 			"name": "Twin-scroll turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ツインスクロールターボチャージャー"
+			}
 		}
 	],
 	"sources": [

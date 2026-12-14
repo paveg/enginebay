@@ -5,6 +5,7 @@ import { HIT_RADIUS } from "../lib/balloons";
 import type { EngineSpec } from "../stage/engine";
 import type { Pin } from "../stage/mount";
 import { Button } from "./Button";
+import { useMessages } from "../i18n";
 import styles from "./EngineStage.module.css";
 import { PartsList } from "./PartsList";
 
@@ -21,37 +22,24 @@ export type EngineStageProps = {
 	children: ReactNode;
 };
 
-const CHAPTERS = [
-	{ step: "1 / 3 · Assembled", line: "Every part in place.", moving: " Turning over." },
-	{
-		step: "2 / 3 · Exploded",
-		line: "Each component withdraws along its assembly axis.",
-		moving: "",
-	},
-	{
-		step: "3 / 3 · Numbered",
-		line: "Balloons carry item numbers; select a row in the parts list to highlight its part.",
-		moving: "",
-	},
-] as const;
-
 const PartsPanelOwnState = ({ parts }: { parts: EngineStageProps["parts"] }) => {
+	const m = useMessages();
 	const [open, setOpen] = useState(false);
 	const id = useId();
 	return (
 		<div className={styles.drawer} data-open={open ? "" : undefined}>
 			<div className={styles.bar}>
 				<p className={styles.count}>
-					Parts list <span className={styles.items}>{parts.length} items</span>
+					{m.engine.partsList} <span className={styles.items}>{m.stage.items(parts.length)}</span>
 				</p>
 				<Button
 					variant="secondary"
 					expanded={open}
 					controls={id}
-					label={open ? "Close parts list" : "Open parts list"}
+					label={open ? m.stage.close.label : m.stage.open.label}
 					onClick={() => setOpen((was) => !was)}
 				>
-					{open ? "Close" : "Open"}
+					{open ? m.stage.close.text : m.stage.open.text}
 				</Button>
 			</div>
 			<div id={id} className={styles.list}>
@@ -62,6 +50,7 @@ const PartsPanelOwnState = ({ parts }: { parts: EngineStageProps["parts"] }) => 
 };
 
 export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) => {
+	const m = useMessages();
 	const pins = parts.flatMap((p): Array<Pin> =>
 		p.stage === undefined ? [] : [{ item: p.item, name: p.name, stage: p.stage }],
 	);
@@ -107,7 +96,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 				<div className={styles.head}>
 					<div className={styles.title}>{children}</div>
 					<ol className={styles.chapters}>
-						{CHAPTERS.map((c, i) => (
+						{m.stage.chapters.map((c, i) => (
 							<li key={c.step} className={styles.chapter} data-step={i}>
 								<p className={styles.step}>{c.step}</p>
 								<p className={styles.line}>
@@ -134,10 +123,7 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 						))}
 					</svg>
 					<p className={styles.readout} aria-hidden="true" data-readout />
-					<p className={styles.fallback}>
-						This browser cannot show the 3D view (WebGL is off). Every part is still in the parts
-						list.
-					</p>
+					<p className={styles.fallback}>{m.stage.fallback}</p>
 				</div>
 				<PartsPanelOwnState parts={parts} />
 				<div className={styles.track}>

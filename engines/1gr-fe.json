@@ -10,6 +10,17 @@
 		"Toyota Hilux (seventh generation)"
 	],
 	"summary": "A four-litre, 60° V6 in an aluminium block with spiny iron liners; this first version varies the timing of the inlet cams only.",
+	"ja": {
+		"maker": "トヨタ",
+		"name": "スパイニー ライナー · 吸気側可変カム",
+		"summary": "表面に突起のある鋳鉄ライナーをアルミブロックに鋳込んだ、4リッター60° V型6気筒。この初期型では、位相可変機構は吸気カムにしかない。",
+		"cars": [
+			"トヨタ ランドクルーザー プラド (J120)",
+			"トヨタ 4ランナー (N210)",
+			"トヨタ ハイラックスサーフ (N210)",
+			"トヨタ ハイラックス（7代目）"
+		]
+	},
 	"layout": "v",
 	"bankAngleDeg": 60,
 	"numbering": "alternate",
@@ -34,35 +45,50 @@
 			"name": "Intake manifold, variable length",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド（可変長）"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 6,
@@ -70,21 +96,31 @@
 			"role": "valvetrain",
 			"stage": "camdrive",
 			"qty": 3,
-			"note": "One chain turns both inlet cams; a short chain on each bank turns its exhaust cam."
+			"note": "One chain turns both inlet cams; a short chain on each bank turns its exhaust cam.",
+			"ja": {
+				"name": "タイミングチェーン（プライマリー・セカンダリー）",
+				"note": "1本のチェーンが左右の吸気カムを回し、各バンクの短いチェーンが排気カムを回す。"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Bucket tappet, shimless",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バケットタペット（シムレス）"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 9,
@@ -93,14 +129,21 @@
 			"section": "cam",
 			"stage": "camshaft",
 			"qty": 4,
-			"note": "The inlet cams carry a phaser that shifts their timing over 50°."
+			"note": "The inlet cams carry a phaser that shifts their timing over 50°.",
+			"ja": {
+				"name": "カムシャフト",
+				"note": "吸気カムは位相可変機構を備え、タイミングを50°の範囲で変える。"
+			}
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 11,
@@ -108,7 +151,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 12,
@@ -116,7 +162,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 13,
@@ -124,7 +173,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 14,
@@ -132,7 +184,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 15,
@@ -140,7 +195,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
 		},
 		{
 			"item": 16,
@@ -149,42 +207,61 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "The liners' rough outer skin locks them into the cast aluminium."
+			"note": "The liners' rough outer skin locks them into the cast aluminium.",
+			"ja": {
+				"name": "アルミブロック（スパイニー鋳鉄ライナー）",
+				"note": "ライナー外周の粗い突起が、鋳込んだアルミに食い込んでライナーを固定する。"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
 		}
 	],
 	"sources": [

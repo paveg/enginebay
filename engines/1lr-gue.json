@@ -5,6 +5,12 @@
 	"maker": "Toyota",
 	"cars": ["Lexus LFA"],
 	"summary": "A 4.8-litre, 72° V10 for even firing: dry-sump lubrication, ten individual throttles, and a 9,000 rpm redline.",
+	"ja": {
+		"maker": "トヨタ",
+		"name": "ドライサンプ · 9,000 rpm",
+		"summary": "バンク角72°で等間隔燃焼となる、4.8リッター V型10気筒。ドライサンプ潤滑、10連の独立スロットル、レッドラインは9,000 rpm。",
+		"cars": ["レクサス LFA"]
+	},
 	"layout": "v",
 	"bankAngleDeg": 72,
 	"cooling": "water",
@@ -29,7 +35,10 @@
 			"name": "Airbox",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エアボックス"
+			}
 		},
 		{
 			"item": 2,
@@ -37,28 +46,41 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 10,
-			"note": "One butterfly per cylinder for immediate throttle response."
+			"note": "One butterfly per cylinder for immediate throttle response.",
+			"ja": {
+				"name": "独立スロットルボディ",
+				"note": "1気筒に1枚ずつバタフライを備え、スロットル操作に即応する。"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 10
+			"qty": 10,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 10
+			"qty": 10,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 6,
@@ -66,28 +88,40 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Timing chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Rocker arm, diamond-like coated",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 40
+			"qty": 40,
+			"ja": {
+				"name": "ロッカーアーム（DLCコーティング）"
+			}
 		},
 		{
 			"item": 9,
 			"name": "Titanium valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 40
+			"qty": 40,
+			"ja": {
+				"name": "チタンバルブ"
+			}
 		},
 		{
 			"item": 10,
@@ -95,7 +129,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 11,
@@ -103,7 +140,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 10
+			"qty": 10,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 12,
@@ -111,7 +151,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 10
+			"qty": 10,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 13,
@@ -120,7 +163,11 @@
 			"section": "rod",
 			"stage": "rod",
 			"qty": 10,
-			"note": "Low reciprocating mass enables the 9,000 rpm redline."
+			"note": "Low reciprocating mass enables the 9,000 rpm redline.",
+			"ja": {
+				"name": "チタンコネクティングロッド",
+				"note": "往復質量が小さく、レッドラインの9,000 rpm まで回せる。"
+			}
 		},
 		{
 			"item": 14,
@@ -128,7 +175,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト（5スロー）"
+			}
 		},
 		{
 			"item": 15,
@@ -136,7 +186,10 @@
 			"role": "case",
 			"section": "case",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "アルミブロック"
+			}
 		},
 		{
 			"item": 16,
@@ -144,28 +197,41 @@
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1,
-			"note": "Lowers the centre of gravity and maintains oil supply under high lateral load."
+			"note": "Lowers the centre of gravity and maintains oil supply under high lateral load.",
+			"ja": {
+				"name": "ドライサンプとスカベンジポンプ",
+				"note": "重心を下げ、大きな横Gがかかってもオイルの供給を保つ。"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Oil tank",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルタンク"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Equal-length exhaust manifolds",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "等長エキゾーストマニホールド"
+			}
 		}
 	],
 	"sources": [

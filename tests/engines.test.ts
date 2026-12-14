@@ -20,6 +20,7 @@ const rotaryValid = {
 	maker: "Example",
 	cars: ["Coupé"],
 	summary: "Two rotors.",
+	ja: { maker: "例", name: "ロータリー", summary: "ローター2基。", cars: ["クーペ"] },
 	layout: "rotary",
 	cooling: "water",
 	rotors: 2,
@@ -28,15 +29,18 @@ const rotaryValid = {
 	rotorWidthMm: 80,
 	compression: 9,
 	years: { from: 1992, to: 2002 },
-	parts: [{ item: 1, name: "Rotor", role: "rotor", qty: 2, section: "rotor" }],
+	parts: [
+		{ item: 1, name: "Rotor", role: "rotor", qty: 2, section: "rotor", ja: { name: "Rotor" } },
+	],
 	sources: [{ publisher: "Example", title: "Rotor", url: "https://example.com/rotor" }],
 };
 
 const MAKERS =
-	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ)\b/i;
+	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ)\b|ポルシェ|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ/i;
 const copy = (e: (typeof engines)[number]) => {
-	const { sources: _sources, maker: _maker, cars: _cars, ...rest } = e;
-	return JSON.stringify(rest);
+	const { sources: _sources, maker: _maker, cars: _cars, ja, ...rest } = e;
+	const { maker: _jaMaker, cars: _jaCars, ...jaCopy } = ja;
+	return JSON.stringify({ ...rest, ja: jaCopy });
 };
 
 const OWN_IMAGES = new Set([
@@ -194,8 +198,8 @@ describe("engine definitions (engines/*.json)", () => {
 			"a repeated part number",
 			{
 				parts: [
-					{ item: 1, name: "A", role: "case", qty: 1 },
-					{ item: 1, name: "B", role: "case", qty: 1 },
+					{ item: 1, name: "A", role: "case", qty: 1, ja: { name: "A" } },
+					{ item: 1, name: "B", role: "case", qty: 1, ja: { name: "B" } },
 				],
 			},
 			"item",
@@ -210,7 +214,11 @@ describe("engine definitions (engines/*.json)", () => {
 		["a part with no role", { parts: [{ item: 1, name: "A", qty: 1 }] }, "role"],
 		[
 			"an empty part note",
-			{ parts: [{ item: 1, name: "A", role: "case", qty: 1, note: "" }] },
+			{
+				parts: [
+					{ item: 1, name: "A", role: "case", qty: 1, note: "", ja: { name: "A", note: "" } },
+				],
+			},
 			"note",
 		],
 		["a V engine with no bank angle", { layout: "v" }, "bankAngleDeg"],
@@ -222,8 +230,16 @@ describe("engine definitions (engines/*.json)", () => {
 			"the turning cam spot on the valves",
 			{
 				parts: [
-					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft" },
-					{ item: 2, name: "B", role: "valvetrain", qty: 2, section: "cam", stage: "valves" },
+					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft", ja: { name: "A" } },
+					{
+						item: 2,
+						name: "B",
+						role: "valvetrain",
+						qty: 2,
+						section: "cam",
+						stage: "valves",
+						ja: { name: "B" },
+					},
 				],
 			},
 			"point the cam spot at the camshaft",
@@ -232,13 +248,31 @@ describe("engine definitions (engines/*.json)", () => {
 			"the turning cam spot on a cam housing",
 			{
 				parts: [
-					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft" },
-					{ item: 2, name: "B", role: "valvetrain", qty: 2, section: "cam", stage: "cam" },
+					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft", ja: { name: "A" } },
+					{
+						item: 2,
+						name: "B",
+						role: "valvetrain",
+						qty: 2,
+						section: "cam",
+						stage: "cam",
+						ja: { name: "B" },
+					},
 				],
 			},
 			"point the cam spot at the camshaft",
 		],
 
+		[
+			"a car with no Japanese name",
+			{ ja: { ...valid?.ja, cars: ["ポルシェ 911 (993)", "ポルシェ 911 (964)"] } },
+			"ja.cars translates cars",
+		],
+		[
+			"a note with no Japanese note",
+			{ parts: [{ item: 1, name: "A", role: "case", qty: 1, note: "N", ja: { name: "A" } }] },
+			"ja.note translates its note",
+		],
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
 		["a slug with trailing junk", { slug: "flat-six!" }, "slug"],
@@ -247,8 +281,8 @@ describe("engine definitions (engines/*.json)", () => {
 			"two parts on one section spot",
 			{
 				parts: [
-					{ item: 1, name: "A", role: "case", qty: 1, section: "case" },
-					{ item: 2, name: "B", role: "case", qty: 1, section: "case" },
+					{ item: 1, name: "A", role: "case", qty: 1, section: "case", ja: { name: "A" } },
+					{ item: 2, name: "B", role: "case", qty: 1, section: "case", ja: { name: "B" } },
 				],
 			},
 			"section spot",
@@ -257,8 +291,8 @@ describe("engine definitions (engines/*.json)", () => {
 			"a rotor spot on a piston engine",
 			{
 				parts: [
-					{ item: 1, name: "A", role: "case", qty: 1, section: "case" },
-					{ item: 2, name: "B", role: "case", qty: 1, section: "housing" },
+					{ item: 1, name: "A", role: "case", qty: 1, section: "case", ja: { name: "A" } },
+					{ item: 2, name: "B", role: "case", qty: 1, section: "housing", ja: { name: "B" } },
 				],
 			},
 			"rotor spots on a rotary",
@@ -315,8 +349,8 @@ describe("engine definitions (engines/*.json)", () => {
 		{ years: { from: 1993, to: 1993 } },
 		{
 			parts: [
-				{ item: 1, name: "A", role: "case", qty: 1 },
-				{ item: 2, name: "B", role: "case", qty: 1 },
+				{ item: 1, name: "A", role: "case", qty: 1, ja: { name: "A" } },
+				{ item: 2, name: "B", role: "case", qty: 1, ja: { name: "B" } },
 			],
 		},
 	])("E7 accepts %o", (change) => {
@@ -372,6 +406,12 @@ describe("engine definitions (engines/*.json)", () => {
 			expect(copy(noted).match(MAKERS)?.[0]).toBe("Toyota");
 			expect(copy({ ...e, summary: "The Mazda one." }).match(MAKERS)?.[0]).toBe("Mazda");
 			expect(copy({ ...e, maker: "Mazda", cars: ["RX-7"] }).match(MAKERS)).toBeNull();
+			expect(copy({ ...e, ja: { ...e.ja, summary: "マツダの1基。" } }).match(MAKERS)?.[0]).toBe(
+				"マツダ",
+			);
+			expect(
+				copy({ ...e, ja: { ...e.ja, maker: "マツダ", cars: ["マツダ RX-7"] } }).match(MAKERS),
+			).toBeNull();
 		}
 	});
 
@@ -419,7 +459,9 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(() =>
 			parseOne({
 				...rotaryValid,
-				parts: [{ item: 1, name: "Head", role: "head", qty: 1, section: "head" }],
+				parts: [
+					{ item: 1, name: "Head", role: "head", qty: 1, section: "head", ja: { name: "Head" } },
+				],
 			}),
 		).toThrow("rotor spots on a rotary");
 	});

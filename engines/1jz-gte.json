@@ -10,6 +10,17 @@
 		"Toyota Soarer (JZZ30)"
 	],
 	"summary": "A 2.5-litre iron-block straight six with a short stroke and two small turbochargers working in parallel.",
+	"ja": {
+		"maker": "トヨタ",
+		"name": "ショート ストローク · ツインターボ",
+		"summary": "ストロークの短い、鋳鉄ブロックの2.5リッター直列6気筒。2基の小型ターボチャージャーが並列で過給する。",
+		"cars": [
+			"トヨタ スープラ (JZA70)",
+			"トヨタ マークII (JZX81, JZX90)",
+			"トヨタ チェイサー (JZX81, JZX90)",
+			"トヨタ ソアラ (JZZ30)"
+		]
+	},
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -33,56 +44,80 @@
 			"name": "Intake plenum",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークプレナム"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー（空冷式）"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 3
+			"qty": 3,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Timing belt",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングベルト"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 9,
@@ -90,14 +125,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 11,
@@ -105,7 +146,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 12,
@@ -113,7 +157,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 13,
@@ -121,7 +168,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 14,
@@ -129,7 +179,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 15,
@@ -137,7 +190,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト（7メインベアリング）"
+			}
 		},
 		{
 			"item": 16,
@@ -146,42 +202,61 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "The closed-deck iron block of the three-litre six, with a shorter stroke for the 2.5-litre class."
+			"note": "The closed-deck iron block of the three-litre six, with a shorter stroke for the 2.5-litre class.",
+			"ja": {
+				"name": "クローズドデッキ鋳鉄ブロック",
+				"note": "3リッター直列6気筒と同じクローズドデッキの鋳鉄ブロックを、2.5リッター級に合わせて短いストロークで使う。"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
 		},
 		{
 			"item": 22,
@@ -189,7 +264,11 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel."
+			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel.",
+			"ja": {
+				"name": "ターボチャージャー（並列2基）",
+				"note": "3気筒ずつの排気を受ける小型ターボチャージャー2基が、並列で過給を分担する。"
+			}
 		}
 	],
 	"sources": [

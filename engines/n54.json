@@ -5,6 +5,17 @@
 	"maker": "BMW",
 	"cars": ["BMW 135i (E82)", "BMW 335i (E90, E92)", "BMW 535i (E60)", "BMW 1 Series M Coupé (E82)"],
 	"summary": "A three-litre aluminium straight six with two small turbochargers in parallel and piezo direct injection.",
+	"ja": {
+		"maker": "BMW",
+		"name": "ツインターボ · ピエゾ直噴",
+		"summary": "3リッターのアルミ直列6気筒。2基の小型ターボチャージャーを並列に備え、ピエゾ式の直噴を採る。",
+		"cars": [
+			"BMW 135i (E82)",
+			"BMW 335i (E90, E92)",
+			"BMW 535i (E60)",
+			"BMW 1シリーズ M クーペ (E82)"
+		]
+	},
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -28,21 +39,30 @@
 			"name": "Intake manifold",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー（空冷式）"
+			}
 		},
 		{
 			"item": 4,
@@ -50,42 +70,61 @@
 			"role": "fuel",
 			"stage": "head",
 			"qty": 6,
-			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke."
+			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke.",
+			"ja": {
+				"name": "燃料インジェクター（ピエゾ直噴）",
+				"note": "燃焼室のピエゾインジェクターは開弁が速く、1行程に複数回噴射できる。"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Timing chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Roller finger follower",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "ローラーフィンガーフォロワー"
+			}
 		},
 		{
 			"item": 9,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 10,
@@ -93,14 +132,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 11,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 12,
@@ -108,7 +153,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 13,
@@ -116,7 +164,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 14,
@@ -124,7 +175,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 15,
@@ -132,7 +186,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド（鍛造）"
+			}
 		},
 		{
 			"item": 16,
@@ -140,7 +197,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト（鍛造）"
+			}
 		},
 		{
 			"item": 17,
@@ -148,42 +208,60 @@
 			"role": "case",
 			"section": "case",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オープンデッキアルミブロック"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 22,
 			"name": "Exhaust manifold, cast in two",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "エキゾーストマニホールド（2分割鋳造）"
+			}
 		},
 		{
 			"item": 23,
@@ -191,7 +269,11 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "Two small turbochargers, each fed by three cylinders, for response from low engine speed."
+			"note": "Two small turbochargers, each fed by three cylinders, for response from low engine speed.",
+			"ja": {
+				"name": "ターボチャージャー（並列2基）",
+				"note": "3気筒ずつの排気を受ける小型ターボチャージャー2基で、低回転から応答する。"
+			}
 		}
 	],
 	"sources": [

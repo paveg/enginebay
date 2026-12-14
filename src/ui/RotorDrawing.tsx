@@ -2,6 +2,7 @@ import type { RotorSpot } from "../engines";
 import { formatMm } from "../lib/engine";
 import { housing, housingPoint, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
+import { useMessages } from "../i18n";
 import styles from "./SectionDrawing.module.css";
 import { Balloons } from "./drawing/Balloons";
 import { flankControl } from "./drawing/flank";
@@ -40,6 +41,7 @@ export const RotorDrawing = ({
 	dimensions = true,
 	lettering = 1,
 }: RotorDrawingProps) => {
+	const { width } = useMessages().home.drawing;
 	const rotor = { radiusMm, eccentricityMm };
 	const pose = rotorPose(rotor, shaftDegrees);
 	const [cx, cy] = flip(pose.centre);
@@ -101,7 +103,7 @@ export const RotorDrawing = ({
 							e {formatMm(eccentricityMm)}
 						</text>
 						<text x={view.x + radiusMm * 0.12} y={reach - radiusMm * 0.05}>
-							Width {formatMm(widthMm)}
+							{width} {formatMm(widthMm)}
 						</text>
 					</g>
 				</>

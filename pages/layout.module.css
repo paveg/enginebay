@@ -12,6 +12,19 @@
 	padding: var(--space-4) var(--gutter) var(--space-16);
 }
 
+.home,
+.language {
+	justify-content: center;
+}
+
+.home {
+	min-width: calc(var(--masthead-home) + 2 * var(--space-3));
+}
+
+.language {
+	min-width: calc(var(--masthead-language) + 2 * var(--space-3));
+}
+
 .links {
 	display: flex;
 	gap: var(--space-4);

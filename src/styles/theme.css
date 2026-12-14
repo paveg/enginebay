@@ -21,8 +21,12 @@
 	--color-clay-deep: #c3bcac;
 	--color-clay-dark: #8c8679;
 
-	--font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	--font-sans:
+		"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI",
+		"Noto Sans JP", sans-serif;
+	--font-mono:
+		"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Hiragino Sans",
+		"Yu Gothic UI", "Noto Sans JP", monospace;
 
 	--text-caption: 13px;
 	--text-small: 14px;
@@ -64,6 +68,8 @@
 	--target-min: 44px;
 	--measure: 40em;
 	--display-measure: 16em;
+	--masthead-home: 6em;
+	--masthead-language: 7ch;
 	--gutter: 16px;
 
 	--motion-short: 150ms;

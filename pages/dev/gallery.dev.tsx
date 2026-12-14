@@ -140,8 +140,8 @@ const GalleryPage = () => {
 				]}
 			/>
 			<EngineNav
-				prev={{ slug: "sample", name: "Previous engine", code: "P1" }}
-				next={{ slug: "sample", name: "Next engine", code: "N1" }}
+				prev={{ href: "/engines/sample", name: "Previous engine", code: "P1" }}
+				next={{ href: "/engines/sample", name: "Next engine", code: "N1" }}
 			/>
 			<EngineIndexMark label="Sample crank, rod and piston" />
 			<EngineIndex

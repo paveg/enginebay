@@ -1,6 +1,5 @@
 import { useId } from "react";
 import type { RotorSpot } from "../engines";
-import { STROKES } from "../lib/cycle";
 import { housing, rotorPose } from "../lib/rotary";
 import type { Point } from "../lib/rotary";
 import {
@@ -14,9 +13,9 @@ import {
 	rotorPoseAt,
 	tracePath,
 } from "../cycle/pose";
-import type { CycleShape, PistonShape, ReadoutKey, RotaryShape, RotorFrame } from "../cycle/pose";
-import { pairing } from "../lib/cylinders";
-import { formatRatio } from "../lib/engine";
+import type { CycleShape, ReadoutKey, RotaryShape, RotorFrame } from "../cycle/pose";
+import { useMessages } from "../i18n";
+import type { Messages, SchematicTerm } from "../i18n";
 import { Button } from "./Button";
 import styles from "./CycleFigure.module.css";
 import drawing from "./SectionDrawing.module.css";
@@ -29,45 +28,24 @@ import { flankControl } from "./drawing/flank";
 
 export type { CycleCallout } from "./drawing/PistonCycle";
 
-const TURBO_NOTE = {
-	single: "",
-	"twin-scroll": "; the turbo's twin-scroll housing is split",
-	parallel: "; the second of the twin turbos is dashed",
-	sequential: "; the secondary turbo is dashed, behind its cut-in valve",
-} as const;
-
-const sectionTitle = (shape: CycleShape): string => {
-	if (shape.kind === "rotary") {
-		return "Section through rotor 1; the hatched chamber is face 1A";
-	}
-	const [, across] = shape.banks;
-	if (across === undefined) {
-		return "Section through cylinder 1";
-	}
-	return `Section through cylinders 1 and ${across.n}, ${pairing(across)}`;
+const schematicTerms = (
+	shape: CycleShape,
+	rodEstimated: boolean,
+): [ReadonlyArray<SchematicTerm>, ReadonlyArray<SchematicTerm>] => {
+	const turbos: ReadonlyArray<SchematicTerm> = shape.turbo === undefined ? [] : ["turbos"];
+	return shape.kind === "rotary"
+		? [
+				["rotor radius", "eccentricity", "rotor width", "compression"],
+				["ports", "plugs", ...turbos],
+			]
+		: [
+				["bore", "stroke", ...(rodEstimated ? [] : (["rod length"] as const)), "compression"],
+				["valve gear", "ports", "injectors", ...turbos],
+			];
 };
 
-const listed = (items: ReadonlyArray<string>): string =>
-	items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-
-const schematicNote = (shape: CycleShape, rodEstimated: boolean): string => {
-	const turbos = shape.turbo === undefined ? [] : ["turbos"];
-	const [published, drawn] =
-		shape.kind === "rotary"
-			? [
-					["rotor radius", "eccentricity", "rotor width", "compression"],
-					["ports", "plugs", ...turbos],
-				]
-			: [
-					["bore", "stroke", ...(rodEstimated ? [] : ["rod length"]), "compression"],
-					["valve gear", "ports", "injectors", ...turbos],
-				];
-	const rod = shape.kind === "piston" && rodEstimated ? "; the rod length is estimated" : "";
-	return `A schematic, not a factory drawing: ${listed(published)} are the published figures${rod}; ${listed(drawn)} show the layout, not their exact shape, size or timing.`;
-};
-
-const sectionCaption = (shape: CycleShape): string =>
-	`${sectionTitle(shape)}${shape.kind === "piston" && shape.valveLift === "switched" ? "; the switched high-lift cam lobes are dashed" : ""}${shape.turbo === undefined ? "" : TURBO_NOTE[shape.turbo]}`;
+const sectionCaption = (m: Messages, shape: CycleShape): string =>
+	`${m.cycle.sectionTitle(shape)}${shape.kind === "piston" && shape.valveLift === "switched" ? m.cycle.switched : ""}${shape.turbo === undefined ? "" : m.cycle.turbo[shape.turbo]}`;
 
 export type CycleFigureProps = {
 	shape: CycleShape;
@@ -259,20 +237,18 @@ const drawnRows = (shape: CycleShape): ReadonlyArray<string> =>
 	shape.kind === "piston" ? shape.banks.map((b) => String(b.n)) : ["1A"];
 
 const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) => {
+	const m = useMessages();
 	const drawn = drawnRows(shape);
-	const opening = readoutAt(shape, startDeg(shape));
+	const opening = readoutAt(shape, startDeg(shape), m.cycle);
 	const cycle = cycleOf(shape);
 	const rows = chartRows(shape);
 	const piston = shape.kind === "piston";
 	return (
 		<div className={styles.chart}>
-			<p className={styles.chartTitle}>
-				{piston ? "Firing chart, every cylinder" : "Firing chart, every rotor face"}
-				{estimated ? " (firing order estimated)" : ""}
-			</p>
+			<p className={styles.chartTitle}>{m.cycle.chart(piston, estimated)}</p>
 			<div className={styles.grid}>
 				<div className={styles.head}>
-					<span className={styles.corner}>{piston ? "Cyl" : "Face"}</span>
+					<span className={styles.corner}>{m.cycle.corner[shape.kind]}</span>
 					<div className={styles.scale} aria-hidden="true">
 						{SCALE.map((q) => (
 							<span key={q} className={styles.scaleMark} data-at={q}>
@@ -330,7 +306,7 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 						className={styles.thumb}
 						data-thumb=""
 						role="slider"
-						aria-label={piston ? "Crank angle" : "Shaft angle"}
+						aria-label={m.cycle.slider[shape.kind]}
 						aria-valuemin={0}
 						aria-valuemax={cycle}
 						aria-valuenow={Math.round(startDeg(shape))}
@@ -341,7 +317,7 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 				</div>
 			</div>
 			<ul className={styles.legend}>
-				{STROKES.map((name, i) => (
+				{m.cycle.strokes.map((name, i) => (
 					<li key={name}>
 						<svg className={styles.swatch} viewBox="0 0 4 3" aria-hidden="true">
 							<rect className={styles.segment} data-stroke={i} x={0} y={0} width={4} height={3} />
@@ -354,30 +330,7 @@ const Chart = ({ shape, estimated }: { shape: CycleShape; estimated: boolean }) 
 	);
 };
 
-const detailCaption = (shape: PistonShape): string => {
-	const fuel = {
-		port: "injector in the inlet port",
-		direct: "injector in the chamber",
-		dual: "injectors in the port and the chamber",
-	}[shape.injection];
-	const plugs = shape.plugs === 2 ? "two plugs" : "plug";
-	return `Detail A, enlarged: chamber, ${plugs}, ${fuel}`;
-};
-
-const readouts = (shape: CycleShape): ReadonlyArray<{ key: ReadoutKey; label: string }> =>
-	shape.kind === "piston"
-		? [
-				{ key: "angle", label: "Crank" },
-				{ key: "stroke", label: "Cylinder 1" },
-				{ key: "travel", label: "From TDC" },
-				{ key: "volume", label: "Volume" },
-			]
-		: [
-				{ key: "angle", label: "Shaft" },
-				{ key: "stroke", label: "Face 1A" },
-				{ key: "travel", label: "Rotor" },
-				{ key: "volume", label: "Chamber" },
-			];
+const READOUT_KEYS: ReadonlyArray<ReadoutKey> = ["angle", "stroke", "travel", "volume"];
 
 export const CycleFigure = ({
 	shape,
@@ -387,6 +340,7 @@ export const CycleFigure = ({
 	firingEstimated = false,
 	rodEstimated = false,
 }: CycleFigureProps) => {
+	const m = useMessages();
 	const attach = (root: HTMLDivElement | null) => {
 		if (root === null) {
 			return undefined;
@@ -402,7 +356,7 @@ export const CycleFigure = ({
 				void import("../cycle/play")
 					.then(({ playCycle }) => {
 						if (live) {
-							stop = playCycle(root, shape);
+							stop = playCycle(root, shape, m.cycle);
 						}
 					})
 					.catch(() => {
@@ -420,7 +374,7 @@ export const CycleFigure = ({
 	};
 	const start = startDeg(shape);
 	const stroke = Math.floor((start * 4) / cycleOf(shape));
-	const initial = readoutAt(shape, start);
+	const initial = readoutAt(shape, start, m.cycle);
 	return (
 		<div ref={attach} className={styles.cycle} data-cycle="" data-stroke={stroke}>
 			{shape.kind === "piston" ? (
@@ -454,8 +408,10 @@ export const CycleFigure = ({
 					/>
 				</div>
 			)}
-			<p className={styles.caption}>{sectionCaption(shape)}</p>
-			<p className={styles.caption}>{schematicNote(shape, rodEstimated)}</p>
+			<p className={styles.caption}>{sectionCaption(m, shape)}</p>
+			<p className={styles.caption}>
+				{m.cycle.schematic(...schematicTerms(shape, rodEstimated), rodEstimated)}
+			</p>
 			<div className={styles.plates}>
 				{shape.kind === "piston" ? (
 					<figure className={styles.plate}>
@@ -469,48 +425,45 @@ export const CycleFigure = ({
 								detail
 							/>
 						</div>
-						<figcaption className={styles.caption}>{detailCaption(shape)}</figcaption>
+						<figcaption className={styles.caption}>
+							{m.cycle.pistonDetail(shape.injection, shape.plugs)}
+						</figcaption>
 					</figure>
 				) : (
 					<figure className={styles.plate}>
 						<div className={styles.detail}>
 							<RotorCycleDrawing shape={shape} lettering={1} callouts={[]} label={label} detail />
 						</div>
-						<figcaption className={styles.caption}>
-							Detail A, enlarged: leading and trailing plugs
-						</figcaption>
+						<figcaption className={styles.caption}>{m.cycle.rotorDetail}</figcaption>
 					</figure>
 				)}
 				<figure className={styles.plate}>
 					<Indicator shape={shape} start={start} />
 					<figcaption className={styles.caption}>
-						{`Indicator diagram, ${shape.kind === "piston" ? "cylinder 1" : "rotor face 1A"}, log scales: the ideal cycle at ${formatRatio(shape.compression)} compression, not a measurement`}
+						{m.cycle.indicator(shape.kind === "piston", shape.compression)}
 					</figcaption>
 				</figure>
 			</div>
 			<div className={styles.panel}>
 				<dl className={styles.readout}>
-					{readouts(shape).map((r) => (
-						<div key={r.key} className={styles.cell}>
-							<dt className={styles.cellLabel}>{r.label}</dt>
-							<dd className={styles.cellValue} data-readout={r.key}>
-								{initial[r.key]}
+					{READOUT_KEYS.map((key, i) => (
+						<div key={key} className={styles.cell}>
+							<dt className={styles.cellLabel}>{m.cycle.readouts[shape.kind][i]}</dt>
+							<dd className={styles.cellValue} data-readout={key}>
+								{initial[key]}
 							</dd>
 						</div>
 					))}
 				</dl>
 				<span className={styles.play} data-cycle-play="">
 					<Button variant="secondary">
-						<span className={styles.whenPlaying}>Stop</span>
-						<span className={styles.whenPaused}>Turn over</span>
+						<span className={styles.whenPlaying}>{m.cycle.stop}</span>
+						<span className={styles.whenPaused}>{m.cycle.turnOver}</span>
 					</Button>
 				</span>
 			</div>
 			<Chart shape={shape} estimated={firingEstimated} />
-			<p className={styles.hint}>
-				Drag the marker under the chart to turn the {shape.kind === "piston" ? "crank" : "shaft"} by
-				hand; let go and it settles on the nearest dead centre.
-			</p>
+			<p className={styles.hint}>{m.cycle.hint(shape.kind === "piston")}</p>
 		</div>
 	);
 };

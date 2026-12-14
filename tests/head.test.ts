@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { DESCRIPTION_MAX, canonicalLink, pageMeta } from "../src/lib/head";
+import { DESCRIPTION_MAX, canonicalLink, pageMeta, proseHead } from "../src/lib/head";
 import { SITE_IMAGE, SITE_ORIGIN } from "../src/lib/site";
 
 const page = {
@@ -54,5 +54,19 @@ describe("canonicalLink", () => {
 	});
 	it("H6 marks engine pages as articles", () => {
 		expect(content(pageMeta({ ...page, type: "article" }), "og:type")).toBe("article");
+	});
+});
+
+describe("proseHead", () => {
+	const pages = {
+		en: { title: "Privacy", description: "No cookies." },
+		ja: { title: "プライバシー", description: "Cookie は使わない。" },
+	};
+	it("H7 picks the page's language from its path and points the canonical link at that page", () => {
+		const ja = proseHead(pages, "http://localhost:4173/ja/privacy");
+		expect(ja.title).toBe("プライバシー");
+		expect(content(ja.meta, "description")).toBe("Cookie は使わない。");
+		expect(ja.link).toEqual([{ rel: "canonical", href: `${SITE_ORIGIN}/ja/privacy` }]);
+		expect(proseHead(pages, "http://localhost:4173/privacy").title).toBe("Privacy");
 	});
 });

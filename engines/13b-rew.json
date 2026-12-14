@@ -5,6 +5,12 @@
 	"maker": "Mazda",
 	"cars": ["Mazda RX-7 (FD3S)"],
 	"summary": "Two triangular rotors of 654 cc each, the eccentric shaft turning three times per rotor revolution, pressurised by two turbochargers in sequence.",
+	"ja": {
+		"maker": "マツダ",
+		"name": "654 cc ローター · シーケンシャル ツインターボ",
+		"summary": "単室容積 654 cc の三角ローター2基。エキセントリックシャフトはローター1回転につき3回転し、2基のターボチャージャーが順次過給する。",
+		"cars": ["マツダ RX-7 (FD3S)"]
+	},
 	"layout": "rotary",
 	"cooling": "water",
 	"induction": "turbo",
@@ -24,35 +30,50 @@
 			"name": "Intake manifold",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Fuel injector, primary and secondary",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "燃料インジェクター（プライマリー・セカンダリー）"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Spark plug, leading and trailing",
 			"role": "ignition",
 			"stage": "barrel",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "スパークプラグ（リーディング・トレーリング）"
+			}
 		},
 		{
 			"item": 6,
@@ -60,7 +81,10 @@
 			"role": "case",
 			"section": "housing",
 			"stage": "barrel",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "ローターハウジング"
+			}
 		},
 		{
 			"item": 7,
@@ -68,7 +92,10 @@
 			"role": "rotor",
 			"section": "rotor",
 			"stage": "piston",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "ローター"
+			}
 		},
 		{
 			"item": 8,
@@ -76,14 +103,21 @@
 			"role": "rotor",
 			"stage": "piston",
 			"qty": 6,
-			"note": "Seals each rotor tip against the housing; its wear determines engine life."
+			"note": "Seals each rotor tip against the housing; its wear determines engine life.",
+			"ja": {
+				"name": "アペックスシール",
+				"note": "ローターの頂点とハウジングの間をシールする。シールの摩耗が、エンジンの寿命を左右する。"
+			}
 		},
 		{
 			"item": 9,
 			"name": "Stationary gear",
 			"role": "rotor",
 			"stage": "piston",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "ステーショナリーギヤ"
+			}
 		},
 		{
 			"item": 10,
@@ -91,14 +125,20 @@
 			"role": "crank",
 			"section": "shaft",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エキセントリックシャフト"
+			}
 		},
 		{
 			"item": 11,
 			"name": "Front, intermediate and rear housing",
 			"role": "case",
 			"stage": "case",
-			"qty": 3
+			"qty": 3,
+			"ja": {
+				"name": "フロント・インターミディエイト・リアハウジング"
+			}
 		},
 		{
 			"item": 12,
@@ -106,35 +146,51 @@
 			"role": "oil",
 			"stage": "sump",
 			"qty": 1,
-			"note": "Meters a small quantity of oil into the chambers to lubricate the seals."
+			"note": "Meters a small quantity of oil into the chambers to lubricate the seals.",
+			"ja": {
+				"name": "メタリングオイルポンプ",
+				"note": "少量のオイルを計量して作動室へ送り、シールを潤滑する。"
+			}
 		},
 		{
 			"item": 13,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 14,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 15,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 16,
 			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
 		},
 		{
 			"item": 17,
@@ -142,7 +198,11 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm."
+			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm.",
+			"ja": {
+				"name": "シーケンシャルターボチャージャー",
+				"note": "低回転ではプライマリーが単独で過給し、約4,500 rpm 以上でセカンダリーが加わる。"
+			}
 		}
 	],
 	"sources": [

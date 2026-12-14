@@ -272,7 +272,16 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		if (engine !== undefined) {
 			const rodded = {
 				...engine,
-				parts: [{ item: 1, name: "Rod", role: "rod" as const, qty: 1, stage: "rod" as const }],
+				parts: [
+					{
+						item: 1,
+						name: "Rod",
+						role: "rod" as const,
+						qty: 1,
+						stage: "rod" as const,
+						ja: { name: "コンロッド" },
+					},
+				],
 			};
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
