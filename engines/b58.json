@@ -3,7 +3,7 @@
 	"name": "Closed deck · twin-scroll turbo",
 	"code": "B58",
 	"maker": "BMW",
-	"cars": ["M340i", "740i", "Z4 M40i", "Toyota Supra (A90)"],
+	"cars": ["BMW 340i (F30)", "BMW M340i (G20)", "BMW Z4 M40i (G29)", "Toyota GR Supra (A90)"],
 	"summary": "A three-litre aluminium straight six with one twin-scroll turbocharger and a water-cooled charge cooler inside the intake plenum.",
 	"layout": "inline",
 	"cooling": "water",

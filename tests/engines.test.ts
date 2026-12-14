@@ -45,6 +45,7 @@ const OWN_IMAGES = new Set([
 	"public/favicon.svg",
 	"public/og.png",
 ]);
+const BRANDED = /^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|BMW|Porsche) \S/;
 const BRAND_MARK = /logo|emblem|badge|marque|crest/i;
 const IMAGE = /\.(svg|png|jpe?g|webp|gif|avif|ico)$/i;
 const images = () =>
@@ -313,23 +314,31 @@ describe("engine definitions (engines/*.json)", () => {
 		}
 	});
 
-	it("E19 names every engine's maker and the cars it went into, as plain text", () => {
+	it("E23 names every engine's maker and the cars it went into, as plain text", () => {
 		expect(engines.filter((e) => e.maker === "" || e.cars.length === 0)).toEqual([]);
 		expect(findEngine("2jz-gte")).toMatchObject({
 			maker: "Toyota",
-			cars: ["Supra (A80)", "Aristo"],
+			cars: ["Toyota Supra (JZA80)", "Toyota Aristo (JZS147, JZS161)"],
 		});
 		expect(() => parseOne({ ...valid, maker: undefined })).toThrow("maker");
 		expect(() => parseOne({ ...valid, cars: [] })).toThrow("cars");
 		expect(() => parseOne({ ...valid, cars: ["", "911"] })).toThrow("cars");
 	});
 
-	it("E20 ships no maker logo, emblem or badge: images are the site's own drawings only", () => {
+	it("E24 writes each car in full, brand first: Toyota Supra (JZA80), not Supra", () => {
+		const bare = engines.flatMap((e) => e.cars.filter((car) => !BRANDED.test(car)));
+		expect(bare).toEqual([]);
+		expect(["Supra (A80)", "Toyota Supra (JZA80)"].filter((car) => !BRANDED.test(car))).toEqual([
+			"Supra (A80)",
+		]);
+	});
+
+	it("E25 ships no maker logo, emblem or badge: images are the site's own drawings only", () => {
 		expect(images().filter((f) => !OWN_IMAGES.has(f))).toEqual([]);
 		expect(images().filter((f) => BRAND_MARK.test(f))).toEqual([]);
 	});
 
-	it("E20 calibration: flags a logo file and an image nobody listed", () => {
+	it("E25 calibration: flags a logo file and an image nobody listed", () => {
 		const found = ["public/og.png", "public/toyota-logo.svg", "src/ui/emblem.png"];
 		expect(found.filter((f) => !OWN_IMAGES.has(f))).toEqual([
 			"public/toyota-logo.svg",
