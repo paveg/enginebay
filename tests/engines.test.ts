@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
 import type { PartRole } from "../src/engines/schema";
@@ -16,6 +17,8 @@ const rotaryValid = {
 	slug: valid?.slug,
 	name: "Rotary",
 	code: "R2",
+	maker: "Example",
+	cars: ["Coupé"],
 	summary: "Two rotors.",
 	layout: "rotary",
 	cooling: "water",
@@ -31,10 +34,26 @@ const rotaryValid = {
 
 const MAKERS =
 	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Land Cruiser|Supra|LFA|RX-7|GR86|BRZ)\b/i;
-const shown = (e: (typeof engines)[number]) => {
-	const { sources, ...rest } = e;
-	return [JSON.stringify(rest), ...sources.map((s) => `${s.publisher} ${s.title}`)].join(" ");
+const copy = (e: (typeof engines)[number]) => {
+	const { sources: _sources, maker: _maker, cars: _cars, ...rest } = e;
+	return JSON.stringify(rest);
 };
+
+const OWN_IMAGES = new Set([
+	"docs/images/exploded.png",
+	"docs/images/register.png",
+	"public/favicon.svg",
+	"public/og.png",
+]);
+const BRAND_MARK = /logo|emblem|badge|marque|crest/i;
+const IMAGE = /\.(svg|png|jpe?g|webp|gif|avif|ico)$/i;
+const images = () =>
+	["public", "src", "pages", "docs"].flatMap((dir) =>
+		readdirSync(dir, { recursive: true, encoding: "utf8" })
+			.filter((f) => IMAGE.test(f))
+			.map((f) => `${dir}/${f}`)
+			.sort(),
+	);
 
 const parseOne = (data: unknown) => parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
 
@@ -252,22 +271,47 @@ describe("engine definitions (engines/*.json)", () => {
 		).toEqual([]);
 	});
 
-	it("E18 shows no maker or model names anywhere an engine's text reaches the page", () => {
-		expect(engines.flatMap((e) => shown(e).match(MAKERS) ?? [])).toEqual([]);
+	it("E18 keeps maker and car names in maker, cars and sources, out of the drawing's own copy", () => {
+		expect(engines.flatMap((e) => copy(e).match(MAKERS) ?? [])).toEqual([]);
 	});
 
-	it("E18 calibration: catches a maker name in a part note or a source title", () => {
+	it("E18 calibration: catches a maker name in a part note or the summary", () => {
 		const e = engines[0];
 		expect(e).toBeDefined();
 		if (e !== undefined) {
 			const noted = { ...e, parts: e.parts.map((p) => ({ ...p, note: "As fitted by Toyota." })) };
-			expect(shown(noted).match(MAKERS)?.[0]).toBe("Toyota");
-			const cited = {
-				...e,
-				sources: [{ publisher: "Wiki", title: "Mazda 13B", url: "https://x.y/" }],
-			};
-			expect(shown(cited).match(MAKERS)?.[0]).toBe("Mazda");
+			expect(copy(noted).match(MAKERS)?.[0]).toBe("Toyota");
+			expect(copy({ ...e, summary: "The Mazda one." }).match(MAKERS)?.[0]).toBe("Mazda");
+			expect(copy({ ...e, maker: "Mazda", cars: ["RX-7"] }).match(MAKERS)).toBeNull();
 		}
+	});
+
+	it("E19 names every engine's maker and the cars it went into, as plain text", () => {
+		expect(engines.filter((e) => e.maker === "" || e.cars.length === 0)).toEqual([]);
+		expect(findEngine("2jz-gte")).toMatchObject({
+			maker: "Toyota",
+			cars: ["Supra (A80)", "Aristo"],
+		});
+		expect(() => parseOne({ ...valid, maker: undefined })).toThrow("maker");
+		expect(() => parseOne({ ...valid, cars: [] })).toThrow("cars");
+		expect(() => parseOne({ ...valid, cars: ["", "911"] })).toThrow("cars");
+	});
+
+	it("E20 ships no maker logo, emblem or badge: images are the site's own drawings only", () => {
+		expect(images().filter((f) => !OWN_IMAGES.has(f))).toEqual([]);
+		expect(images().filter((f) => BRAND_MARK.test(f))).toEqual([]);
+	});
+
+	it("E20 calibration: flags a logo file and an image nobody listed", () => {
+		const found = ["public/og.png", "public/toyota-logo.svg", "src/ui/emblem.png"];
+		expect(found.filter((f) => !OWN_IMAGES.has(f))).toEqual([
+			"public/toyota-logo.svg",
+			"src/ui/emblem.png",
+		]);
+		expect(found.filter((f) => BRAND_MARK.test(f))).toEqual([
+			"public/toyota-logo.svg",
+			"src/ui/emblem.png",
+		]);
 	});
 
 	it("E14 accepts a rotary and rejects piston figures or an oversized shaft throw on one", () => {

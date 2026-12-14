@@ -40,6 +40,8 @@ const LAYOUT = { flat: "flat", inline: "inline", v: "V" } as const;
 const facts = (engine: Engine, displacementCc: number): EngineFacts => ({
 	slug: engine.slug,
 	code: engine.code,
+	maker: engine.maker,
+	cars: engine.cars,
 	name: engine.name,
 	summary: engine.summary,
 	compression: engine.compression,

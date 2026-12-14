@@ -10,6 +10,8 @@ export const GET = defineHandler((c) =>
 			engines.map((e) => ({
 				slug: e.slug,
 				code: e.code,
+				maker: e.maker,
+				cars: e.cars,
 				name: e.name,
 				summary: e.summary,
 				years: e.years,

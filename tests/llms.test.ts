@@ -5,6 +5,8 @@ import { SITE_ORIGIN } from "../src/lib/site";
 const fa20 = {
 	slug: "fa20",
 	code: "FA20",
+	maker: "Subaru",
+	cars: ["BRZ", "Toyota 86"],
 	name: "Water-cooled flat four",
 	summary: "A square flat four.",
 	layout: "flat 4, bore 86 × stroke 86 mm",
@@ -23,9 +25,9 @@ describe("llms.txt", () => {
 			"## Optional",
 		]);
 	});
-	it("LT2 gives each engine its page URL, layout, displacement, years and summary", () => {
+	it("LT2 gives each engine its maker, page URL, layout, displacement, years, summary and cars", () => {
 		expect(llmsTxt([fa20])).toContain(
-			`- [FA20: Water-cooled flat four](${SITE_ORIGIN}/engines/fa20): flat 4, bore 86 × stroke 86 mm, 1998 cc, 2012–2021. A square flat four.\n`,
+			`- [Subaru FA20: Water-cooled flat four](${SITE_ORIGIN}/engines/fa20): flat 4, bore 86 × stroke 86 mm, 1998 cc, 2012–2021. A square flat four. Fitted to BRZ, Toyota 86.\n`,
 		);
 	});
 	it("LT3 points at the engine data and the sitemap", () => {
@@ -43,13 +45,14 @@ describe("llms.txt", () => {
 				"",
 				"Each engine page is a set of inspection sheets: a section drawing dimensioned from bore,",
 				"stroke and rod length, a 3D model that comes apart part by part as you scroll, and a",
-				"numbered parts list. Engines are named by model code only. Figures come from published",
-				"sources; values the sources do not give are marked as estimated. Independent technical",
-				"archive, not affiliated with any manufacturer.",
+				"numbered parts list. Engines are named by maker and model code, in plain text; the site",
+				"uses no logos or brand styling. Figures come from published sources; values the sources",
+				"do not give are marked as estimated. Independent technical archive, not affiliated with",
+				"any manufacturer.",
 				"",
 				"## Engines",
 				"",
-				`- [FA20: Water-cooled flat four](${SITE_ORIGIN}/engines/fa20): flat 4, bore 86 × stroke 86 mm, 1998 cc, 2012–2021. A square flat four.`,
+				`- [Subaru FA20: Water-cooled flat four](${SITE_ORIGIN}/engines/fa20): flat 4, bore 86 × stroke 86 mm, 1998 cc, 2012–2021. A square flat four. Fitted to BRZ, Toyota 86.`,
 				"",
 				"## Data",
 				"",

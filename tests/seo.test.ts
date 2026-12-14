@@ -5,6 +5,8 @@ import { SITE_IMAGE, SITE_ORIGIN } from "../src/lib/site";
 const fa20 = {
 	slug: "fa20",
 	code: "FA20",
+	maker: "Subaru",
+	cars: ["BRZ", "Toyota 86"],
 	name: "Square flat four",
 	summary: "A flat four.",
 	layout: "flat-4",
@@ -20,20 +22,25 @@ describe("structured data", () => {
 		expect(engineGraph(fa20)["@context"]).toBe("https://schema.org");
 		expect(article).toEqual({
 			"@type": "TechArticle",
-			headline: "FA20 engine: Square flat four",
+			headline: "Subaru FA20 engine: Square flat four",
 			description:
-				"FA20 specs: flat-4, 1,998 cc, bore 86 × stroke 86 mm, 12.5:1, firing order 1-3-2-4. A flat four.",
+				"Subaru FA20 specs: flat-4, 1,998 cc, bore 86 × stroke 86 mm, 12.5:1, firing order 1-3-2-4. Fitted to BRZ, Toyota 86. A flat four.",
 			url: `${SITE_ORIGIN}/engines/fa20`,
 			image: SITE_IMAGE,
 			inLanguage: "en",
-			about: { "@type": "Thing", name: "FA20 engine", description: "A flat four." },
+			about: { "@type": "Thing", name: "Subaru FA20 engine", description: "A flat four." },
 			isPartOf: { "@type": "WebSite", name: "enginebay", url: `${SITE_ORIGIN}/` },
 		});
 		expect(crumbs).toEqual({
 			"@type": "BreadcrumbList",
 			itemListElement: [
 				{ "@type": "ListItem", position: 1, name: "Engines", item: `${SITE_ORIGIN}/` },
-				{ "@type": "ListItem", position: 2, name: "FA20", item: `${SITE_ORIGIN}/engines/fa20` },
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "Subaru FA20",
+					item: `${SITE_ORIGIN}/engines/fa20`,
+				},
 			],
 		});
 	});
@@ -50,7 +57,7 @@ describe("structured data", () => {
 					{
 						"@type": "ListItem",
 						position: 1,
-						name: "FA20 engine: Square flat four",
+						name: "Subaru FA20 engine: Square flat four",
 						url: `${SITE_ORIGIN}/engines/fa20`,
 					},
 				],
