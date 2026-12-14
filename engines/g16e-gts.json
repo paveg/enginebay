@@ -1,0 +1,302 @@
+{
+	"slug": "g16e-gts",
+	"name": "Three cylinders · single turbo",
+	"code": "G16E-GTS",
+	"maker": "Toyota",
+	"cars": ["Toyota GR Yaris (GXPA16)", "Toyota GR Corolla (GZEA14H)"],
+	"summary": "A 1.6-litre aluminium straight three with a balance shaft, direct and port injection, and one turbocharger cast into the exhaust manifold.",
+	"ja": {
+		"maker": "トヨタ",
+		"name": "3気筒 · シングルターボ",
+		"summary": "バランスシャフトを備えた1.6リッターのアルミ直列3気筒。直噴とポート噴射を併用し、エキゾーストマニホールドと一体のターボチャージャー1基で過給する。",
+		"cars": ["トヨタ GRヤリス (GXPA16)", "トヨタ GRカローラ (GZEA14H)"]
+	},
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "turbo",
+	"turbo": "single",
+	"cylinders": 3,
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"injection": "dual",
+	"boreMm": 87.5,
+	"strokeMm": 89.7,
+	"rodMm": 143.7,
+	"compression": 10.5,
+	"firingOrder": [1, 2, 3],
+	"years": {
+		"from": 2020
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド"
+			}
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー"
+			}
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector, direct and port",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター（直噴・ポート）"
+			}
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 3,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 3,
+			"ja": {
+				"name": "スパークプラグ"
+			}
+		},
+		{
+			"item": 7,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
+		},
+		{
+			"item": 8,
+			"name": "Roller rocker arm",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 12,
+			"note": "Hydraulic lash adjusters hold the valve clearance.",
+			"ja": {
+				"name": "ローラーロッカーアーム",
+				"note": "油圧ラッシュアジャスターがバルブクリアランスを保つ。"
+			}
+		},
+		{
+			"item": 9,
+			"name": "Cam carrier, twin cam",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 1,
+			"ja": {
+				"name": "カムキャリア（ツインカム）"
+			}
+		},
+		{
+			"item": 10,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
+		},
+		{
+			"item": 11,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 12,
+			"note": "The exhaust valves are sodium-filled.",
+			"ja": {
+				"name": "バルブ",
+				"note": "排気バルブはナトリウム封入。"
+			}
+		},
+		{
+			"item": 12,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
+		},
+		{
+			"item": 13,
+			"name": "Cylinder bore, iron liner",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 3,
+			"ja": {
+				"name": "シリンダーボア（鋳鉄ライナー）"
+			}
+		},
+		{
+			"item": 14,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 3,
+			"ja": {
+				"name": "ピストン"
+			}
+		},
+		{
+			"item": 15,
+			"name": "Connecting rod, forged",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 3,
+			"ja": {
+				"name": "コネクティングロッド（鍛造）"
+			}
+		},
+		{
+			"item": 16,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
+		},
+		{
+			"item": 17,
+			"name": "Balance shaft",
+			"role": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"note": "Gear-driven from the crankshaft to offset the three's vibration.",
+			"ja": {
+				"name": "バランスシャフト",
+				"note": "クランクシャフトからギヤで駆動し、3気筒の振動を打ち消す。"
+			}
+		},
+		{
+			"item": 18,
+			"name": "Open-deck aluminium block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "オープンデッキアルミブロック"
+			}
+		},
+		{
+			"item": 19,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
+		},
+		{
+			"item": 20,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
+		},
+		{
+			"item": 21,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
+		},
+		{
+			"item": 22,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
+		},
+		{
+			"item": 23,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
+		},
+		{
+			"item": 24,
+			"name": "Turbocharger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1,
+			"ja": {
+				"name": "ターボチャージャー"
+			}
+		}
+	],
+	"sources": [
+		{
+			"publisher": "Toyota-Club.net",
+			"title": "G16 series engines",
+			"url": "https://toyota-club.net/files/faq/20-10-20_faq_g16-engine_en.htm"
+		},
+		{
+			"publisher": "EngineLabs",
+			"title": "100 horsepower per piston: the 3-cylinder G16E-GTS",
+			"url": "https://www.enginelabs.com/?p=5882"
+		},
+		{
+			"publisher": "HKS",
+			"title": "G16E piston and rod kit (rod 143.7 mm)",
+			"url": "https://www.hks-power.co.jp/product_search/product/download/5387/ja_en/23004-AT003.pdf"
+		}
+	]
+}

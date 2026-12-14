@@ -2,6 +2,7 @@ import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_Z, bake, lathe, merged, mesh, tube } from "../kit";
 import { BANKS, alongShift, deckShift, part, still, xOf } from "../rig";
+import { turbo } from "./inline";
 import type { Build, Built } from "../rig";
 
 export const exhaust = (b: Build): Built => {
@@ -128,4 +129,14 @@ export const headers = (b: Build): Built => {
 	);
 	merged(pipes, surface.pipe, p.group);
 	return { parts: [p], turn: still };
+};
+
+export const turboHeaders = (b: Build): Built => {
+	const built = headers(b);
+	const xs = b.places.map(xOf);
+	const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+	for (const p of built.parts) {
+		merged(turbo(mid - 0.3, -1.9, 0), b.surface.cast, p.group);
+	}
+	return built;
 };

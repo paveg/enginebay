@@ -80,7 +80,7 @@ export const JA_STYLE_RULES: ReadonlyArray<readonly [pattern: RegExp, fix: strin
 	[/直[0-9]/, "write the layout in full: 直列6気筒, not 直6"],
 	[/V[0-9]/, "write the layout in full: V型10気筒, not V10"],
 	[
-		/(インジェクタ|ローラ|ロータ(?![ーリ])|シリンダ|フォロワ|ターボチャージャ|コンバータ|ディストリビュータ|クーラ|エクスチェンジャ|オルタネータ|アジャスタ|リフタ|ライナ)(?!ー)/,
+		/(インジェクタ|(?<!カ)ローラ|ロータ(?![ーリ])|シリンダ|フォロワ|ターボチャージャ|コンバータ|ディストリビュータ|クーラ|エクスチェンジャ|オルタネータ|アジャスタ|リフタ|ライナ)(?!ー)/,
 		"end the loanword with ー: インジェクター, ローター, シリンダー",
 	],
 	[/[０-９Ａ-Ｚａ-ｚ]/, "write digits and Latin letters half-width"],

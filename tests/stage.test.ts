@@ -173,10 +173,13 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			sr20det: [0.5],
 			rb26dett: [0.5],
 			"1gr-fe": [0.5],
+			fa24: [0.5],
+			"g16e-gts": [0.5],
+			cb18: [0.5],
 		});
 	});
 
-	it("G12 draws one turbo housing for a single or twin-scroll turbo and two for a pair", () => {
+	it("G12 draws one turbo housing for a single or twin-scroll turbo and two for a pair, flat engines too", () => {
 		const perTurbo = turbo(0, 0, 0).reduce((n, g) => n + g.getAttribute("position").count, 0);
 		const housings = (e: Engine) =>
 			meshesOf(modelOf(e).root)
@@ -186,7 +189,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		expect(
 			Object.fromEntries(
 				engines.flatMap((e) =>
-					e.layout === "inline" && e.turbo !== undefined ? [[e.slug, [e.turbo, housings(e)]]] : [],
+					e.layout !== "rotary" && e.turbo !== undefined ? [[e.slug, [e.turbo, housings(e)]]] : [],
 				),
 			),
 		).toEqual({
@@ -196,6 +199,8 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			n54: ["parallel", 2],
 			rb26dett: ["parallel", 2],
 			sr20det: ["single", 1],
+			"g16e-gts": ["single", 1],
+			cb18: ["single", 1],
 		});
 	});
 
@@ -228,6 +233,9 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			sr20det: [2],
 			rb26dett: [2],
 			"1gr-fe": [2, 2],
+			fa24: [2, 2],
+			"g16e-gts": [2],
+			cb18: [2, 2],
 		});
 	});
 
@@ -461,6 +469,9 @@ describe("section cams (src/cycle)", () => {
 			sr20det: [0.5],
 			rb26dett: [0.5],
 			"1gr-fe": [0.5, 0.5],
+			fa24: [0.5, 0.5],
+			"g16e-gts": [0.5],
+			cb18: [0.5, 0.5],
 		});
 	});
 });

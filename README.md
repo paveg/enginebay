@@ -34,6 +34,8 @@ Every engine is a set of three inspection sheets:
 | ------ | ----------------------------------------------------------------- | -----------: | ------------ |
 | Flat   | [993](https://enginebay.pavegy.workers.dev/engines/flat-six-993)  |     3,600 cc | 1993–1998    |
 | Flat   | [FA20](https://enginebay.pavegy.workers.dev/engines/fa20)         |     1,998 cc | 2012–2020    |
+| Flat   | [FA24](https://enginebay.pavegy.workers.dev/engines/fa24)         |     2,387 cc | 2021–present |
+| Flat   | [CB18](https://enginebay.pavegy.workers.dev/engines/cb18)         |     1,795 cc | 2020–present |
 | Inline | [2JZ-GTE](https://enginebay.pavegy.workers.dev/engines/2jz-gte)   |     2,997 cc | 1991–2005    |
 | Inline | [1FZ-FE](https://enginebay.pavegy.workers.dev/engines/1fz-fe)     |     4,477 cc | 1992–2008    |
 | Inline | [1JZ-GTE](https://enginebay.pavegy.workers.dev/engines/1jz-gte)   |     2,492 cc | 1990–1996    |
@@ -43,6 +45,7 @@ Every engine is a set of three inspection sheets:
 | Inline | [K24A2](https://enginebay.pavegy.workers.dev/engines/k24a2)       |     2,354 cc | 2003–2008    |
 | Inline | [SR20DET](https://enginebay.pavegy.workers.dev/engines/sr20det)   |     1,998 cc | 1989–2002    |
 | Inline | [RB26DETT](https://enginebay.pavegy.workers.dev/engines/rb26dett) |     2,568 cc | 1989–2002    |
+| Inline | [G16E-GTS](https://enginebay.pavegy.workers.dev/engines/g16e-gts) |     1,618 cc | 2020–present |
 | V      | [1LR-GUE](https://enginebay.pavegy.workers.dev/engines/1lr-gue)   |     4,805 cc | 2010–2012    |
 | V      | [1GR-FE](https://enginebay.pavegy.workers.dev/engines/1gr-fe)     |     3,956 cc | 2003–2015    |
 | Rotary | [13B-REW](https://enginebay.pavegy.workers.dev/engines/13b-rew)   |     1,308 cc | 1992–2002    |
