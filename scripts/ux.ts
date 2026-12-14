@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { chromium, devices } from "playwright";
 import type { Browser, BrowserContextOptions, Page } from "playwright";
 import { startPreview } from "./preview.ts";
@@ -6,6 +7,7 @@ import { startPreview } from "./preview.ts";
 type Viewport = { name: string; options: BrowserContextOptions; minTarget: number };
 
 const PORT = 4174;
+const WORKERS = Math.min(4, availableParallelism());
 const MIN_TEXT_PX = 13;
 const VIEWPORTS: ReadonlyArray<Viewport> = [
 	{ name: "phone", options: { ...devices["Pixel 7"], deviceScaleFactor: 1 }, minTarget: 44 },
@@ -266,13 +268,20 @@ const browser = await chromium.launch({
 	args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 try {
-	const failures: Array<string> = [];
-	for (const v of VIEWPORTS) {
-		for (const path of PATHS) {
-			failures.push(...(await visit(browser, base, v, path)));
+	const views = VIEWPORTS.flatMap((v) => PATHS.map((path) => ({ v, path })));
+	const found: Array<ReadonlyArray<string>> = [];
+	let next = 0;
+	const worker = async () => {
+		for (let at = next++; at < views.length; at = next++) {
+			const view = views[at];
+			if (view !== undefined) {
+				found[at] = await visit(browser, base, view.v, view.path);
+			}
 		}
-	}
-	const runs = VIEWPORTS.length * PATHS.length;
+	};
+	await Promise.all(Array.from({ length: WORKERS }, worker));
+	const failures = found.flat();
+	const runs = views.length;
 	console.log(`ux: ${runs} page views on phones and desktop, ${failures.length} problems`);
 	if (failures.length > 0) {
 		throw new Error(`UX check failed:\n- ${failures.join("\n- ")}`);
