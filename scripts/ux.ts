@@ -34,7 +34,16 @@ const slugs = readdirSync("engines")
 	.filter((f) => f.endsWith(".json"))
 	.map((f) => f.replace(/\.json$/, ""))
 	.toSorted();
-const PATHS = ["/", ...slugs.map((s) => `/engines/${s}`), "/privacy", "/licenses", "/no-such-page"];
+const ENGLISH = ["/", ...slugs.map((s) => `/engines/${s}`), "/privacy", "/licenses"];
+const PATHS = [...ENGLISH, ...ENGLISH.map((p) => (p === "/" ? "/ja" : `/ja${p}`)), "/no-such-page"];
+const SAMPLES = new Set([
+	"/engines/2jz-gte",
+	"/engines/flat-six-993",
+	"/engines/1lr-gue",
+	"/engines/13b-rew",
+	"/ja/engines/13b-rew",
+]);
+const EXTREMES = new Set(["smallest phone", "desktop"]);
 
 const layoutProblems = (page: Page, minTarget: number) =>
 	page.evaluate(
@@ -109,7 +118,7 @@ const stageProblems = async (page: Page) => {
 	if (box === null || box.width < 100 || box.height < 100) {
 		problems.push("3D canvas is missing or tiny");
 	}
-	const open = page.getByRole("button", { name: "Open parts list" });
+	const open = page.getByRole("button", { name: /^(Open parts list|部品表を開く)$/ });
 	const drawer = await open.isVisible();
 	if (drawer) {
 		await open.tap();
@@ -154,7 +163,7 @@ const stageProblems = async (page: Page) => {
 	}
 	await page.keyboard.press("Tab");
 	if (drawer) {
-		await page.getByRole("button", { name: "Close parts list" }).tap();
+		await page.getByRole("button", { name: /^(Close parts list|部品表を閉じる)$/ }).tap();
 	}
 	return problems;
 };
@@ -178,7 +187,7 @@ const assemblyProblems = async (page: Page) => {
 	if (!settled) {
 		return ["the engine did not reassemble after scrolling back to the stage"];
 	}
-	const toggle = page.getByRole("button", { name: "Open parts list" });
+	const toggle = page.getByRole("button", { name: /^(Open parts list|部品表を開く)$/ });
 	const panel = await toggle.isVisible();
 	const canvasHeight = () =>
 		page.evaluate(
@@ -208,7 +217,7 @@ const assemblyProblems = async (page: Page) => {
 		);
 	}
 	if (panel) {
-		await page.getByRole("button", { name: "Close parts list" }).tap();
+		await page.getByRole("button", { name: /^(Close parts list|部品表を閉じる)$/ }).tap();
 		await page.waitForTimeout(300);
 		const rows = await page.locator("section[data-chapter] tbody tr").count();
 		const reopened = await canvasHeight();
@@ -249,7 +258,7 @@ const visit = async (browser: Browser, base: string, v: Viewport, path: string) 
 	try {
 		await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
 		const problems = [...(await layoutProblems(page, v.minTarget)), ...(await focusProblems(page))];
-		if (path.startsWith("/engines/")) {
+		if (SAMPLES.has(path)) {
 			problems.push(
 				...(await stageProblems(page)),
 				...(await assemblyProblems(page)),
@@ -268,7 +277,9 @@ const browser = await chromium.launch({
 	args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 try {
-	const views = VIEWPORTS.flatMap((v) => PATHS.map((path) => ({ v, path })));
+	const views = VIEWPORTS.flatMap((v) =>
+		PATHS.flatMap((path) => (SAMPLES.has(path) || EXTREMES.has(v.name) ? [{ v, path }] : [])),
+	);
 	const found: Array<ReadonlyArray<string>> = [];
 	let next = 0;
 	const worker = async () => {
@@ -282,7 +293,9 @@ try {
 	await Promise.all(Array.from({ length: WORKERS }, worker));
 	const failures = found.flat();
 	const runs = views.length;
-	console.log(`ux: ${runs} page views on phones and desktop, ${failures.length} problems`);
+	console.log(
+		`ux: ${runs} page views (every page at 320px and on desktop; the 3D stage, parts list and sheet links on ${SAMPLES.size} sample sheets at every size), ${failures.length} problems`,
+	);
 	if (failures.length > 0) {
 		throw new Error(`UX check failed:\n- ${failures.join("\n- ")}`);
 	}

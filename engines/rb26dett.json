@@ -9,6 +9,16 @@
 		"Nissan Skyline GT-R (BNR34)"
 	],
 	"summary": "A 2.6-litre cast-iron straight six with six individual throttles, two turbochargers in parallel and belt-driven twin camshafts.",
+	"ja": {
+		"maker": "日産",
+		"name": "6連スロットル · ツインターボ",
+		"summary": "6連の独立スロットル、並列2基のターボチャージャー、ベルト駆動のツインカムを持つ2.6リッター鋳鉄直列6気筒。",
+		"cars": [
+			"日産 スカイライン GT-R (BNR32)",
+			"日産 スカイライン GT-R (BCNR33)",
+			"日産 スカイライン GT-R (BNR34)"
+		]
+	},
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "turbo",
@@ -33,7 +43,10 @@
 			"name": "Intake plenum",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークプレナム"
+			}
 		},
 		{
 			"item": 2,
@@ -41,42 +54,61 @@
 			"role": "intake",
 			"stage": "intake",
 			"qty": 6,
-			"note": "One butterfly per cylinder for immediate throttle response."
+			"note": "One butterfly per cylinder for immediate throttle response.",
+			"ja": {
+				"name": "独立スロットルボディ",
+				"note": "1気筒に1枚のバタフライを持ち、アクセル操作に即座に応える。"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インタークーラー"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Timing belt",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングベルト"
+			}
 		},
 		{
 			"item": 8,
@@ -84,14 +116,21 @@
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 24,
-			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier."
+			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier.",
+			"ja": {
+				"name": "ソリッドリフター",
+				"note": "油圧アジャスターを持たないソリッドリフター。高回転でも正確だが、音は大きい。"
+			}
 		},
 		{
 			"item": 9,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 10,
@@ -99,14 +138,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 11,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 12,
@@ -114,7 +159,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 13,
@@ -122,7 +170,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 14,
@@ -130,7 +181,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 15,
@@ -138,7 +192,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 16,
@@ -146,7 +203,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
 		},
 		{
 			"item": 17,
@@ -154,42 +214,60 @@
 			"role": "case",
 			"section": "case",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クローズドデッキ鋳鉄ブロック"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 22,
 			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
 		},
 		{
 			"item": 23,
@@ -197,7 +275,11 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds."
+			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds.",
+			"ja": {
+				"name": "ターボチャージャー（セラミックタービン）",
+				"note": "2基のターボは順次ではなく並列で働き、全回転域で両方が回る。"
+			}
 		}
 	],
 	"sources": [

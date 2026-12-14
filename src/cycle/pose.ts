@@ -495,7 +495,18 @@ export type ReadoutKey = "angle" | "stroke" | "travel" | "volume";
 
 const FIGURE_SPACE = " ";
 
-export const readoutAt = (shape: CycleShape, deg: number): Record<ReadoutKey, string> => {
+export type ReadoutWords = {
+	strokes: ReadonlyArray<string>;
+	turnOf: (deg: number) => string;
+};
+
+const ENGLISH_WORDS: ReadoutWords = { strokes: STROKES, turnOf: (deg) => `${deg}° of 360°` };
+
+export const readoutAt = (
+	shape: CycleShape,
+	deg: number,
+	words: ReadoutWords = ENGLISH_WORDS,
+): Record<ReadoutKey, string> => {
 	const cycle = cycleOf(shape);
 	const turned = String(Math.round(((deg % cycle) + cycle) % cycle)).padStart(
 		String(cycle).length,
@@ -506,7 +517,7 @@ export const readoutAt = (shape: CycleShape, deg: number): Record<ReadoutKey, st
 		const p = pistonPose(pistonFrame(shape), deg);
 		return {
 			angle,
-			stroke: STROKES[p.stroke] ?? "",
+			stroke: words.strokes[p.stroke] ?? "",
 			travel: `${p.fromTdcMm.toFixed(1)} mm`,
 			volume: `${Math.round(p.volumeCc)} cc`,
 		};
@@ -514,8 +525,8 @@ export const readoutAt = (shape: CycleShape, deg: number): Record<ReadoutKey, st
 	const r = rotorPoseAt(rotorFrame(shape), deg);
 	return {
 		angle,
-		stroke: STROKES[r.stroke] ?? "",
-		travel: `${Math.round(((r.turnDeg % 360) + 360) % 360)}° of 360°`,
+		stroke: words.strokes[r.stroke] ?? "",
+		travel: words.turnOf(Math.round(((r.turnDeg % 360) + 360) % 360)),
 		volume: `${Math.round(r.volumeCc)} cc`,
 	};
 };

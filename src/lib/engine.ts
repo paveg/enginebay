@@ -13,8 +13,8 @@ export const isFiringOrder = (order: ReadonlyArray<number>, cylinders: number): 
 
 export const formatMm = (mm: number): string => mm.toFixed(1);
 
-export const yearRange = (years: { from: number; to?: number }): string =>
-	`${years.from}–${years.to ?? "present"}`;
+export const yearRange = (years: { from: number; to?: number }, present = "present"): string =>
+	`${years.from}–${years.to ?? present}`;
 
 export const formatRatio = (ratio: number): string => `${ratio.toFixed(1)} : 1`;
 
@@ -63,6 +63,13 @@ export const spelledCount = (n: number): string => SMALL[n] ?? String(n);
 
 export const breakOnlyBeforeChassisCode = (car: string): string =>
 	car.replaceAll(/ (?!\()/g, "\u00a0").replaceAll(/-(?![^(]*\))/g, "-\u2060");
+
+const JAPANESE_GAP = /(?<=[\u3000-\u30ff\u4e00-\u9fff]) (?=[\u3000-\u30ff\u4e00-\u9fff])/g;
+
+export const joinsTight = (before: string, after: string): boolean =>
+	/[\u3000-\u30ff\u4e00-\u9fff]$/.test(before) && /^[\u3000-\u30ff\u4e00-\u9fff]/.test(after);
+
+export const tightName = (name: string): string => name.replaceAll(JAPANESE_GAP, "");
 
 export const bindUnits = (text: string): string =>
 	text.replaceAll(/(\d) (mm|cc|rpm)\b/g, "$1\u00a0$2").replaceAll(" ·", "\u00a0·");

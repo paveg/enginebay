@@ -1,6 +1,7 @@
 import { bindUnits } from "../lib/engine";
 import { useSyncExternalStore } from "react";
 import { spotlight } from "../stage/spotlight";
+import { useMessages } from "../i18n";
 import styles from "./PartsList.module.css";
 
 export type PartsListProps = {
@@ -26,6 +27,7 @@ const hover = (item: number | null) => (e: { pointerType: string }) => {
 };
 
 export const PartsList = ({ parts, notes = true }: PartsListProps) => {
+	const m = useMessages();
 	const lit = useSyncExternalStore(spotlight.subscribe, spotlight.get, nothing);
 	const link = (item: number) => ({
 		className: styles.linked,
@@ -41,11 +43,11 @@ export const PartsList = ({ parts, notes = true }: PartsListProps) => {
 			<thead>
 				<tr>
 					<th className={styles.num} scope="col">
-						Item
+						{m.partsTable.item}
 					</th>
-					<th scope="col">Part</th>
+					<th scope="col">{m.partsTable.part}</th>
 					<th className={styles.qty} scope="col">
-						Qty
+						{m.partsTable.qty}
 					</th>
 				</tr>
 			</thead>

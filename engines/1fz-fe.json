@@ -5,6 +5,12 @@
 	"maker": "Toyota",
 	"cars": ["Toyota Land Cruiser (80 Series)", "Toyota Land Cruiser (100 Series)", "Lexus LX 450"],
 	"summary": "A 4.5-litre cast-iron straight six with a 100 mm bore and seven main bearings, tuned for low-speed torque in heavy four-wheel-drive wagons.",
+	"ja": {
+		"maker": "トヨタ",
+		"name": "大径ボア · 鋳鉄ブロック",
+		"summary": "ボア100 mm、7ベアリング支持の4.5リッター鋳鉄直列6気筒。重い四輪駆動ワゴンのために低回転トルクを重視して作られた。",
+		"cars": ["トヨタ ランドクルーザー (80系)", "トヨタ ランドクルーザー (100系)", "レクサス LX 450"]
+	},
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "natural",
@@ -27,42 +33,60 @@
 			"name": "Intake plenum",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークプレナム"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Timing chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Cam cover, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "カムカバー（ツインカム）"
+			}
 		},
 		{
 			"item": 7,
@@ -70,14 +94,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 24
+			"qty": 24,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 9,
@@ -85,7 +115,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 10,
@@ -93,7 +126,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーボア"
+			}
 		},
 		{
 			"item": 11,
@@ -101,7 +137,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 12,
@@ -109,7 +148,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 13,
@@ -118,7 +160,11 @@
 			"section": "crank",
 			"stage": "crank",
 			"qty": 1,
-			"note": "Seven main bearings support the crankshaft along the full length of the block."
+			"note": "Seven main bearings support the crankshaft along the full length of the block.",
+			"ja": {
+				"name": "クランクシャフト（7ベアリング）",
+				"note": "7つのメインベアリングが、ブロックの全長にわたってクランクシャフトを支える。"
+			}
 		},
 		{
 			"item": 14,
@@ -127,42 +173,61 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 1,
-			"note": "A heavy iron block designed for towing and long service life rather than high engine speed."
+			"note": "A heavy iron block designed for towing and long service life rather than high engine speed.",
+			"ja": {
+				"name": "鋳鉄ブロック",
+				"note": "高回転より牽引と長寿命を狙った、重い鋳鉄ブロック。"
+			}
 		},
 		{
 			"item": 15,
 			"name": "Water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "ウォーターポンプ"
+			}
 		},
 		{
 			"item": 16,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "sump",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "エキゾーストマニホールド"
+			}
 		}
 	],
 	"sources": [

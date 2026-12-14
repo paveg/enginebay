@@ -1,15 +1,16 @@
-import { defineHead } from "void";
-import { canonicalLink, pageMeta } from "../src/lib/head";
+import { proseHead } from "../src/lib/head";
 
-const TITLE = "Licences";
-
-export const head = defineHead((c) => ({
-	title: TITLE,
-	meta: pageMeta({
-		title: TITLE,
+const PAGE = {
+	en: {
+		title: "Licences",
 		description:
 			"enginebay's own license and the open-source packages and fonts the site is built with.",
-		url: c.req.url,
-	}),
-	link: canonicalLink(c.req.url),
-}));
+	},
+	ja: {
+		title: "ライセンス",
+		description:
+			"enginebay 自身のライセンスと、サイトを構成するオープンソースのパッケージ・フォント。",
+	},
+};
+
+export const head = proseHead(PAGE);

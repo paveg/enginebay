@@ -19,7 +19,7 @@ import {
 	tracePath,
 	valveTransform,
 } from "./pose";
-import type { CycleShape, PistonPose, PistonShape, RotaryShape } from "./pose";
+import type { CycleShape, PistonPose, PistonShape, ReadoutWords, RotaryShape } from "./pose";
 
 const MS_PER_STROKE = { piston: 1100, rotary: 1300 } as const;
 const START_FRACTION = 1 / 8;
@@ -146,7 +146,11 @@ const rotorDraw = (svg: SVGSVGElement, shape: RotaryShape): Draw => {
 	};
 };
 
-export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) => {
+export const playCycle = (
+	root: HTMLElement,
+	shape: CycleShape,
+	words: ReadoutWords,
+): (() => void) => {
 	const cycle = cycleOf(shape);
 	const duration = MS_PER_STROKE[shape.kind] * STROKES.length;
 	const firingAt = cycle / 2;
@@ -182,7 +186,7 @@ export const playCycle = (root: HTMLElement, shape: CycleShape): (() => void) =>
 		const [px, py] = card[Math.floor(deg / INDICATOR_STEP)] ?? [0, 0];
 		pen?.setAttribute("cx", String(px));
 		pen?.setAttribute("cy", String(py));
-		const values = readoutAt(shape, deg);
+		const values = readoutAt(shape, deg, words);
 		for (const cell of cells) {
 			const key = cell.dataset.readout;
 			if (key === "angle" || key === "stroke" || key === "travel" || key === "volume") {

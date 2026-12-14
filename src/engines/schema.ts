@@ -75,6 +75,10 @@ export const partSchema = strictObject({
 	section: optional(picklist(SECTION_SPOTS)),
 	stage: optional(picklist(STAGE_PARTS)),
 	note: optional(pipe(string(), nonEmpty(), maxLength(110))),
+	ja: strictObject({
+		name: pipe(string(), nonEmpty()),
+		note: optional(pipe(string(), nonEmpty(), maxLength(110))),
+	}),
 });
 
 export const sourceSchema = strictObject({
@@ -91,6 +95,12 @@ const common = {
 	maker: pipe(string(), nonEmpty(), maxLength(30)),
 	cars: pipe(array(pipe(string(), nonEmpty(), maxLength(40))), nonEmpty(), maxLength(5)),
 	summary: pipe(string(), nonEmpty(), maxLength(160)),
+	ja: strictObject({
+		maker: pipe(string(), nonEmpty(), maxLength(30)),
+		name: pipe(string(), nonEmpty()),
+		summary: pipe(string(), nonEmpty(), maxLength(160)),
+		cars: pipe(array(pipe(string(), nonEmpty(), maxLength(40))), nonEmpty(), maxLength(5)),
+	}),
 	cooling: picklist(["air", "water"]),
 	induction: optional(picklist(["natural", "turbo"]), "natural"),
 	turbo: optional(picklist(["single", "twin-scroll", "parallel", "sequential"])),
@@ -136,6 +146,14 @@ export const engineSchema = pipe(
 	check(
 		(e) => e.layout === "rotary" || isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
+	),
+	check(
+		(e) => e.ja.cars.length === e.cars.length,
+		"ja.cars translates cars one for one: give every car its Japanese name, in the same order",
+	),
+	check(
+		(e) => e.parts.every((p) => (p.note === undefined) === (p.ja.note === undefined)),
+		"a part's ja.note translates its note: give one exactly when the part has a note",
 	),
 	check(
 		(e) => e.parts.every((p) => p.section !== "cam" || p.stage === "camshaft"),

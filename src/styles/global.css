@@ -33,6 +33,15 @@ h2 {
 	text-wrap: balance;
 }
 
+:lang(ja) {
+	word-break: auto-phrase;
+	line-break: strict;
+}
+
+:lang(ja) :is(h1, h2) {
+	font-feature-settings: "palt";
+}
+
 p,
 li,
 td,

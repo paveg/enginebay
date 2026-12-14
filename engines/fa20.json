@@ -5,6 +5,12 @@
 	"maker": "Subaru",
 	"cars": ["Subaru BRZ (ZC6)", "Toyota 86 (ZN6)", "Scion FR-S"],
 	"summary": "A two-litre square-bore flat four mounted low in the chassis, with one direct and one port injector per cylinder.",
+	"ja": {
+		"maker": "スバル",
+		"name": "スクエアボア · デュアル インジェクション",
+		"summary": "車体の低い位置に積む、スクエアボアの2リッター水平対向4気筒。1気筒に直噴とポート噴射のインジェクターを1本ずつ持つ。",
+		"cars": ["スバル BRZ (ZC6)", "トヨタ 86 (ZN6)", "サイオン FR-S"]
+	},
 	"layout": "flat",
 	"cooling": "water",
 	"cylinders": 4,
@@ -27,14 +33,20 @@
 			"name": "Intake manifold",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "インテークマニホールド"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 3,
@@ -42,42 +54,61 @@
 			"role": "fuel",
 			"stage": "intake",
 			"qty": 8,
-			"note": "One injector in the chamber and one in the port, per cylinder."
+			"note": "One injector in the chamber and one in the port, per cylinder.",
+			"ja": {
+				"name": "燃料インジェクター（直噴・ポート）",
+				"note": "1気筒につき、燃焼室に1本、ポートに1本。"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "イグニッションコイル"
+			}
 		},
 		{
 			"item": 5,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Front cover and water pump",
 			"role": "cooling",
 			"stage": "belt",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フロントカバーとウォーターポンプ"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Timing chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "タイミングチェーン"
+			}
 		},
 		{
 			"item": 8,
 			"name": "Cam carrier, twin cam",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムキャリア（ツインカム）"
+			}
 		},
 		{
 			"item": 9,
@@ -85,14 +116,20 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 10,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 16
+			"qty": 16,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 11,
@@ -100,7 +137,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 12,
@@ -108,7 +148,10 @@
 			"role": "case",
 			"section": "cylinder",
 			"stage": "barrel",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "シリンダーボア（ウォータージャケット付き）"
+			}
 		},
 		{
 			"item": 13,
@@ -116,7 +159,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 14,
@@ -124,7 +170,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 4
+			"qty": 4,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 15,
@@ -132,7 +181,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト"
+			}
 		},
 		{
 			"item": 16,
@@ -141,35 +193,51 @@
 			"section": "case",
 			"stage": "case",
 			"qty": 2,
-			"note": "Split at the crankshaft centreline; the flat layout keeps the engine short and low."
+			"note": "Split at the crankshaft centreline; the flat layout keeps the engine short and low.",
+			"ja": {
+				"name": "シリンダーブロック半割",
+				"note": "クランク軸心で左右に割れる。水平対向の配置でエンジンは短く、低く収まる。"
+			}
 		},
 		{
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Sump",
 			"role": "oil",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルパン"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Equal-length exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "等長エキゾーストマニホールド"
+			}
 		}
 	],
 	"sources": [

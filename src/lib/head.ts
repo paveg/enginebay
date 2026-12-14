@@ -1,3 +1,6 @@
+import { defineHead } from "void";
+import { requestLocale } from "../i18n";
+import type { Locale } from "../i18n";
 import { SITE_IMAGE, SITE_NAME, canonicalUrl } from "./site";
 import { summarize } from "./summarize";
 
@@ -32,3 +35,13 @@ export const pageMeta = (page: PageMeta): Array<MetaTag> => {
 export const canonicalLink = (url: string): Array<{ rel: string; href: string }> => [
 	{ rel: "canonical", href: canonicalUrl(url) },
 ];
+
+export const proseHead = (pages: Record<Locale, { title: string; description: string }>) =>
+	defineHead((c) => {
+		const page = pages[requestLocale(c.req.url)];
+		return {
+			title: page.title,
+			meta: pageMeta({ ...page, url: c.req.url }),
+			link: canonicalLink(c.req.url),
+		};
+	});

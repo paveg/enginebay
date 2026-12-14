@@ -5,6 +5,12 @@
 	"maker": "Porsche",
 	"cars": ["Porsche 911 (993)"],
 	"summary": "The 3.6-litre air-cooled flat six of the 993 generation: two valves per cylinder, twin-plug ignition, cooled by a single axial fan.",
+	"ja": {
+		"maker": "ポルシェ",
+		"name": "空冷 · SOHC · 2バルブ",
+		"summary": "993世代の3.6リッター空冷水平対向6気筒。1気筒2バルブ、ツインプラグ点火で、1基の軸流ファンが冷やす。",
+		"cars": ["ポルシェ 911 (993)"]
+	},
 	"layout": "flat",
 	"cooling": "air",
 	"cylinders": 6,
@@ -30,28 +36,41 @@
 			"role": "cooling",
 			"stage": "shroud",
 			"qty": 1,
-			"note": "Mounted on the alternator shaft; forces air over every head and cylinder."
+			"note": "Mounted on the alternator shaft; forces air over every head and cylinder.",
+			"ja": {
+				"name": "シュラウドとファン",
+				"note": "オルタネーターの軸に付き、すべてのヘッドとシリンダーに空気を送る。"
+			}
 		},
 		{
 			"item": 2,
 			"name": "Resonance intake",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "レゾナンスインテーク"
+			}
 		},
 		{
 			"item": 3,
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "スロットルボディ"
+			}
 		},
 		{
 			"item": 4,
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "燃料インジェクター"
+			}
 		},
 		{
 			"item": 5,
@@ -59,21 +78,31 @@
 			"role": "ignition",
 			"stage": "head",
 			"qty": 2,
-			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore."
+			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore.",
+			"ja": {
+				"name": "ディストリビューター（プライマリー・セカンダリー）",
+				"note": "ツインプラグ点火。1気筒2本のプラグが、100 mm のボアを渡る火炎の距離を縮める。"
+			}
 		},
 		{
 			"item": 6,
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
-			"qty": 12
+			"qty": 12,
+			"ja": {
+				"name": "スパークプラグ"
+			}
 		},
 		{
 			"item": 7,
 			"name": "Camshaft housing",
 			"role": "valvetrain",
 			"stage": "cam",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフトハウジング"
+			}
 		},
 		{
 			"item": 8,
@@ -81,28 +110,40 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
 		},
 		{
 			"item": 9,
 			"name": "Cam chain",
 			"role": "valvetrain",
 			"stage": "camdrive",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "カムチェーン"
+			}
 		},
 		{
 			"item": 10,
 			"name": "Rocker arm, hydraulic adjuster",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 12
+			"qty": 12,
+			"ja": {
+				"name": "ロッカーアーム（油圧アジャスター）"
+			}
 		},
 		{
 			"item": 11,
 			"name": "Valve",
 			"role": "valvetrain",
 			"stage": "valves",
-			"qty": 12
+			"qty": 12,
+			"ja": {
+				"name": "バルブ"
+			}
 		},
 		{
 			"item": 12,
@@ -110,7 +151,10 @@
 			"role": "head",
 			"section": "head",
 			"stage": "head",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
 		},
 		{
 			"item": 13,
@@ -119,7 +163,11 @@
 			"section": "cylinder",
 			"stage": "barrel",
 			"qty": 6,
-			"note": "Individually finned barrels; airflow, not coolant, removes the heat."
+			"note": "Individually finned barrels; airflow, not coolant, removes the heat.",
+			"ja": {
+				"name": "フィン付きシリンダー",
+				"note": "1本ずつフィンを持つシリンダー。熱を運ぶのは冷却水ではなく空気である。"
+			}
 		},
 		{
 			"item": 14,
@@ -127,7 +175,10 @@
 			"role": "piston",
 			"section": "piston",
 			"stage": "piston",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "ピストン"
+			}
 		},
 		{
 			"item": 15,
@@ -135,7 +186,10 @@
 			"role": "rod",
 			"section": "rod",
 			"stage": "rod",
-			"qty": 6
+			"qty": 6,
+			"ja": {
+				"name": "コネクティングロッド"
+			}
 		},
 		{
 			"item": 16,
@@ -143,7 +197,10 @@
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト（8ベアリング）"
+			}
 		},
 		{
 			"item": 17,
@@ -151,56 +208,80 @@
 			"role": "case",
 			"section": "case",
 			"stage": "case",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "クランクケース半割"
+			}
 		},
 		{
 			"item": 18,
 			"name": "Oil pump, pressure and scavenge",
 			"role": "oil",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルポンプ（圧送・スカベンジ）"
+			}
 		},
 		{
 			"item": 19,
 			"name": "Oil tank, dry sump",
 			"role": "oil",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルタンク（ドライサンプ）"
+			}
 		},
 		{
 			"item": 20,
 			"name": "Oil cooler",
 			"role": "oil",
 			"stage": "case",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "オイルクーラー"
+			}
 		},
 		{
 			"item": 21,
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "フライホイール"
+			}
 		},
 		{
 			"item": 22,
 			"name": "Heat exchanger",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 2
+			"qty": 2,
+			"ja": {
+				"name": "ヒートエクスチェンジャー"
+			}
 		},
 		{
 			"item": 23,
 			"name": "Catalytic converter",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "触媒コンバーター"
+			}
 		},
 		{
 			"item": 24,
 			"name": "Silencer",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1
+			"qty": 1,
+			"ja": {
+				"name": "サイレンサー"
+			}
 		}
 	],
 	"sources": [

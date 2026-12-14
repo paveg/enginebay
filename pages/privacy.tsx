@@ -1,9 +1,10 @@
 import { Stack } from "../src/ui";
+import { useLocale } from "../src/i18n";
 import { REPO_URL } from "../src/lib/site";
 import sheet from "./sheet.module.css";
 import styles from "./prose.module.css";
 
-const PrivacyPage = () => (
+const English = () => (
 	<Stack gap={6}>
 		<div>
 			<p className={sheet.eyebrow}>Sheet P · Privacy</p>
@@ -41,5 +42,48 @@ const PrivacyPage = () => (
 		</div>
 	</Stack>
 );
+
+const Japanese = () => (
+	<Stack gap={6}>
+		<div>
+			<p className={sheet.eyebrow}>図番 P · プライバシー</p>
+			<h1 className={sheet.display}>プライバシー</h1>
+		</div>
+		<div className={styles.body}>
+			<p>
+				{
+					"enginebay は静的なサイトである。アカウントもフォームもコメント欄も広告もなく、Cookie も使わない。訪問者について何かを尋ねたり保存したりすることはない。"
+				}
+			</p>
+			<h2 className={sheet.heading}>閲覧数</h2>
+			<p>
+				{
+					"訪問数は Cloudflare Web Analytics で数えている。Cookie もローカルストレージも使わず、サイトをまたいで訪問者を追跡しない。集計されるのは、ページの閲覧数、訪問元の国、ブラウザの種類、ページの読み込み時間といった合計値である。数値は集計としてしか見ず、どのエンジンが読まれているかを知るためだけに使う。"
+				}
+			</p>
+			<h2 className={sheet.heading}>ホスティング</h2>
+			<p>
+				{
+					"ページは Cloudflare が配信している。ほかの Web サーバーと同じく、ページを届けるためとサイトを不正利用から守るために IP アドレスとブラウザの情報を扱い、その扱いは "
+				}
+				<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare のプライバシーポリシー</a>
+				{" に従う。enginebay 自身はログを残さない。"}
+			</p>
+			<h2 className={sheet.heading}>外部サイトへのリンク</h2>
+			<p>
+				{
+					"各エンジンのページには、数値の出典を載せている。リンク先のサイトには、それぞれのプライバシーポリシーがある。"
+				}
+			</p>
+			<h2 className={sheet.heading}>問い合わせ</h2>
+			<p>
+				<a href={`${REPO_URL}/issues`}>GitHub</a>
+				{" で issue を立ててほしい。このページの変更履歴も、そこで公開している。"}
+			</p>
+		</div>
+	</Stack>
+);
+
+const PrivacyPage = () => (useLocale() === "ja" ? <Japanese /> : <English />);
 
 export default PrivacyPage;
