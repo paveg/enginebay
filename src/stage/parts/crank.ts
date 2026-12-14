@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, MathUtils, Shape } from "three";
 import { ALONG_X, bake, extrude, hex, hole, lathe, merged, toYZ } from "../kit";
-import { PITCH_PER_BORE, pinDeg } from "../../lib/cylinders";
+import { PITCH_PER_BORE, crankTurn, pinDeg } from "../../lib/cylinders";
 import type { CylinderPlace } from "../../lib/cylinders";
 import { MM, part, span, xOf } from "../rig";
 import type { Build, Built } from "../rig";
@@ -157,7 +157,7 @@ export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Bui
 	return {
 		parts: [p],
 		turn: (deg) => {
-			shaft.rotation.x = MathUtils.degToRad(deg);
+			shaft.rotation.x = crankTurn(deg);
 		},
 	};
 };

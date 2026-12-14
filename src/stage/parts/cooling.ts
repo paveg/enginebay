@@ -5,7 +5,6 @@ import {
 	CylinderGeometry,
 	ExtrudeGeometry,
 	Group,
-	MathUtils,
 	Path,
 	Shape,
 	TorusGeometry,
@@ -14,6 +13,7 @@ import {
 	Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { crankTurn } from "../../lib/cylinders";
 import {
 	ALONG_X,
 	bake,
@@ -222,7 +222,7 @@ export const cooling = (b: Build): Built => {
 	return {
 		parts: [shroud, fanPart, belt],
 		turn: (deg) => {
-			fan.rotation.x = MathUtils.degToRad(deg * FAN_RATIO);
+			fan.rotation.x = crankTurn(deg * FAN_RATIO);
 		},
 	};
 };
@@ -306,7 +306,7 @@ export const accessories = (b: Build): Built => {
 	return {
 		parts: [front, alt],
 		turn: (deg) => {
-			pump.rotation.x = MathUtils.degToRad(deg * 1.2);
+			pump.rotation.x = crankTurn(deg * 1.2);
 		},
 	};
 };

@@ -1,5 +1,6 @@
 import { CylinderGeometry, Group, Path, Shape } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { crankTurn } from "../../lib/cylinders";
 import { housing, rotorPhases } from "../../lib/rotary";
 import type { Point } from "../../lib/rotary";
 import { ALONG_X, bake, extrude, hole, lathe, merged, mesh, toYZ, tube } from "../kit";
@@ -134,7 +135,7 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 		rotorPart.group.add(rotor);
 		parts.push(rotorPart);
 		turns.push((deg) => {
-			const sh = ((deg + phase) * Math.PI) / 180;
+			const sh = (phase * Math.PI) / 180 + crankTurn(deg);
 			rotor.position.y = e * Math.cos(sh);
 			rotor.position.z = e * Math.sin(sh);
 			rotor.rotation.x = sh / 3;
@@ -183,7 +184,7 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 	);
 	parts.push(shaftPart);
 	turns.push((deg) => {
-		shaft.rotation.x = (deg * Math.PI) / 180;
+		shaft.rotation.x = crankTurn(deg);
 	});
 
 	const top = r * WALL + e + 0.2;
