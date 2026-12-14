@@ -134,6 +134,10 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			k20a: [0.5],
 			b58: [0.5],
 			n54: [0.5],
+			k24a2: [0.5],
+			sr20det: [0.5],
+			rb26dett: [0.5],
+			"1gr-fe": [0.5],
 		});
 	});
 
@@ -152,6 +156,10 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			k20a: [2],
 			b58: [2],
 			n54: [2],
+			k24a2: [2],
+			sr20det: [2],
+			rb26dett: [2],
+			"1gr-fe": [2, 2],
 		});
 	});
 
@@ -324,6 +332,10 @@ describe("section cams (src/cycle)", () => {
 			k20a: [0.5],
 			b58: [0.5],
 			n54: [0.5],
+			k24a2: [0.5],
+			sr20det: [0.5],
+			rb26dett: [0.5],
+			"1gr-fe": [0.5, 0.5],
 		});
 	});
 });

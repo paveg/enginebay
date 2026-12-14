@@ -1,6 +1,11 @@
 export const displacementCc = (cylinders: number, boreMm: number, strokeMm: number): number =>
 	Math.round((cylinders * Math.PI * boreMm ** 2 * strokeMm) / 4000);
 
+export type Swept = { cylinders: number; boreMm: number; strokeMm: number; publishedCc?: number };
+
+export const sweptCc = (e: Swept): number =>
+	e.publishedCc ?? displacementCc(e.cylinders, e.boreMm, e.strokeMm);
+
 export const isFiringOrder = (order: ReadonlyArray<number>, cylinders: number): boolean =>
 	order.length === cylinders &&
 	new Set(order).size === cylinders &&

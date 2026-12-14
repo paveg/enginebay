@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
 import type { PartRole } from "../src/engines/schema";
 import { pinDeg, vLayout } from "../src/lib/cylinders";
-import { displacementCc } from "../src/lib/engine";
+import { displacementCc, sweptCc } from "../src/lib/engine";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
 
 const piston = (slug: string) => {
@@ -33,7 +33,7 @@ const rotaryValid = {
 };
 
 const MAKERS =
-	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Land Cruiser|Supra|LFA|RX-7|GR86|BRZ)\b/i;
+	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ)\b/i;
 const copy = (e: (typeof engines)[number]) => {
 	const { sources: _sources, maker: _maker, cars: _cars, ...rest } = e;
 	return JSON.stringify(rest);
@@ -45,7 +45,7 @@ const OWN_IMAGES = new Set([
 	"public/favicon.svg",
 	"public/og.png",
 ]);
-const BRANDED = /^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|BMW|Porsche) \S/;
+const BRANDED = /^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|Acura|Nissan|BMW|Porsche) \S/;
 const BRAND_MARK = /logo|emblem|badge|marque|crest/i;
 const IMAGE = /\.(svg|png|jpe?g|webp|gif|avif|ico)$/i;
 const images = () =>
@@ -116,6 +116,34 @@ describe("engine definitions (engines/*.json)", () => {
 		const places = e ? vLayout(e.cylinders, e.firingOrder, e.boreMm, e.numbering, 72) : [];
 		expect(new Set(places.map((p) => Math.round(pinDeg(p)))).size).toBe(5);
 		expect(piston("fa20")?.estimated).toEqual([]);
+	});
+
+	it.each([
+		["k24a2", 2354, 4],
+		["sr20det", 1998, 4],
+		["rb26dett", 2568, 6],
+		["1gr-fe", 3956, 6],
+	])("E26 gives the %s its published %i cc on %i cylinders", (slug, cc, cylinders) => {
+		const e = piston(slug);
+		expect(e && sweptCc(e)).toBe(cc);
+		expect(e?.cylinders).toBe(cylinders);
+	});
+
+	it("E27 lets a published displacement settle the maker's rounding, and nothing more", () => {
+		const e = piston("rb26dett");
+		expect(e && displacementCc(e.cylinders, e.boreMm, e.strokeMm)).toBe(2569);
+		expect(e?.publishedCc).toBe(2568);
+		expect(() => parseOne({ ...valid, publishedCc: 3599 })).not.toThrow();
+		expect(() => parseOne({ ...valid, publishedCc: 3598 })).toThrow("publishedCc");
+	});
+
+	it("E26 sets the 1GR-FE's two banks at 60° and fires them in turn, 120° apart", () => {
+		const e = piston("1gr-fe");
+		expect(e?.bankAngleDeg).toBe(60);
+		const places = e ? vLayout(e.cylinders, e.firingOrder, e.boreMm, e.numbering, 60) : [];
+		const banks = e?.firingOrder.map((n) => places.find((p) => p.n === n)?.bank);
+		expect(banks).toEqual([-1, 1, -1, 1, -1, 1]);
+		expect(places.map((p) => p.fireAtDeg)).toEqual([0, 120, 240, 360, 480, 600]);
 	});
 
 	it("E13 gives the 13B-REW its published 654 cc a chamber, 1,308 cc in all", () => {

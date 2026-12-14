@@ -3,7 +3,7 @@ import type { InferProps } from "void";
 import type { PageParams } from "void/routes";
 import { engines, findEngine, neighbours } from "../../src/engines";
 import type { Engine } from "../../src/engines";
-import { displacementCc } from "../../src/lib/engine";
+import { sweptCc } from "../../src/lib/engine";
 import { rotaryDisplacementCc } from "../../src/lib/rotary";
 import { canonicalLink, pageMeta } from "../../src/lib/head";
 import { engineDescription, engineGraph, engineTitle, jsonLd } from "../../src/lib/seo";
@@ -31,7 +31,7 @@ export const loader = defineHandler((c) => {
 		displacementCc:
 			engine.layout === "rotary"
 				? rotaryDisplacementCc(engine.rotors, engine, engine.rotorWidthMm)
-				: displacementCc(engine.cylinders, engine.boreMm, engine.strokeMm),
+				: sweptCc(engine),
 	};
 });
 

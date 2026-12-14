@@ -21,7 +21,7 @@ import {
 	string,
 } from "valibot";
 import type { InferOutput } from "valibot";
-import { isFiringOrder } from "../lib/engine";
+import { displacementCc, isFiringOrder } from "../lib/engine";
 
 const positive = pipe(number(), finite(), gtValue(0));
 const count = pipe(number(), integer(), minValue(1));
@@ -116,6 +116,7 @@ const pistonEngine = strictObject({
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
 	boreMm: positive,
 	strokeMm: positive,
+	publishedCc: optional(count),
 	rodMm: positive,
 	firingOrder: array(count),
 });
@@ -150,6 +151,13 @@ export const engineSchema = pipe(
 	check(
 		(e) => (e.induction === "turbo") === (e.turbo !== undefined),
 		"turbo (single, twin-scroll, parallel or sequential) is required for a turbo engine and only for one",
+	),
+	check(
+		(e) =>
+			e.layout === "rotary" ||
+			e.publishedCc === undefined ||
+			Math.abs(e.publishedCc - displacementCc(e.cylinders, e.boreMm, e.strokeMm)) <= 1,
+		"publishedCc must be within 1 cc of bore and stroke: it only settles the maker's rounding",
 	),
 	check(
 		(e) => e.years.to === undefined || e.years.from <= e.years.to,

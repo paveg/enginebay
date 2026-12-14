@@ -1,0 +1,219 @@
+{
+	"slug": "sr20det",
+	"name": "Square bore · single turbo",
+	"code": "SR20DET",
+	"maker": "Nissan",
+	"cars": ["Nissan Silvia (S13, S14, S15)", "Nissan 180SX (RPS13)", "Nissan Bluebird (U12, U13)"],
+	"summary": "A two-litre square-bore four in a closed-deck aluminium block, with chain-driven twin camshafts and one turbocharger.",
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "turbo",
+	"turbo": "single",
+	"cylinders": 4,
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"injection": "port",
+	"boreMm": 86,
+	"strokeMm": 86,
+	"rodMm": 136,
+	"compression": 8.5,
+	"firingOrder": [1, 3, 4, 2],
+	"years": {
+		"from": 1989,
+		"to": 2002
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake plenum",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Intercooler",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 4,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 4
+		},
+		{
+			"item": 5,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 6,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 7,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1
+		},
+		{
+			"item": 8,
+			"name": "Rocker arm",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16
+		},
+		{
+			"item": 9,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 10,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2,
+			"note": "Later engines vary the inlet cam timing (from 1994)."
+		},
+		{
+			"item": 11,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16
+		},
+		{
+			"item": 12,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 13,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 4
+		},
+		{
+			"item": 14,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 4
+		},
+		{
+			"item": 15,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 4
+		},
+		{
+			"item": 16,
+			"name": "Crankshaft, forged",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 17,
+			"name": "Closed-deck aluminium block",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "A closed deck keeps the bores round under boost."
+		},
+		{
+			"item": 18,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 22,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		},
+		{
+			"item": 23,
+			"name": "Turbocharger",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		}
+	],
+	"sources": [
+		{
+			"publisher": "HP Academy",
+			"title": "Everything you need to know about the SR20DET",
+			"url": "https://hpacademy.com/blog/everything-you-need-to-know-about-the-sr20det"
+		},
+		{
+			"publisher": "JDM Buy & Sell",
+			"title": "SR20DET engine",
+			"url": "https://www.jdmbuysell.com/learn/engines/sr20det/"
+		},
+		{
+			"publisher": "MAHLE Motorsport",
+			"title": "SR20DET 2.0L piston set (rod 136 mm)",
+			"url": "https://www.mahle.com/media/usa/motorsports/nissan-sr20det-webpage.pdf"
+		},
+		{
+			"publisher": "Haltech",
+			"title": "SR20 engine: firing order 1-3-4-2",
+			"url": "https://support.haltech.com/portal/en/kb/articles/sr20-engine"
+		}
+	]
+}

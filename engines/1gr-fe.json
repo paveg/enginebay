@@ -1,0 +1,211 @@
+{
+	"slug": "1gr-fe",
+	"name": "Spiny liners · variable inlet cam",
+	"code": "1GR-FE",
+	"maker": "Toyota",
+	"cars": [
+		"Toyota Land Cruiser Prado (J120)",
+		"Toyota 4Runner (N210)",
+		"Toyota Hilux (N70)",
+		"Toyota FJ Cruiser (GSJ15)"
+	],
+	"summary": "A four-litre, 60° V6 in an aluminium block with cast-in iron liners, chain-driven twin camshafts per bank and variable inlet timing.",
+	"layout": "v",
+	"bankAngleDeg": 60,
+	"numbering": "alternate",
+	"cooling": "water",
+	"cylinders": 6,
+	"valvesPerCylinder": 4,
+	"follower": "bucket",
+	"injection": "port",
+	"boreMm": 94,
+	"strokeMm": 95,
+	"rodMm": 160,
+	"compression": 10,
+	"firingOrder": [1, 2, 3, 4, 5, 6],
+	"years": {
+		"from": 2003,
+		"to": 2015
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold, variable length",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 6
+		},
+		{
+			"item": 4,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 5,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 6
+		},
+		{
+			"item": 6,
+			"name": "Timing chain, primary and secondary",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 3,
+			"note": "One chain turns both inlet cams; a short chain on each bank turns its exhaust cam."
+		},
+		{
+			"item": 7,
+			"name": "Bucket tappet, shimless",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 24
+		},
+		{
+			"item": 8,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 4,
+			"note": "The inlet cams carry a phaser that shifts their timing over 50°."
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 24
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 2
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 6
+		},
+		{
+			"item": 13,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 6
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Aluminium block, spiny iron liners",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "The liners' rough outer skin locks them into the cast aluminium."
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Exhaust manifold",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 2
+		}
+	],
+	"sources": [
+		{
+			"publisher": "AustralianCar.Reviews",
+			"title": "1GR-FE engine",
+			"url": "https://australiancar.reviews/?p=52358"
+		},
+		{
+			"publisher": "Toyota-Club.net",
+			"title": "GR series engines",
+			"url": "https://toyota-club.net/files/faq/13-11-10_faq_gr-engine_eng.htm"
+		},
+		{
+			"publisher": "Brian Crower",
+			"title": "1GR-FE connecting rods (6.299 in, 160 mm)",
+			"url": "https://www.speedscience.co.nz/products/brian-crower-toyota-1grfe-proh625-connecting-rods-w-arp-custom-age-625-fasteners"
+		},
+		{
+			"publisher": "Rick's Free Auto Repair Advice",
+			"title": "4.0 litre firing order, 1GR-FE",
+			"url": "https://ricksfreeautorepairadvice.com/toyota-4-0-liter-firing-order-and-spark-plug-gap-1gr-fe"
+		}
+	]
+}

@@ -1,0 +1,200 @@
+{
+	"slug": "k24a2",
+	"name": "Long stroke · cam switching",
+	"code": "K24A2",
+	"maker": "Honda",
+	"cars": ["Acura TSX (CL9)"],
+	"summary": "A 2.4-litre long-stroke four with chain-driven twin camshafts and switching cam lobes on both inlet and exhaust.",
+	"layout": "inline",
+	"cooling": "water",
+	"induction": "natural",
+	"cylinders": 4,
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"valveLift": "switched",
+	"injection": "port",
+	"boreMm": 87,
+	"strokeMm": 99,
+	"rodMm": 152,
+	"compression": 10.5,
+	"firingOrder": [1, 3, 4, 2],
+	"years": {
+		"from": 2003,
+		"to": 2008
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Intake manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 2,
+			"name": "Throttle body",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1
+		},
+		{
+			"item": 3,
+			"name": "Fuel injector",
+			"role": "fuel",
+			"stage": "intake",
+			"qty": 4
+		},
+		{
+			"item": 4,
+			"name": "Ignition coil",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 5,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"qty": 4
+		},
+		{
+			"item": 6,
+			"name": "Timing chain",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 1
+		},
+		{
+			"item": 7,
+			"name": "Rocker arm, roller",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16,
+			"note": "Roller rockers switch to high-lift cam lobes at high engine speed."
+		},
+		{
+			"item": 8,
+			"name": "Cam cover, twin cam",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 1
+		},
+		{
+			"item": 9,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2
+		},
+		{
+			"item": 10,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 16
+		},
+		{
+			"item": 11,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 1
+		},
+		{
+			"item": 12,
+			"name": "Cylinder bore",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 4
+		},
+		{
+			"item": 13,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 4
+		},
+		{
+			"item": 14,
+			"name": "Connecting rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 4
+		},
+		{
+			"item": 15,
+			"name": "Crankshaft",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 16,
+			"name": "Aluminium block with iron liners",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"note": "A taller deck than the two-litre's makes room for the 99 mm stroke and a 152 mm rod."
+		},
+		{
+			"item": 17,
+			"name": "Oil pump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 18,
+			"name": "Sump",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1
+		},
+		{
+			"item": 19,
+			"name": "Water pump",
+			"role": "cooling",
+			"stage": "belt",
+			"qty": 1
+		},
+		{
+			"item": 20,
+			"name": "Flywheel",
+			"role": "drive",
+			"stage": "crank",
+			"qty": 1
+		},
+		{
+			"item": 21,
+			"name": "Exhaust manifold, four into one",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1
+		}
+	],
+	"sources": [
+		{
+			"publisher": "Acura press release",
+			"title": "2005 TSX specifications",
+			"url": "https://hondanews.com/en-US/releases/release-a823e49b4b06ce8b18c770004c34c33d-2005-acura-tsx-specifications"
+		},
+		{
+			"publisher": "MAHLE Motorsport",
+			"title": "K24 2.4L piston set (rod 152 mm)",
+			"url": "https://www.mahle.com/media/usa/motorsports/honda-acura-k24-webpage.pdf"
+		},
+		{
+			"publisher": "ReRev",
+			"title": "Firing order, 2.4L VTEC",
+			"url": "https://rerev.com/firing-orders/honda/2-4l-vtec/"
+		}
+	]
+}
