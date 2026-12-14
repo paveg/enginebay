@@ -21,7 +21,7 @@ const LOBE_LIFT = 0.022;
 const SPROCKET_R = 0.18;
 const CRANK_SPROCKET_R = 0.3;
 const CHAIN_GAP = 0.1;
-const LAYSHAFT_DROP = 0.75;
+const LAYSHAFT_DROP = 0.45;
 
 export const driveX = (b: Build, bank: number) =>
 	span(b.places) + 0.7 + (bank === 1 ? 0 : CHAIN_GAP);

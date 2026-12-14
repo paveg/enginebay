@@ -157,6 +157,16 @@ describe("engine definitions (engines/*.json)", () => {
 		["a turbo layout on an aspirated engine", { turbo: "sequential" }, "turbo (single"],
 		["one cam per head on bucket followers", { follower: "bucket" }, "through rockers"],
 		[
+			"the turning cam spot on the valves",
+			{
+				parts: [
+					{ item: 1, name: "A", role: "valvetrain", qty: 2, stage: "camshaft" },
+					{ item: 2, name: "B", role: "valvetrain", qty: 2, section: "cam", stage: "valves" },
+				],
+			},
+			"point the cam spot at the camshaft",
+		],
+		[
 			"the turning cam spot on a cam housing",
 			{
 				parts: [

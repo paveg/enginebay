@@ -1,11 +1,14 @@
-import { Box3 } from "three";
+import { Box3, Vector3 } from "three";
+import type { Object3D } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { STAGE_PARTS } from "../src/engines/schema";
 import type { Engine } from "../src/engines";
 import { bankPose, pistonFrame } from "../src/cycle/pose";
 import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
+import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
 import { buildEngine } from "../src/stage/engine";
+import { meshesOf } from "../src/stage/kit";
 import { paperTheme } from "../src/stage/theme";
 
 const { surface } = paperTheme({
@@ -128,6 +131,28 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		expect(clashes).toEqual([]);
 	});
 
+	it("G8 points every 3D cam lobe at its follower when that valve should be fully open", () => {
+		const late = engines.flatMap((e) => lobeTiming(e).filter((t) => t !== "on time"));
+		expect(late).toEqual([]);
+		expect(engines.flatMap(lobeTiming)).toContain("on time");
+	});
+
+	it("G9 keeps a flat engine's cam chain above the bottom of its crankcase", () => {
+		const low = engines.flatMap((e) => {
+			if (e.layout !== "flat") {
+				return [];
+			}
+			const model = modelOf(e);
+			model.root.updateMatrixWorld(true);
+			const bottom = (name: string) =>
+				model.parts
+					.filter((p) => p.name === name)
+					.reduce((b, p) => b.union(new Box3().setFromObject(p.group)), new Box3()).min.y;
+			return bottom("camdrive") < bottom("case") ? [e.slug] : [];
+		});
+		expect(low).toEqual([]);
+	});
+
 	it("G1 calibration: catches a group the model does not build", () => {
 		const engine = engines.find((e) => e.layout === "rotary");
 		expect(engine).toBeDefined();
@@ -140,6 +165,67 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		}
 	});
 });
+
+const lobeCentres = (spin: Object3D) => {
+	const pts: Array<Vector3> = [];
+	for (const mesh of meshesOf(spin)) {
+		const pos = mesh.geometry.getAttribute("position");
+		for (let i = 0; i < pos.count; i++) {
+			const v = new Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+			if (Math.hypot(v.y, v.z) > 0.045 && Math.hypot(v.y, v.z) < 0.15) {
+				pts.push(v);
+			}
+		}
+	}
+	const groups: Array<Array<Vector3>> = [];
+	for (const p of pts.toSorted((a, b) => a.x - b.x)) {
+		const g = groups.at(-1);
+		if (g !== undefined && Math.abs((g[0]?.x ?? 0) - p.x) < 0.1) {
+			g.push(p);
+		} else {
+			groups.push([p]);
+		}
+	}
+	return groups.map((g) => g.reduce((a, p) => a.add(p), new Vector3()).divideScalar(g.length));
+};
+
+const lobeTiming = (engine: Engine) => {
+	if (engine.layout === "rotary") {
+		return [];
+	}
+	const model = buildEngine(engine, surface);
+	const places = cylinderPlaces(engine);
+	const spins = model.parts.filter((p) => p.name === "camshaft").flatMap((p) => p.group.children);
+	return spins.flatMap((spin) => {
+		const bank = Math.sign(spin.position.z);
+		const mine = places.filter((c) => c.bank === bank);
+		return lobeCentres(spin).map((lobe) => {
+			const cyl = mine.reduce((a, c) =>
+				Math.abs(c.alongMm / 100 - lobe.x) < Math.abs(a.alongMm / 100 - lobe.x) ? c : a,
+			);
+			const intake =
+				spins.length > 2 || engine.valvesPerCylinder === 4
+					? spin.position.y > 0
+					: lobe.x < cyl.alongMm / 100;
+			let best = -Infinity;
+			let at = 0;
+			for (let deg = 0; deg < 720; deg++) {
+				model.turn(deg);
+				const a = Math.atan2(lobe.z, lobe.y) + spin.rotation.x;
+				const toward = -bank * Math.sin(a);
+				if (toward > best) {
+					best = toward;
+					at = deg;
+				}
+			}
+			const expected = (cyl.fireAtDeg + (intake ? INTAKE_PEAK_DEG : EXHAUST_PEAK_DEG)) % 720;
+			const off = Math.abs(((((at - expected) % 720) + 1080) % 720) - 360);
+			return off <= 1
+				? "on time"
+				: `${engine.slug} cyl ${cyl.n} ${intake ? "in" : "ex"} peaks at ${at}, not ${expected}`;
+		});
+	});
+};
 
 const turnRatio = (engine: Engine, bank: number) => {
 	if (engine.layout === "rotary") {
@@ -162,7 +248,9 @@ const turnRatio = (engine: Engine, bank: number) => {
 	}
 	const crankSvg = (p: typeof a) => (Math.atan2(p.crankPin[1], p.crankPin[0]) * 180) / Math.PI;
 	const sweep = ((crankSvg(z) - crankSvg(a) + 540) % 360) - 180;
-	return [Math.round(((z.camDeg.in - a.camDeg.in) / sweep) * 100) / 100];
+	const ratio = (key: "in" | "ex") =>
+		Math.round(((z.camDeg[key] - a.camDeg[key]) / sweep) * 100) / 100;
+	return [...new Set([ratio("in"), ratio("ex")])];
 };
 
 describe("section cams (src/cycle)", () => {
