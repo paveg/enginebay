@@ -324,8 +324,8 @@ const ja: Messages = {
 		sources: "出典",
 		references: "参考文献",
 		report: {
-			before: "数値や図の誤りは、出典があれば添えて",
-			link: "GitHub で報告を",
+			before: "数値や図の誤りに気づいたら、出典とあわせて",
+			link: "GitHub で知らせてほしい",
 			after: "。",
 		},
 		nav: "ほかのエンジン",
@@ -339,7 +339,11 @@ const ja: Messages = {
 	partsTable: { item: "番号", part: "部品", qty: "数量" },
 	stage: {
 		chapters: [
-			{ step: "1 / 3 · 組立", line: "すべての部品が組み付いた状態。", moving: " 回転中。" },
+			{
+				step: "1 / 3 · 組立",
+				line: "すべての部品を組み付けた状態。",
+				moving: " エンジンを回して見せている。",
+			},
 			{ step: "2 / 3 · 分解", line: "各部品が、組み付けた方向に沿って抜けていく。", moving: "" },
 			{
 				step: "3 / 3 · 番号",
@@ -351,14 +355,14 @@ const ja: Messages = {
 		open: { text: "開く", label: "部品表を開く" },
 		close: { text: "閉じる", label: "部品表を閉じる" },
 		fallback:
-			"このブラウザでは3D表示ができない（WebGL が無効）。すべての部品は部品表で確認できる。",
+			"このブラウザでは WebGL が無効なため、3D を表示できない。部品はすべて部品表で確認できる。",
 	},
 	cycle: {
 		strokes: ["吸気", "圧縮", "膨張", "排気"],
 		turnOf: (deg: number): string => `${deg}° / 360°`,
 		sectionTitle: (shape: CycleShape): string => {
 			if (shape.kind === "rotary") {
-				return "第1ローターの断面図。ハッチングの作動室が 1A";
+				return "第1ローターの断面図。ハッチングした作動室が 1A";
 			}
 			const [, across] = shape.banks;
 			if (across === undefined) {
@@ -367,7 +371,7 @@ const ja: Messages = {
 			const how =
 				across.axisDeg === 180
 					? "クランクを挟んで向かい合う"
-					: `${sharesPin(across) ? "1本のクランクピン上" : "別々のクランクピン上"}で ${across.axisDeg}° 開く`;
+					: `${sharesPin(across) ? "同じクランクピンを共有し" : "別々のクランクピンに付き"}、${across.axisDeg}° の角度をなす`;
 			return `1番・${across.n}番気筒の断面図。2つの気筒は${how}`;
 		},
 		switched: "。切替式の高リフトカムローブは破線",
@@ -401,7 +405,7 @@ const ja: Messages = {
 		stop: "止める",
 		turnOver: "回す",
 		hint: (piston) =>
-			`チャート下のつまみをドラッグすると${piston ? "クランク" : "シャフト"}を手で回せる。離すと近いほうの死点で止まる。`,
+			`${piston ? "クランク" : "シャフト"}はチャート下のつまみで手回しできる。つまみを放すと、近いほうの死点で止まる。`,
 	},
 	notFound: "該当なし",
 };
