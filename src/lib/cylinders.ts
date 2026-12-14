@@ -167,3 +167,12 @@ export const sectionBanks = (places: ReadonlyArray<CylinderPlace>): ReadonlyArra
 
 export const opposed = (banks: ReadonlyArray<SectionBank>): boolean =>
 	banks.some((b) => b.axisDeg === 180);
+
+export const pairing = (across: SectionBank): string => {
+	if (across.axisDeg === 180) {
+		return "opposed across the crank";
+	}
+	const pin =
+		mod(across.offsetDeg - across.axisDeg, 360) === 0 ? "one crank pin" : "split crank pins";
+	return `${across.axisDeg}° apart on ${pin}`;
+};

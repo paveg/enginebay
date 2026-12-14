@@ -80,11 +80,11 @@
 		},
 		{
 			"item": 8,
-			"name": "Bucket tappet, solid",
+			"name": "Solid lifter",
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 24,
-			"note": "Solid tappets with no hydraulic adjusters: precise at high engine speed, and noisier."
+			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier."
 		},
 		{
 			"item": 9,
@@ -142,7 +142,7 @@
 		},
 		{
 			"item": 16,
-			"name": "Crankshaft, seven main bearings",
+			"name": "Crankshaft",
 			"role": "crank",
 			"section": "crank",
 			"stage": "crank",
@@ -186,7 +186,7 @@
 		},
 		{
 			"item": 22,
-			"name": "Exhaust manifold, three into one",
+			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2
@@ -197,7 +197,7 @@
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 2,
-			"note": "One turbo for each group of three cylinders; both run at all engine speeds."
+			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds."
 		}
 	],
 	"sources": [
@@ -205,6 +205,11 @@
 			"publisher": "JDM Buy & Sell",
 			"title": "RB26DETT engine",
 			"url": "https://www.jdmbuysell.com/learn/engines/rb26dett/"
+		},
+		{
+			"publisher": "80/20 Automotive",
+			"title": "RB26DETT engine guide",
+			"url": "https://8020automotive.com/nissan-rb26dett-engine-guide/"
 		},
 		{
 			"publisher": "Drifted",

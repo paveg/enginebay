@@ -15,6 +15,7 @@ import {
 	tracePath,
 } from "../cycle/pose";
 import type { CycleShape, PistonShape, ReadoutKey, RotaryShape, RotorFrame } from "../cycle/pose";
+import { pairing } from "../lib/cylinders";
 import { formatRatio } from "../lib/engine";
 import { Button } from "./Button";
 import styles from "./CycleFigure.module.css";
@@ -43,11 +44,7 @@ const sectionTitle = (shape: CycleShape): string => {
 	if (across === undefined) {
 		return "Section through cylinder 1";
 	}
-	const how =
-		across.axisDeg === 180
-			? "opposed across the crank"
-			: `${across.axisDeg}° apart on one crank pin`;
-	return `Section through cylinders 1 and ${across.n}, ${how}`;
+	return `Section through cylinders 1 and ${across.n}, ${pairing(across)}`;
 };
 
 const listed = (items: ReadonlyArray<string>): string =>

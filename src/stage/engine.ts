@@ -13,7 +13,7 @@ import { camHousings, intake } from "./parts/top";
 import { buildRotary } from "./parts/rotary";
 import type { RotarySpec } from "./parts/rotary";
 import { valvetrain } from "./parts/valvetrain";
-import { drySump, vHeaders, valleyIntake } from "./parts/vee";
+import { drySump, vHeaders, valleyIntake, wetSump } from "./parts/vee";
 import type { Build, Built, Part, PartName } from "./rig";
 import type { Role } from "./theme";
 
@@ -27,6 +27,8 @@ export type PistonSpec = {
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	induction: "natural" | "turbo";
+	turbo?: TurboLayout | undefined;
+	lubrication?: "wet" | "dry" | undefined;
 	firingOrder: ReadonlyArray<number>;
 	boreMm: number;
 	strokeMm: number;
@@ -56,10 +58,17 @@ const FLAT: Readonly<Record<PistonSpec["cooling"], ReadonlyArray<Builder>>> = {
 	water: [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, headers, accessories],
 };
 
-const INLINE_EXHAUST: Readonly<Record<PistonSpec["induction"], Builder>> = {
-	natural: plainExhaust,
-	turbo: turboExhaust,
+export type TurboLayout = "single" | "twin-scroll" | "parallel" | "sequential";
+
+export const TURBOS: Readonly<Record<TurboLayout, 1 | 2>> = {
+	single: 1,
+	"twin-scroll": 1,
+	parallel: 2,
+	sequential: 2,
 };
+
+const inlineExhaust = (spec: PistonSpec): Builder =>
+	spec.induction === "turbo" ? turboExhaust(TURBOS[spec.turbo ?? "single"]) : plainExhaust;
 
 const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	crankcase,
@@ -68,13 +77,13 @@ const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	camHousings,
 	valvetrain,
 	sideIntake,
-	INLINE_EXHAUST[spec.induction],
+	inlineExhaust(spec),
 	upright(accessories),
 ];
 
-const VEE: ReadonlyArray<Builder> = [
+const vee = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	crankcase,
-	drySump,
+	spec.lubrication === "dry" ? drySump : wetSump,
 	crankshaft,
 	cylinders,
 	camHousings,
@@ -90,7 +99,7 @@ const buildersOf = (spec: PistonSpec) => {
 	if (spec.layout === "inline") {
 		return inline(spec);
 	}
-	return spec.layout === "v" ? VEE : FLAT[spec.cooling];
+	return spec.layout === "v" ? vee(spec) : FLAT[spec.cooling];
 };
 
 const tilt = (parts: ReadonlyArray<Part>, places: ReturnType<typeof cylinderPlaces>) => {

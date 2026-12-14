@@ -4,7 +4,7 @@
 	"code": "K24A2",
 	"maker": "Honda",
 	"cars": ["Acura TSX (CL9)"],
-	"summary": "A 2.4-litre long-stroke four with chain-driven twin camshafts and switching cam lobes on both inlet and exhaust.",
+	"summary": "A 2.4-litre long-stroke four in an aluminium block with cast-in iron liners, with chain-driven twin camshafts and switching cam lobes.",
 	"layout": "inline",
 	"cooling": "water",
 	"induction": "natural",
@@ -67,11 +67,11 @@
 		},
 		{
 			"item": 7,
-			"name": "Rocker arm, roller",
+			"name": "Rocker arm",
 			"role": "valvetrain",
 			"stage": "valves",
 			"qty": 16,
-			"note": "Roller rockers switch to high-lift cam lobes at high engine speed."
+			"note": "The rockers switch to high-lift cam lobes at high engine speed, near 6,000 rpm."
 		},
 		{
 			"item": 8,
@@ -86,7 +86,8 @@
 			"role": "valvetrain",
 			"section": "cam",
 			"stage": "camshaft",
-			"qty": 2
+			"qty": 2,
+			"note": "Variable timing control shifts the camshaft timing as engine speed and load change."
 		},
 		{
 			"item": 10,
@@ -137,12 +138,11 @@
 		},
 		{
 			"item": 16,
-			"name": "Aluminium block with iron liners",
+			"name": "Aluminium block, cast-in iron liners",
 			"role": "case",
 			"section": "case",
 			"stage": "case",
-			"qty": 1,
-			"note": "A taller deck than the two-litre's makes room for the 99 mm stroke and a 152 mm rod."
+			"qty": 1
 		},
 		{
 			"item": 17,
@@ -174,7 +174,7 @@
 		},
 		{
 			"item": 21,
-			"name": "Exhaust manifold, four into one",
+			"name": "Exhaust manifold",
 			"role": "exhaust",
 			"stage": "exhaust",
 			"qty": 1
@@ -185,6 +185,11 @@
 			"publisher": "Acura press release",
 			"title": "2005 TSX specifications",
 			"url": "https://hondanews.com/en-US/releases/release-a823e49b4b06ce8b18c770004c34c33d-2005-acura-tsx-specifications"
+		},
+		{
+			"publisher": "Three Piece",
+			"title": "TSX build guide: K24A2, first-generation TSX (CL9), 2004-2008",
+			"url": "https://www.threepiece.us/blog/acura-tsx-build-guide-k24a2-mods-fitment-and-coilovers/"
 		},
 		{
 			"publisher": "MAHLE Motorsport",

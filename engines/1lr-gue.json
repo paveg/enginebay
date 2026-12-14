@@ -12,6 +12,7 @@
 	"valvesPerCylinder": 4,
 	"follower": "rocker",
 	"injection": "port",
+	"lubrication": "dry",
 	"boreMm": 88,
 	"strokeMm": 79,
 	"rodMm": 140,

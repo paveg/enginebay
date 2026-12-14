@@ -7,7 +7,8 @@ import type { Engine } from "../src/engines";
 import { bankPose, pistonFrame } from "../src/cycle/pose";
 import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
 import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
-import { buildEngine } from "../src/stage/engine";
+import { TURBOS, buildEngine } from "../src/stage/engine";
+import { turbo } from "../src/stage/parts/inline";
 import { meshesOf } from "../src/stage/kit";
 import { paperTheme } from "../src/stage/theme";
 
@@ -29,6 +30,24 @@ const modelOf = (engine: Engine) => {
 	const model = buildEngine(engine, surface);
 	models.set(engine.slug, model);
 	return model;
+};
+
+const isIn = (o: Object3D, root: Object3D): boolean => {
+	for (let at: Object3D | null = o; at !== null; at = at.parent) {
+		if (at === root) {
+			return true;
+		}
+	}
+	return false;
+};
+
+const sump = (slug: string) => {
+	const e = engines.find((x) => x.slug === slug);
+	return e === undefined
+		? 0
+		: meshesOf(modelOf(e).root)
+				.filter((m) => modelOf(e).parts.some((p) => p.name === "sump" && isIn(m, p.group)))
+				.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0);
 };
 
 const built = (engine: Engine) => new Set(modelOf(engine).parts.map((p) => p.name));
@@ -139,6 +158,39 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			rb26dett: [0.5],
 			"1gr-fe": [0.5],
 		});
+	});
+
+	it("G12 draws one turbo housing for a single or twin-scroll turbo and two for a pair", () => {
+		const perTurbo = turbo(0, 0, 0).reduce((n, g) => n + g.getAttribute("position").count, 0);
+		const housings = (e: Engine) =>
+			meshesOf(modelOf(e).root)
+				.filter((m) => m.material === surface.cast)
+				.filter((m) => modelOf(e).parts.some((p) => p.name === "exhaust" && isIn(m, p.group)))
+				.reduce((n, m) => n + m.geometry.getAttribute("position").count, 0) / perTurbo;
+		expect(
+			Object.fromEntries(
+				engines.flatMap((e) =>
+					e.layout === "inline" && e.turbo !== undefined ? [[e.slug, [e.turbo, housings(e)]]] : [],
+				),
+			),
+		).toEqual({
+			"1jz-gte": ["parallel", TURBOS.parallel],
+			"2jz-gte": ["sequential", 2],
+			b58: ["twin-scroll", 1],
+			n54: ["parallel", 2],
+			rb26dett: ["parallel", 2],
+			sr20det: ["single", 1],
+		});
+	});
+
+	it("G13 hangs a wet sump under a V engine and scavenge pumps only under a dry one", () => {
+		const gr = engines.find((x) => x.slug === "1gr-fe");
+		const lr = engines.find((x) => x.slug === "1lr-gue");
+		expect([gr?.layout === "v" && gr.lubrication, lr?.layout === "v" && lr.lubrication]).toEqual([
+			"wet",
+			"dry",
+		]);
+		expect(sump("1lr-gue") - sump("1gr-fe")).toBeGreaterThan(0);
 	});
 
 	it("G5 builds one camshaft per bank for two valves a cylinder and two for four", () => {

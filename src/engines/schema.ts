@@ -114,6 +114,7 @@ const pistonEngine = strictObject({
 	valveLift: optional(picklist(["fixed", "switched"]), "fixed"),
 	injection: picklist(["port", "direct", "dual"]),
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
+	lubrication: optional(picklist(["wet", "dry"]), "wet"),
 	boreMm: positive,
 	strokeMm: positive,
 	publishedCc: optional(count),

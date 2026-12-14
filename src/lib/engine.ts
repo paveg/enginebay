@@ -61,5 +61,8 @@ const SMALL = [
 
 export const spelledCount = (n: number): string => SMALL[n] ?? String(n);
 
+export const breakOnlyBeforeChassisCode = (car: string): string =>
+	car.replaceAll(/ (?!\()/g, "\u00a0").replaceAll(/-(?![^(]*\))/g, "-\u2060");
+
 export const bindUnits = (text: string): string =>
 	text.replaceAll(/(\d) (mm|cc|rpm)\b/g, "$1\u00a0$2").replaceAll(" ·", "\u00a0·");

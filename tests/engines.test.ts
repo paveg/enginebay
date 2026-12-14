@@ -1,9 +1,9 @@
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
 import type { PartRole } from "../src/engines/schema";
-import { pinDeg, vLayout } from "../src/lib/cylinders";
-import { displacementCc, sweptCc } from "../src/lib/engine";
+import { cylinderPlaces, pairing, pinDeg, sectionBanks, vLayout } from "../src/lib/cylinders";
+import { breakOnlyBeforeChassisCode, displacementCc, sweptCc } from "../src/lib/engine";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
 
 const piston = (slug: string) => {
@@ -55,6 +55,16 @@ const images = () =>
 			.map((f) => `${dir}/${f}`)
 			.sort(),
 	);
+
+const across = (slug: string) => {
+	const e = piston(slug);
+	return e ? sectionBanks(cylinderPlaces(e))[1] : undefined;
+};
+
+const say = (slug: string) => {
+	const bank = across(slug);
+	return bank && pairing(bank);
+};
 
 const parseOne = (data: unknown) => parseEngines([{ file: `engines/${valid?.slug}.json`, data }]);
 
@@ -135,6 +145,29 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(e?.publishedCc).toBe(2568);
 		expect(() => parseOne({ ...valid, publishedCc: 3599 })).not.toThrow();
 		expect(() => parseOne({ ...valid, publishedCc: 3598 })).toThrow("publishedCc");
+	});
+
+	it("E27 shows every displacement through one place, so a published figure reaches every page", () => {
+		const direct = ["pages", "routes"].flatMap((dir) =>
+			readdirSync(dir, { recursive: true, encoding: "utf8" })
+				.filter((f) => /\.tsx?$/.test(f))
+				.filter((f) => /\bdisplacementCc\(/.test(readFileSync(`${dir}/${f}`, "utf8")))
+				.map((f) => `${dir}/${f}`),
+		);
+		expect(direct).toEqual([]);
+	});
+
+	it("E28 names the section's crank pin: shared on the 72° V10, split on the 60° V6", () => {
+		expect(say("1lr-gue")).toBe("72° apart on one crank pin");
+		expect(say("1gr-fe")).toBe("60° apart on split crank pins");
+		expect(say("fa20")).toBe("opposed across the crank");
+		expect(pairing({ n: 2, axisDeg: 90, offsetDeg: 450 })).toBe("90° apart on one crank pin");
+	});
+
+	it("E29 lets a car name break only before its chassis code, never at a hyphen", () => {
+		const label = breakOnlyBeforeChassisCode("Nissan Skyline GT-R (BNR32)");
+		expect(label).toBe("Nissan\u00a0Skyline\u00a0GT-\u2060R (BNR32)");
+		expect(breakOnlyBeforeChassisCode("Honda Accord (CL-9)")).toBe("Honda\u00a0Accord (CL-9)");
 	});
 
 	it("E26 sets the 1GR-FE's two banks at 60° and fires them in turn, 120° apart", () => {

@@ -6,10 +6,10 @@
 	"cars": [
 		"Toyota Land Cruiser Prado (J120)",
 		"Toyota 4Runner (N210)",
-		"Toyota Hilux (N70)",
-		"Toyota FJ Cruiser (GSJ15)"
+		"Toyota Hilux Surf (N210)",
+		"Toyota Hilux (seventh generation)"
 	],
-	"summary": "A four-litre, 60° V6 in an aluminium block with cast-in iron liners, chain-driven twin camshafts per bank and variable inlet timing.",
+	"summary": "A four-litre, 60° V6 in an aluminium block with spiny iron liners; this first version varies the timing of the inlet cams only.",
 	"layout": "v",
 	"bankAngleDeg": 60,
 	"numbering": "alternate",
@@ -23,6 +23,7 @@
 	"rodMm": 160,
 	"compression": 10,
 	"firingOrder": [1, 2, 3, 4, 5, 6],
+	"estimated": ["rodMm"],
 	"years": {
 		"from": 2003,
 		"to": 2015
