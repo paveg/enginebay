@@ -1,3 +1,4 @@
+import { defineHead } from "void";
 import { proseHead } from "../src/lib/head";
 
 const PAGE = {
@@ -13,4 +14,4 @@ const PAGE = {
 	},
 };
 
-export const head = proseHead(PAGE);
+export const head = defineHead((c) => proseHead(PAGE, c.req.url));

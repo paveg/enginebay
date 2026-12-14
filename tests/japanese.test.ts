@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { partTermProblems, styleProblems } from "../src/i18n/glossary";
+import { joinsTight, tightName } from "../src/lib/engine";
 
 const root = join(import.meta.dirname, "..");
 const JAPANESE = /[ぁ-ゖァ-ヺ一-龯]/;
@@ -59,6 +60,16 @@ describe("Japanese copy (src/i18n/glossary.ts)", () => {
 			"シーケンシャルツインターボ",
 		]);
 		expect(longTraitWords("スクエアボア · シーケンシャル ツインターボ")).toEqual([]);
+	});
+
+	it("JA3 drops a break mark between Japanese words and keeps a space beside Latin", () => {
+		expect(tightName("スクエアボア · シーケンシャル ツインターボ")).toBe(
+			"スクエアボア · シーケンシャルツインターボ",
+		);
+		expect(tightName("654 cc ローター")).toBe("654 cc ローター");
+		expect(joinsTight("シーケンシャル", "ツインターボ")).toBe(true);
+		expect(joinsTight("cc", "ローター")).toBe(false);
+		expect(joinsTight("ローター", "cc")).toBe(false);
 	});
 
 	it("JA2 names each part with the glossary's term, the same on every engine", () => {
