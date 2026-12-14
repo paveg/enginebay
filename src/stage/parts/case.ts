@@ -1,13 +1,33 @@
 import { CylinderGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, hex, inward, lathe, merged, mesh, ring } from "../kit";
-import { BANKS, deckShift, onBank, part, span, still, xOf } from "../rig";
+import { BIG_END_REACH } from "./cylinders";
+import { BANKS, MM, deckShift, onBank, part, span, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
+
+const WALL = 0.08;
+const DEPTH = 0.92;
+const ROUND = 0.16;
+const FACE = 0.06;
+
+export const caseBox = (b: Pick<Build, "places" | "crank">) => {
+	const reach = b.crank.strokeMm / 2 / MM + BIG_END_REACH + WALL;
+	return {
+		half: span(b.places) + 0.93,
+		top: Math.max(0.67, reach),
+		bottom: Math.min(-0.83, -reach),
+		depth: DEPTH,
+		round: ROUND,
+		face: FACE,
+	};
+};
 
 export const crankcase = (b: Build): Built => {
 	const { places, boreMm, surface } = b;
+	const { half, top, bottom, depth, round, face: lip } = caseBox(b);
+	const high = top - bottom;
+	const mid = (top + bottom) / 2;
 	const deck = deckShift(b)(2.06);
-	const half = span(places) + 0.93;
 	const bore = boreMm / 200;
 	const parts = BANKS.map((s) => {
 		const bores = onBank(places, s);
@@ -20,10 +40,10 @@ export const crankcase = (b: Build): Built => {
 		const first = mine[0] ?? 0;
 		const last = mine.at(-1) ?? 0;
 		const cast = [
-			bake(new RoundedBoxGeometry(half * 2, 1.5, 0.92, 5, 0.16), [0, -0.08, s * 0.46]),
-			bake(inward(new RoundedBoxGeometry(half * 2 - 0.16, 1.34, 0.8, 3, 0.1)), [
+			bake(new RoundedBoxGeometry(half * 2, high, depth, 5, round), [0, mid, (s * depth) / 2]),
+			bake(inward(new RoundedBoxGeometry(half * 2 - 0.16, high - 0.16, 0.8, 3, 0.1)), [
 				0,
-				-0.08,
+				mid,
 				s * 0.45,
 			]),
 		];
@@ -36,20 +56,26 @@ export const crankcase = (b: Build): Built => {
 			last + 0.68,
 		];
 		for (const x of webs) {
-			cast.push(bake(new RoundedBoxGeometry(0.09, 1.3, 0.12, 2, 0.03), [x, -0.06, s * 0.94]));
+			cast.push(
+				bake(new RoundedBoxGeometry(0.09, high - 0.2, 0.12, 2, 0.03), [x, mid + 0.02, s * 0.94]),
+			);
 		}
 		const ribs = 9;
 		for (let i = 0; i < ribs; i++) {
 			const x = -half + 0.45 + (i * (half * 2 - 0.9)) / (ribs - 1);
-			cast.push(bake(new RoundedBoxGeometry(0.04, 0.2, 0.72, 2, 0.015), [x, -0.9, s * 0.44]));
+			cast.push(
+				bake(new RoundedBoxGeometry(0.04, 0.2, 0.72, 2, 0.015), [x, bottom - 0.07, s * 0.44]),
+			);
 		}
 		if (s > 0) {
 			cast.push(bake(new CylinderGeometry(0.4, 0.46, 0.34, 48), [half + 0.1, 0, 0.18], ALONG_X));
 			for (const dz of [0.45, 0.95]) {
-				cast.push(bake(new CylinderGeometry(0.14, 0.17, 0.5, 24), [half - 0.55, 0.92, dz]));
+				cast.push(bake(new CylinderGeometry(0.14, 0.17, 0.5, 24), [half - 0.55, top + 0.25, dz]));
 			}
 		} else {
-			cast.push(bake(new RoundedBoxGeometry(half - 0.25, 0.08, 1.5, 2, 0.03), [0, -0.86, -0.1]));
+			cast.push(
+				bake(new RoundedBoxGeometry(half - 0.25, 0.08, 1.5, 2, 0.03), [0, bottom - 0.03, -0.1]),
+			);
 		}
 		if (bores.length === 0) {
 			cast.push(bake(new RoundedBoxGeometry(half * 2 - 0.4, 1.3, 1.2, 4, 0.12), [0, 0, s * 1.4]));
@@ -71,7 +97,11 @@ export const crankcase = (b: Build): Built => {
 		}
 		merged(cast, surface.cast, p.group);
 		const face = [
-			bake(new RoundedBoxGeometry(half * 2 + 0.16, 1.62, 0.06, 2, 0.02), [0, -0.08, s * 0.03]),
+			bake(new RoundedBoxGeometry((half + lip) * 2, high + lip * 2, lip, 2, 0.02), [
+				0,
+				mid,
+				(s * lip) / 2,
+			]),
 		];
 		for (const x of bores) {
 			face.push(bake(ring(0.62, bore + 0.05, 0.02), [x, 0, s * 1.025]));
@@ -79,7 +109,7 @@ export const crankcase = (b: Build): Built => {
 		merged(face, surface.machined, p.group);
 		const bolts = [];
 		for (const bx of webs) {
-			for (const by of [0.6, -0.62]) {
+			for (const by of [top - 0.07, bottom + 0.21]) {
 				bolts.push(bake(hex(0.065, 0.08), [bx, by, s * 0.95], ALONG_Z));
 			}
 		}
@@ -87,7 +117,7 @@ export const crankcase = (b: Build): Built => {
 			const n = 11;
 			for (let i = 0; i < n; i++) {
 				bolts.push(
-					bake(hex(0.055, 0.1), [-half + 0.2 + (i * (half * 2 - 0.4)) / (n - 1), 0.72, 0.12]),
+					bake(hex(0.055, 0.1), [-half + 0.2 + (i * (half * 2 - 0.4)) / (n - 1), top + 0.05, 0.12]),
 				);
 			}
 			for (const dz of [0.45, 0.95]) {
@@ -104,7 +134,7 @@ export const crankcase = (b: Build): Built => {
 					),
 					surface.rubber,
 					p.group,
-					[half - 0.55, 1.2, dz],
+					[half - 0.55, top + 0.53, dz],
 				);
 			}
 		}

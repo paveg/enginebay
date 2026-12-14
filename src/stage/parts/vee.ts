@@ -81,6 +81,9 @@ export const vHeaders = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
+const skirtUnderCrank = (half: number) =>
+	bake(new RoundedBoxGeometry(half * 2, 0.8, 1.6, 4, 0.12), [0, -0.4, 0]);
+
 const pan = (b: Build, depth: number) => {
 	const half = span(b.places) + 0.93;
 	const top = -0.7 - depth / 2;
@@ -88,6 +91,7 @@ const pan = (b: Build, depth: number) => {
 		half,
 		cast: [
 			bake(new RoundedBoxGeometry(half * 2, depth, 1.6, 5, 0.14), [0, top, 0]),
+			skirtUnderCrank(half),
 			bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2, 3, 0.06), [
 				0,
 				top - depth / 2 - 0.05,
