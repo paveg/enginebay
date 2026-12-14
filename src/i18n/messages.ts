@@ -378,7 +378,7 @@ const ja: Messages = {
 			sequential: "。セカンダリーターボは切替バルブの奥に破線で描く",
 		},
 		schematic: (published, drawn, rodEstimated) =>
-			`模式図であり、工場の図面ではない。${published.map((t) => JA_TERMS[t]).join("・")}は公表値${rodEstimated ? "（ロッド長は推定）" : ""}。${drawn.map((t) => JA_TERMS[t]).join("・")}は配置を示すもので、正確な形状・寸法・タイミングではない。`,
+			`模式図であって、メーカーの設計図ではない。${published.map((t) => JA_TERMS[t]).join("・")}は公表値どおり${rodEstimated ? "（ロッド長のみ推定）" : ""}。${drawn.map((t) => JA_TERMS[t]).join("・")}は位置関係を示すだけで、形状・寸法・タイミングは実物と異なる。`,
 		pistonDetail: (injection, plugs) =>
 			`詳細A（拡大）: 燃焼室、${plugs === 2 ? "プラグ2本" : "プラグ"}、${
 				{
@@ -389,7 +389,7 @@ const ja: Messages = {
 			}`,
 		rotorDetail: "詳細A（拡大）: リーディングプラグとトレーリングプラグ",
 		indicator: (piston, compression) =>
-			`指圧線図、${piston ? "1番気筒" : "作動室 1A"}、両対数目盛。圧縮比 ${formatRatio(compression)} の理論サイクルを描いたもので、実測値ではない`,
+			`${piston ? "1番気筒" : "作動室 1A"}の指圧線図（両対数目盛）。圧縮比 ${formatRatio(compression)} の理論サイクルから描いたもので、実測値ではない`,
 		readouts: {
 			piston: ["クランク角", "1番気筒", "TDC から", "容積"],
 			rotary: ["シャフト角", "作動室 1A", "ローター", "容積"],
