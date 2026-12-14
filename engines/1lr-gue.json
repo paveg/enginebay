@@ -4,11 +4,11 @@
 	"code": "1LR-GUE",
 	"maker": "Toyota",
 	"cars": ["Lexus LFA"],
-	"summary": "A 4.8-litre, 72° V10 for even firing: dry-sump lubrication, ten individual throttles, and a 9,000 rpm redline.",
+	"summary": "A 4.8-litre, 72° V型10気筒 for even firing: dry-sump lubrication, ten individual throttles, and a 9,000 rpm redline.",
 	"ja": {
 		"maker": "トヨタ",
 		"name": "ドライサンプ · 9,000 rpm",
-		"summary": "等間隔燃焼のための72° V10、4.8リッター。ドライサンプ潤滑、10連の独立スロットル、レッドラインは9,000 rpm。",
+		"summary": "等間隔燃焼のための72° V型10気筒、4.8リッター。ドライサンプ潤滑、10連の独立スロットル、レッドラインは9,000 rpm。",
 		"cars": ["レクサス LFA"]
 	},
 	"layout": "v",
@@ -49,7 +49,7 @@
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
 				"name": "独立スロットルボディ",
-				"note": "1気筒に1枚のバタフライを持ち、アクセル操作に即座に応える。"
+				"note": "1気筒に1枚のバタフライを持ち、スロットル操作に即応する。"
 			}
 		},
 		{

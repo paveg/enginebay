@@ -8,11 +8,11 @@
 	"ja": {
 		"maker": "ホンダ",
 		"name": "スクエアボア · カム切替",
-		"summary": "スクエアボアの2リッター直列4気筒。チェーン駆動のツインカムと切替式のカム山を持ち、レッドラインは8,000 rpm を超える。",
+		"summary": "スクエアボアの2リッター直列4気筒。チェーン駆動のツインカムと切替式のカムローブを持ち、レッドラインは8,000 rpm を超える。",
 		"cars": [
-			"ホンダ シビック タイプR (EP3)",
-			"ホンダ シビック タイプR (FD2)",
-			"ホンダ インテグラ タイプR (DC5)"
+			"ホンダ シビック TYPE R (EP3)",
+			"ホンダ シビック TYPE R (FD2)",
+			"ホンダ インテグラ TYPE R (DC5)"
 		]
 	},
 	"layout": "inline",
@@ -102,7 +102,7 @@
 			"note": "Roller rockers throughout; they switch to high-lift cam lobes at high engine speed.",
 			"ja": {
 				"name": "ローラーロッカーアーム",
-				"note": "すべてローラー式のロッカー。高回転では高リフトのカム山に切り替わる。"
+				"note": "すべてローラー式のロッカーアーム。高回転では高リフトのカムローブに切り替わる。"
 			}
 		},
 		{
@@ -200,8 +200,8 @@
 			"qty": 1,
 			"note": "A one-piece lower block carries the main bearing caps, stiffening the bottom end for high engine speed.",
 			"ja": {
-				"name": "鋳鉄ライナー入りアルミブロック",
-				"note": "一体型のロアブロックがメインベアリングキャップを兼ね、高回転に備えて下回りを固める。"
+				"name": "アルミブロック（鋳鉄ライナー）",
+				"note": "一体型のロアブロックがメインベアリングキャップを兼ね、高回転に備えて腰下の剛性を高める。"
 			}
 		},
 		{

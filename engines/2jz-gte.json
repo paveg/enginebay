@@ -182,7 +182,7 @@
 			"stage": "crank",
 			"qty": 1,
 			"ja": {
-				"name": "クランクシャフト（7ベアリング）"
+				"name": "クランクシャフト（7メインベアリング）"
 			}
 		},
 		{
@@ -257,7 +257,7 @@
 			"note": "The primary turbo runs alone at low engine speed; the secondary joins higher up.",
 			"ja": {
 				"name": "シーケンシャルターボチャージャー",
-				"note": "低回転ではプライマリーが単独で働き、回転が上がるとセカンダリーが加わる。"
+				"note": "低回転ではプライマリーが単独で過給し、回転が上がるとセカンダリーが加わる。"
 			}
 		}
 	],

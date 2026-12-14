@@ -192,7 +192,7 @@
 			"stage": "crank",
 			"qty": 1,
 			"ja": {
-				"name": "クランクシャフト（7ベアリング）"
+				"name": "クランクシャフト（7メインベアリング）"
 			}
 		},
 		{
@@ -267,7 +267,7 @@
 			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel.",
 			"ja": {
 				"name": "ターボチャージャー（並列2基）",
-				"note": "3気筒ずつの排気を受ける小型ターボチャージャー2基が、並列で仕事を分け合う。"
+				"note": "3気筒ずつの排気を受ける小型ターボチャージャー2基が、並列で過給を分担する。"
 			}
 		}
 	],

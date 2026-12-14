@@ -9,13 +9,13 @@
 		"Toyota Hilux Surf (N210)",
 		"Toyota Hilux (seventh generation)"
 	],
-	"summary": "A four-litre, 60° V6 in an aluminium block with spiny iron liners; this first version varies the timing of the inlet cams only.",
+	"summary": "A four-litre, 60° V型6気筒 in an aluminium block with spiny iron liners; this first version varies the timing of the inlet cams only.",
 	"ja": {
 		"maker": "トヨタ",
 		"name": "スパイニー ライナー · 吸気側可変カム",
-		"summary": "表面に突起を持つ鋳鉄ライナーをアルミブロックに鋳込んだ、4リッター60° V6。この初期型は吸気カムだけ位相を変える。",
+		"summary": "表面に突起を持つ鋳鉄ライナーをアルミブロックに鋳込んだ、4リッター60° V型6気筒。この初期型は吸気カムだけ位相を変える。",
 		"cars": [
-			"トヨタ ランドクルーザープラド (J120)",
+			"トヨタ ランドクルーザー プラド (J120)",
 			"トヨタ 4ランナー (N210)",
 			"トヨタ ハイラックスサーフ (N210)",
 			"トヨタ ハイラックス（7代目）"

@@ -8,7 +8,7 @@
 	"ja": {
 		"maker": "マツダ",
 		"name": "654 cc ローター · シーケンシャル ツインターボ",
-		"summary": "1室654 ccの三角ローター2基。エキセントリックシャフトはローター1回転につき3回転し、2基のターボチャージャーが順次過給する。",
+		"summary": "単室容積 654 cc の三角ローター2基。エキセントリックシャフトはローター1回転につき3回転し、2基のターボチャージャーが順次過給する。",
 		"cars": ["マツダ RX-7 (FD3S)"]
 	},
 	"layout": "rotary",
@@ -148,7 +148,7 @@
 			"qty": 1,
 			"note": "Meters a small quantity of oil into the chambers to lubricate the seals.",
 			"ja": {
-				"name": "オイルメタリングポンプ",
+				"name": "メタリングオイルポンプ",
 				"note": "少量のオイルを計って作動室へ送り、シールを潤滑する。"
 			}
 		},
@@ -201,7 +201,7 @@
 			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm.",
 			"ja": {
 				"name": "シーケンシャルターボチャージャー",
-				"note": "低回転ではプライマリーが単独で働き、約4,500 rpm から上でセカンダリーが加わる。"
+				"note": "低回転ではプライマリーが単独で過給し、約4,500 rpm 以上でセカンダリーが加わる。"
 			}
 		}
 	],

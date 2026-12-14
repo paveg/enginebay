@@ -332,9 +332,9 @@ const ja: Messages = {
 		prev: "前の図面",
 		next: "次の図面",
 		pistonFigure: (banks, bore, stroke) =>
-			`${banks.length === 2 ? `1番・${banks[1]?.n}番気筒` : "1番気筒"}の断面。ボア ${formatMm(bore)} mm、ストローク ${formatMm(stroke)} mm。吸気・圧縮・燃焼・排気と回る`,
+			`${banks.length === 2 ? `1番・${banks[1]?.n}番気筒` : "1番気筒"}の断面。ボア ${formatMm(bore)} mm、ストローク ${formatMm(stroke)} mm。吸気・圧縮・膨張・排気と回る`,
 		rotaryFigure: (radius, eccentricity) =>
-			`ローターハウジング1室の断面。ローター半径 ${formatMm(radius)} mm、偏心量 ${formatMm(eccentricity)} mm。吸気・圧縮・燃焼・排気と回る`,
+			`ローターハウジング1室の断面。ローター半径 ${formatMm(radius)} mm、偏心量 ${formatMm(eccentricity)} mm。吸気・圧縮・膨張・排気と回る`,
 	},
 	partsTable: { item: "番号", part: "部品", qty: "数量" },
 	stage: {
@@ -354,7 +354,7 @@ const ja: Messages = {
 			"このブラウザでは3D表示ができない（WebGL が無効）。すべての部品は部品表で確認できる。",
 	},
 	cycle: {
-		strokes: ["吸気", "圧縮", "燃焼", "排気"],
+		strokes: ["吸気", "圧縮", "膨張", "排気"],
 		turnOf: (deg: number): string => `${deg}° / 360°`,
 		sectionTitle: (shape: CycleShape): string => {
 			if (shape.kind === "rotary") {
@@ -370,7 +370,7 @@ const ja: Messages = {
 					: `${sharesPin(across) ? "1本のクランクピン上" : "別々のクランクピン上"}で ${across.axisDeg}° 開く`;
 			return `1番・${across.n}番気筒の断面。両者は${how}`;
 		},
-		switched: "。切替式の高リフトカム山は破線",
+		switched: "。切替式の高リフトカムローブは破線",
 		turbo: {
 			single: "",
 			"twin-scroll": "。ツインスクロールのタービンハウジングは2室に分かれる",
@@ -403,7 +403,7 @@ const ja: Messages = {
 		hint: (piston) =>
 			`チャート下のつまみをドラッグすると${piston ? "クランク" : "シャフト"}を手で回せる。離すと近いほうの死点で止まる。`,
 	},
-	notFound: "見つからない",
+	notFound: "該当なし",
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, ja };

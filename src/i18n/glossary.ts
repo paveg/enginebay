@@ -27,8 +27,8 @@ export const JA_PART_TERMS: ReadonlyArray<readonly [english: string, japanese: s
 	["connecting rod", "コネクティングロッド"],
 	["crankshaft", "クランクシャフト"],
 	["crankcase", "クランクケース"],
-	["seven main bearings", "7ベアリング"],
-	["eight main bearings", "8ベアリング"],
+	["seven main bearings", "7メインベアリング"],
+	["eight main bearings", "8メインベアリング"],
 	["block", "ブロック"],
 	["closed-deck", "クローズドデッキ"],
 	["open-deck", "オープンデッキ"],
@@ -72,9 +72,15 @@ export const JA_STYLE_RULES: ReadonlyArray<readonly [pattern: RegExp, fix: strin
 	[/上死点|下死点/, "write TDC / BDC, as the drawings letter them"],
 	[/ギア/, "write ギヤ, the automotive spelling"],
 	[/パーツ/, "write 部品"],
+	[/(?<!トランス)ミッション/, "write トランスミッション; ミッション is shop slang"],
+	[/下回り/, "write 腰下 for the lower engine; 下回り means the car's underside"],
+	[/カム山/, "write カムローブ"],
+	[/アルミニウム/, "write アルミ, as the glossary does"],
+	[/[0-9] ?L(?![a-zA-Z])/, "write the capacity in リッター: 3リッター, not 3L"],
 	[/直[0-9]/, "write the layout in full: 直列6気筒, not 直6"],
+	[/V[0-9]/, "write the layout in full: V型10気筒, not V10"],
 	[
-		/(インジェクタ|ローラ|ロータ(?![ーリ])|シリンダ|フォロワ|ターボチャージャ|コンバータ|ディストリビュータ|クーラ|エクスチェンジャ)(?!ー)/,
+		/(インジェクタ|ローラ|ロータ(?![ーリ])|シリンダ|フォロワ|ターボチャージャ|コンバータ|ディストリビュータ|クーラ|エクスチェンジャ|オルタネータ|アジャスタ|リフタ|ライナ)(?!ー)/,
 		"end the loanword with ー: インジェクター, ローター, シリンダー",
 	],
 	[/[０-９Ａ-Ｚａ-ｚ]/, "write digits and Latin letters half-width"],
@@ -88,6 +94,10 @@ export const JA_STYLE_RULES: ReadonlyArray<readonly [pattern: RegExp, fix: strin
 		"bracket Japanese in full-width （ ）; only a series code like (80系) stays half-width",
 	],
 	[/[0-9](mm|cc|rpm)\b/, "put a space between a number and its unit: 100 mm"],
+	[
+		/\b(mm|cc|rpm)[ぁ-ゖァ-ヺ一-龯]/,
+		"put a space between a unit and the Japanese after it: 654 cc の",
+	],
 ];
 
 export const styleProblems = (text: string): ReadonlyArray<string> =>

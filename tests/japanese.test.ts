@@ -46,8 +46,14 @@ describe("Japanese copy (src/i18n/glossary.ts)", () => {
 		expect(styleProblems("トヨタ スープラ（JZA80）")).toHaveLength(1);
 		expect(styleProblems("インジェクタ(直噴)")).toHaveLength(2);
 		expect(styleProblems("ボア100mm")).toHaveLength(1);
+		expect(styleProblems("タイミングチェーン（ミッション側）")).toHaveLength(1);
+		expect(styleProblems("下回りを固める。カム山に切り替わる")).toHaveLength(2);
+		expect(styleProblems("72° V10、アルミニウム、4.8L")).toHaveLength(3);
+		expect(styleProblems("オルタネータ、654 ccの")).toHaveLength(2);
 		expect(
-			styleProblems("燃料インジェクター（直噴）、ボア 100 mm。トヨタ スープラ (JZA80)"),
+			styleProblems(
+				"燃料インジェクター（直噴）、ボア 100 mm。トヨタ スープラ (JZA80)、トランスミッション側、V型10気筒、654 cc の",
+			),
 		).toEqual([]);
 	});
 

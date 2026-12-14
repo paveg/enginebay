@@ -57,7 +57,7 @@
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
 				"name": "独立スロットルボディ",
-				"note": "1気筒に1枚のバタフライを持ち、アクセル操作に即座に応える。"
+				"note": "1気筒に1枚のバタフライを持ち、スロットル操作に即応する。"
 			}
 		},
 		{
@@ -278,7 +278,7 @@
 			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds.",
 			"ja": {
 				"name": "ターボチャージャー（セラミックタービン）",
-				"note": "2基のターボは順次ではなく並列で働き、全回転域で両方が回る。"
+				"note": "2基のターボは順次ではなく並列で稼働し、全回転域で両基が作動する。"
 			}
 		}
 	],
