@@ -43,6 +43,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -53,6 +54,7 @@
 			"name": "Fuel injector, direct and port",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 8,
 			"note": "One injector in the chamber and one in the port, per cylinder.",
 			"ja": {
@@ -65,6 +67,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 4,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -75,6 +78,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -203,7 +207,6 @@
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -213,7 +216,7 @@
 			"item": 18,
 			"name": "Sump",
 			"role": "oil",
-			"stage": "case",
+			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルパン"
@@ -224,6 +227,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"

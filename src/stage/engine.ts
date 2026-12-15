@@ -3,7 +3,7 @@ import type { Material } from "three";
 import { cylinderPlaces } from "../lib/cylinders";
 import type { Numbering } from "../lib/cylinders";
 import type { CamDrive } from "../lib/valves";
-import { crankcase } from "./parts/case";
+import { crankcase, flatSump } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
 import { cylinders } from "./parts/cylinders";
@@ -14,7 +14,8 @@ import { buildRotary } from "./parts/rotary";
 import type { RotarySpec } from "./parts/rotary";
 import { valvetrain } from "./parts/valvetrain";
 import { drySump, vHeaders, valleyIntake, wetSump } from "./parts/vee";
-import type { Build, Built, Part, PartName } from "./rig";
+import { showsOf } from "./rig";
+import type { Build, Built, Part, PartName, ShapedPart } from "./rig";
 import type { Role } from "./theme";
 
 export type PistonSpec = {
@@ -34,6 +35,7 @@ export type PistonSpec = {
 	boreMm: number;
 	strokeMm: number;
 	rodMm: number;
+	parts?: ReadonlyArray<ShapedPart> | undefined;
 };
 
 export type EngineSpec = PistonSpec | RotarySpec;
@@ -72,7 +74,8 @@ const flat = (spec: PistonSpec): ReadonlyArray<Builder> => {
 	const out =
 		spec.induction === "turbo" ? turbocharged(pipes, TURBOS[spec.turbo ?? "single"]) : pipes;
 	const around = spec.cooling === "air" ? cooling : accessories;
-	return [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, out, around];
+	const sump = spec.lubrication === "wet" ? [flatSump] : [];
+	return [crankcase, ...sump, crankshaft, cylinders, camHousings, valvetrain, intake, out, around];
 };
 
 const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [
@@ -146,6 +149,7 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 		follower: spec.follower,
 		cooling: spec.cooling,
 		surface,
+		shows: showsOf(spec.parts),
 	};
 	const built = buildersOf(spec).map((make) => make(b));
 	const root = new Group();

@@ -40,6 +40,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -50,6 +51,7 @@
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー"
@@ -60,6 +62,7 @@
 			"name": "Fuel injector, primary and secondary",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 4,
 			"ja": {
 				"name": "燃料インジェクター（プライマリー・セカンダリー）"
@@ -70,6 +73,7 @@
 			"name": "Spark plug, leading and trailing",
 			"role": "ignition",
 			"stage": "barrel",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ（リーディング・トレーリング）"
@@ -101,7 +105,6 @@
 			"item": 8,
 			"name": "Apex seal",
 			"role": "rotor",
-			"stage": "piston",
 			"qty": 6,
 			"note": "Seals each rotor tip against the housing; its wear determines engine life.",
 			"ja": {
@@ -114,6 +117,7 @@
 			"name": "Stationary gear",
 			"role": "rotor",
 			"stage": "piston",
+			"shape": "gear",
 			"qty": 2,
 			"ja": {
 				"name": "ステーショナリーギヤ"
@@ -144,7 +148,6 @@
 			"item": 12,
 			"name": "Oil metering pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"note": "Meters a small quantity of oil into the chambers to lubricate the seals.",
 			"ja": {
@@ -166,7 +169,6 @@
 			"item": 14,
 			"name": "Water pump",
 			"role": "cooling",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "ウォーターポンプ"
@@ -177,6 +179,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -197,6 +200,7 @@
 			"name": "Sequential turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm.",
 			"ja": {

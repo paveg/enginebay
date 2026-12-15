@@ -12,6 +12,7 @@ import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG, camAngle, lobeAngle } from "../../li
 import { ALONG_X, ALONG_Z, bake, merged } from "../kit";
 import { MM, banksOf, deckShift, onBank, part, span, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
+import { shapedMesh } from "./fittings";
 
 const CAM_Z = 2.56;
 const SEAT_Z = 2.09;
@@ -142,7 +143,7 @@ export const valvetrain = (b: Build): Built => {
 		}
 		merged(stems, surface.steel, valves.group);
 		merged(springs, surface.steel, valves.group);
-		merged(followers, surface.machined, valves.group);
+		shapedMesh("follower", followers, surface.machined, valves.group);
 
 		return [valves, shafts, drive];
 	});

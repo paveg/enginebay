@@ -54,6 +54,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -64,6 +65,7 @@
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー（空冷式）"
@@ -74,6 +76,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -84,6 +87,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 3,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -94,6 +98,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -212,7 +217,6 @@
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -243,6 +247,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -263,6 +268,7 @@
 			"name": "Turbocharger, parallel pair",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel.",
 			"ja": {

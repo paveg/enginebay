@@ -53,6 +53,7 @@
 			"name": "Individual throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 6,
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
@@ -65,6 +66,7 @@
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー"
@@ -75,6 +77,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -85,6 +88,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 6,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -95,6 +99,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -115,6 +120,7 @@
 			"name": "Solid lifter",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 24,
 			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier.",
 			"ja": {
@@ -223,7 +229,6 @@
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -254,6 +259,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -274,6 +280,7 @@
 			"name": "Turbocharger, ceramic turbine",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds.",
 			"ja": {

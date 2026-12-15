@@ -13,6 +13,7 @@
 	},
 	"layout": "flat",
 	"cooling": "air",
+	"lubrication": "dry",
 	"cylinders": 6,
 	"valvesPerCylinder": 2,
 	"follower": "rocker",
@@ -57,6 +58,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -67,6 +69,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -77,6 +80,7 @@
 			"name": "Distributor, primary and secondary",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "distributor",
 			"qty": 2,
 			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore.",
 			"ja": {
@@ -89,6 +93,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 12,
 			"ja": {
 				"name": "スパークプラグ"
@@ -130,6 +135,7 @@
 			"name": "Rocker arm, hydraulic adjuster",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 12,
 			"ja": {
 				"name": "ロッカーアーム（油圧アジャスター）"
@@ -217,7 +223,6 @@
 			"item": 18,
 			"name": "Oil pump, pressure and scavenge",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ（圧送・スカベンジ）"
@@ -227,7 +232,6 @@
 			"item": 19,
 			"name": "Oil tank, dry sump",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルタンク（ドライサンプ）"
@@ -237,7 +241,6 @@
 			"item": 20,
 			"name": "Oil cooler",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルクーラー"
@@ -248,6 +251,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -268,6 +272,7 @@
 			"name": "Catalytic converter",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "catalyst",
 			"qty": 1,
 			"ja": {
 				"name": "触媒コンバーター"
@@ -278,6 +283,7 @@
 			"name": "Silencer",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "silencer",
 			"qty": 1,
 			"ja": {
 				"name": "サイレンサー"

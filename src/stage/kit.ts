@@ -15,6 +15,7 @@ import {
 } from "three";
 import type { BufferGeometry, Group, Material, Object3D } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { PartShape } from "../engines/schema";
 
 export type Triple = readonly [number, number, number];
 
@@ -31,6 +32,15 @@ export const faint = (m: Mesh) => {
 };
 
 export const isFaint = (m: Mesh) => FAINT.has(m);
+
+const SHAPED = new WeakMap<Mesh, PartShape>();
+
+export const shaped = (shape: PartShape, m: Mesh) => {
+	SHAPED.set(m, shape);
+	return m;
+};
+
+export const shapeOf = (m: Mesh) => SHAPED.get(m);
 
 const KEEP = new Set(["position", "normal", "uv"]);
 const matrix = new Matrix4();

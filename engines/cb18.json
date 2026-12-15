@@ -57,6 +57,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -67,6 +68,7 @@
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー"
@@ -76,7 +78,8 @@
 			"item": 4,
 			"name": "Fuel injector, direct",
 			"role": "fuel",
-			"stage": "intake",
+			"stage": "head",
+			"shape": "injector",
 			"qty": 4,
 			"ja": {
 				"name": "燃料インジェクター（直噴）"
@@ -87,6 +90,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 4,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -97,6 +101,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -116,7 +121,6 @@
 			"item": 8,
 			"name": "Valve adjusting screw",
 			"role": "valvetrain",
-			"stage": "valves",
 			"qty": 16,
 			"note": "Screws, not shims, set the clearance; there are no hydraulic lash adjusters.",
 			"ja": {
@@ -229,7 +233,6 @@
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -239,7 +242,7 @@
 			"item": 19,
 			"name": "Sump",
 			"role": "oil",
-			"stage": "case",
+			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルパン"
@@ -260,6 +263,7 @@
 			"name": "Turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 1,
 			"ja": {
 				"name": "ターボチャージャー"

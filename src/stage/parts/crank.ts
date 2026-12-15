@@ -4,6 +4,7 @@ import { PITCH_PER_BORE, crankTurn, pinDeg } from "../../lib/cylinders";
 import type { CylinderPlace } from "../../lib/cylinders";
 import { MM, part, span, xOf } from "../rig";
 import type { Build, Built } from "../rig";
+import { shapedMesh } from "./fittings";
 
 const TEETH = 84;
 
@@ -92,7 +93,8 @@ export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Bui
 	merged(body, surface.machined, shaft);
 	merged(pins, surface.steel, shaft);
 	const fly = -end - 0.27;
-	merged(
+	shapedMesh(
+		"flywheel",
 		[
 			bake(toYZ(extrude(ringGear(), 0.12, 0.006)), [fly, 0, 0]),
 			bake(

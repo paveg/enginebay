@@ -3,13 +3,14 @@ import type { Object3D } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { STAGE_PARTS } from "../src/engines/schema";
+import type { PartShape } from "../src/engines/schema";
 import type { Engine } from "../src/engines";
 import { bankPose, pistonFrame } from "../src/cycle/pose";
 import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
 import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
 import { TURBOS, buildEngine } from "../src/stage/engine";
 import { turbo } from "../src/stage/parts/inline";
-import { meshesOf } from "../src/stage/kit";
+import { meshesOf, shapeOf } from "../src/stage/kit";
 import { caseBox } from "../src/stage/parts/case";
 import { paperTheme } from "../src/stage/theme";
 
@@ -137,6 +138,104 @@ const outsideCase = (p: Vector3, box: ReturnType<typeof caseBox>, bank: number) 
 	return !inBox && !onFace;
 };
 
+const engine = (slug: string): Engine => {
+	const found = engines.find((e) => e.slug === slug);
+	if (found === undefined) {
+		throw new Error(`no engine ${slug}`);
+	}
+	return found;
+};
+
+const NAMED: ReadonlyArray<readonly [PartShape, RegExp]> = [
+	["intercooler", /intercooler/i],
+	["coil", /\bcoil/i],
+	["distributor", /distributor/i],
+	["injector", /injector/i],
+	["throttle", /throttle/i],
+	["plug", /spark plug/i],
+	["flywheel", /flywheel/i],
+	["turbo", /turbo/i],
+	["follower", /rocker|tappet|follower|lifter/i],
+	["gear", /stationary gear/i],
+	["catalyst", /catalytic/i],
+	["silencer", /silencer/i],
+];
+
+const unshaped = (e: Engine) =>
+	e.parts.flatMap((p) =>
+		p.stage !== undefined && p.shape === undefined && NAMED.some(([, name]) => name.test(p.name))
+			? [`${e.slug} #${p.item} ${p.name}`]
+			: [],
+	);
+
+const undrawn = (e: Engine) => {
+	const model = buildEngine(e, surface);
+	return e.parts.flatMap((p) =>
+		p.shape === undefined ||
+		model.parts.some(
+			(g) => g.name === p.stage && meshesOf(g.group).some((m) => shapeOf(m) === p.shape),
+		)
+			? []
+			: [`${e.slug} #${p.item} ${p.shape}`],
+	);
+};
+
+const litBy = (model: ReturnType<typeof buildEngine>, p: Engine["parts"][number]) =>
+	model.parts
+		.filter((g) => g.name === p.stage)
+		.flatMap((g) => meshesOf(g.group))
+		.filter((m) => shapeOf(m) === p.shape);
+
+const twins = (e: Engine, model = modelOf(e)) => {
+	const seen = new Map<string, number>();
+	return e.parts.flatMap((p) => {
+		const lit = litBy(model, p);
+		if (lit.length === 0) {
+			return [];
+		}
+		const key = lit.map((m) => m.id).join(",");
+		const first = seen.get(key);
+		if (first === undefined) {
+			seen.set(key, p.item);
+			return [];
+		}
+		return [`${e.slug} #${first} = #${p.item} ${p.name}`];
+	});
+};
+
+const reach = (o: Object3D, axis: Vector3) => {
+	let lo = Number.POSITIVE_INFINITY;
+	let hi = Number.NEGATIVE_INFINITY;
+	for (const m of meshesOf(o)) {
+		const pos = m.geometry.getAttribute("position");
+		for (let i = 0; i < pos.count; i++) {
+			const d = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).dot(axis);
+			lo = Math.min(lo, d);
+			hi = Math.max(hi, d);
+		}
+	}
+	return { lo, hi };
+};
+
+const buriedCamshafts = (engine: Engine, model = buildEngine(engine, surface)) => {
+	for (const p of model.parts) {
+		p.group.position.add(p.explode);
+	}
+	model.root.updateMatrixWorld(true);
+	return model.parts.flatMap((shaft) => {
+		const of = (name: string) => model.parts.find((p) => p.name === name && p.bank === shaft.bank);
+		const head = of("head");
+		const cover = of("cam");
+		if (shaft.name !== "camshaft" || head === undefined || cover === undefined) {
+			return [];
+		}
+		const axis = head.explode.clone().transformDirection(model.root.matrixWorld);
+		return reach(shaft.group, axis).hi < reach(cover.group, axis).lo
+			? []
+			: [`${engine.slug} bank ${shaft.bank}`];
+	});
+};
+
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G11 stands every engine the right way up: no cylinder sits below the crank", () =>
 		expect(engines.flatMap(lowBarrels)).toEqual([]));
@@ -149,8 +248,61 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G1 points every part's stage at a group the engine's own 3D model builds", () =>
 		expect(engines.flatMap((e) => unbuilt(e, built(e)))).toEqual([]));
 
-	it("G2 gives every part of every engine a 3D group", () =>
-		expect(engines.flatMap((e) => e.parts.filter((p) => p.stage === undefined))).toEqual([]));
+	it("G2 gives a shape to every part named after one, unless the part is left out of 3D", () =>
+		expect(engines.flatMap(unshaped)).toEqual([]));
+
+	it("G2 calibration: catches an intercooler row with no shape", () =>
+		expect(
+			unshaped({
+				...engine("2jz-gte"),
+				parts: [
+					{
+						item: 99,
+						name: "Intercooler",
+						role: "intake",
+						stage: "intake",
+						qty: 1,
+						ja: { name: "x" },
+					},
+				],
+			}),
+		).toEqual(["2jz-gte #99 Intercooler"]));
+
+	it("G17 draws every part's shape inside its own 3D group", () =>
+		expect(engines.flatMap((e) => undrawn(e))).toEqual([]));
+
+	it("G18 lights a different set of meshes for every row of an engine", () =>
+		expect(engines.flatMap((e) => twins(e))).toEqual([]));
+
+	it("G18 calibration: catches a flywheel row that lights the whole crankshaft", () => {
+		const base = engine("1fz-fe");
+		const plain = {
+			...base,
+			parts: base.parts.map(({ shape, ...p }) => (shape === "flywheel" ? p : { ...p, shape })),
+		};
+		expect(twins(plain, buildEngine(plain, surface))).toEqual(["1fz-fe #13 = #18 Flywheel"]);
+	});
+
+	it("G17 calibration: catches a shape its group does not draw", () => {
+		const base = engine("1fz-fe");
+		expect(
+			undrawn({
+				...base,
+				parts: [
+					...base.parts,
+					{
+						item: 99,
+						name: "Intercooler",
+						role: "intake",
+						stage: "exhaust",
+						shape: "intercooler",
+						qty: 1,
+						ja: { name: "x" },
+					},
+				],
+			}),
+		).toEqual(["1fz-fe #99 intercooler"]);
+	});
 
 	it("G3 lists as stage groups exactly the groups the 3D models build", () =>
 		expect(new Set(engines.flatMap((e) => [...built(e)]))).toEqual(new Set(STAGE_PARTS)));
@@ -333,6 +485,20 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			};
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
+	});
+
+	it("G16 lifts every cam cover clear of its camshafts in the exploded view", () =>
+		expect(engines.flatMap((e) => buriedCamshafts(e))).toEqual([]));
+
+	it("G16 calibration: catches a cam cover left over its camshafts", () => {
+		const engine = engines.find((e) => e.layout === "inline");
+		const model = engine === undefined ? undefined : buildEngine(engine, surface);
+		for (const p of model?.parts ?? []) {
+			if (p.name === "cam") {
+				p.explode.set(0, 0, 0);
+			}
+		}
+		expect(engine === undefined ? [] : buriedCamshafts(engine, model)).not.toEqual([]);
 	});
 
 	it("G14 keeps every connecting rod inside its crankcase through a full turn", () => {

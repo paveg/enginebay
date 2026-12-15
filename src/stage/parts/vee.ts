@@ -5,6 +5,7 @@ import { ALONG_X, bake, merged, tube } from "../kit";
 import type { Triple } from "../kit";
 import { banksOf, deckShift, part, span, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
+import { injector, shapedMesh, throttleBody } from "./fittings";
 
 const tiltOf = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>
 	((places.find((p) => p.bank === bank)?.tiltDeg ?? 0) * Math.PI) / 180;
@@ -22,6 +23,7 @@ export const valleyIntake = (b: Build): Built => {
 	const half = span(places) + 0.5;
 	const top = at(3.05);
 	const runners = [];
+	const injectors = [];
 	for (const c of places) {
 		const rho = tiltOf(places, c.bank);
 		const x = xOf(c);
@@ -31,12 +33,14 @@ export const valleyIntake = (b: Build): Built => {
 			tube([port, out, [x, top - 0.35, out[2] * 0.55], [x, top - 0.1, out[2] * 0.4]], 0.1, 20),
 			bake(new TorusGeometry(0.105, 0.02, 8, 24), port, [rho + Math.PI / 2, 0, 0]),
 		);
+		injectors.push(injector(onTilt(rho, [x + 0.14, 1.0, c.bank * at(2.36)]), [rho, 0, 0]));
 	}
-	runners.push(
-		bake(new RoundedBoxGeometry(half * 2, 0.36, 1.3, 5, 0.16), [0, top + 0.05, 0]),
-		bake(new CylinderGeometry(0.26, 0.26, 0.32, 40), [half + 0.1, top + 0.05, 0], ALONG_X),
-	);
+	runners.push(bake(new RoundedBoxGeometry(half * 2, 0.36, 1.3, 5, 0.16), [0, top + 0.05, 0]));
 	merged(runners, surface.cast, p.group);
+	shapedMesh("throttle", throttleBody([half + 0.1, top + 0.05, 0], 0.26), surface.cast, p.group);
+	if (b.shows.get("injector")?.stage === "intake") {
+		shapedMesh("injector", injectors, surface.steel, p.group);
+	}
 	return { parts: [p], turn: still };
 };
 

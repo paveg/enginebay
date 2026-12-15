@@ -53,6 +53,15 @@
 	line-height: var(--leading-body);
 }
 
+.unseen {
+	display: block;
+	margin-top: var(--space-1);
+	color: var(--color-text-sub);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	letter-spacing: var(--tracking-label);
+}
+
 .linked {
 	cursor: default;
 	transition: background-color var(--motion-short) var(--ease-out);

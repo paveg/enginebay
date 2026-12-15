@@ -44,6 +44,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -54,6 +55,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 4,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -64,6 +66,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 4,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -74,6 +77,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -94,6 +98,7 @@
 			"name": "Rocker arm",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 16,
 			"note": "The rockers switch to high-lift cam lobes at high engine speed, near 6,000 rpm.",
 			"ja": {
@@ -204,7 +209,6 @@
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -235,6 +239,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"

@@ -49,6 +49,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -59,6 +60,7 @@
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー（空冷式）"
@@ -69,6 +71,7 @@
 			"name": "Fuel injector, piezo direct",
 			"role": "fuel",
 			"stage": "head",
+			"shape": "injector",
 			"qty": 6,
 			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke.",
 			"ja": {
@@ -81,6 +84,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 6,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -91,6 +95,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -111,6 +116,7 @@
 			"name": "Roller finger follower",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 24,
 			"ja": {
 				"name": "ローラーフィンガーフォロワー"
@@ -217,7 +223,6 @@
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"
@@ -248,6 +253,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -268,6 +274,7 @@
 			"name": "Turbocharger, parallel pair",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "Two small turbochargers, each fed by three cylinders, for response from low engine speed.",
 			"ja": {

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
-import type { StagePart } from "../engines";
+import type { PartShape, StagePart } from "../engines";
 import { HIT_RADIUS } from "../lib/balloons";
 import type { EngineSpec } from "../stage/engine";
 import type { Pin } from "../stage/mount";
@@ -17,6 +17,7 @@ export type EngineStageProps = {
 		name: string;
 		qty: number;
 		stage?: StagePart | undefined;
+		shape?: PartShape | undefined;
 		section?: string | undefined;
 	}>;
 	children: ReactNode;
@@ -52,7 +53,7 @@ const PartsPanelOwnState = ({ parts }: { parts: EngineStageProps["parts"] }) => 
 export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) => {
 	const m = useMessages();
 	const pins = parts.flatMap((p): Array<Pin> =>
-		p.stage === undefined ? [] : [{ item: p.item, name: p.name, stage: p.stage }],
+		p.stage === undefined ? [] : [{ item: p.item, name: p.name, stage: p.stage, shape: p.shape }],
 	);
 	const drawn = new Set(parts.flatMap((p) => (p.section === undefined ? [] : [p.item])));
 	const anchor = (stage: StagePart) =>
