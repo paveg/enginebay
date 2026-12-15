@@ -50,6 +50,8 @@ export const STAGE_PARTS = [
 	"camdrive",
 ] as const;
 
+export const PART_SHAPES = ["intercooler", "coil", "distributor", "injector", "throttle"] as const;
+
 export const PART_ROLES = [
 	"case",
 	"head",
@@ -74,6 +76,7 @@ export const partSchema = strictObject({
 	qty: count,
 	section: optional(picklist(SECTION_SPOTS)),
 	stage: optional(picklist(STAGE_PARTS)),
+	shape: optional(picklist(PART_SHAPES)),
 	note: optional(pipe(string(), nonEmpty(), maxLength(110))),
 	ja: strictObject({
 		name: pipe(string(), nonEmpty()),
@@ -157,6 +160,10 @@ export const engineSchema = pipe(
 		"a part's ja.note translates its note: give one exactly when the part has a note",
 	),
 	check(
+		(e) => e.parts.every((p) => p.shape === undefined || p.stage !== undefined),
+		"a part's shape is drawn in its stage group: give a part with a shape a stage",
+	),
+	check(
 		(e) => e.parts.every((p) => p.section !== "cam" || p.stage === "camshaft"),
 		"the section's cam turns: point the cam spot at the camshaft (stage camshaft), not its cover or housing",
 	),
@@ -218,4 +225,5 @@ export type SectionSpot = (typeof SECTION_SPOTS)[number];
 export type PistonSpot = (typeof PISTON_SPOTS)[number];
 export type RotorSpot = (typeof ROTOR_SPOTS)[number];
 export type StagePart = (typeof STAGE_PARTS)[number];
+export type PartShape = (typeof PART_SHAPES)[number];
 export type PartRole = (typeof PART_ROLES)[number];

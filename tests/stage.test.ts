@@ -3,13 +3,14 @@ import type { Object3D } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { STAGE_PARTS } from "../src/engines/schema";
+import type { PartShape } from "../src/engines/schema";
 import type { Engine } from "../src/engines";
 import { bankPose, pistonFrame } from "../src/cycle/pose";
 import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
 import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
 import { TURBOS, buildEngine } from "../src/stage/engine";
 import { turbo } from "../src/stage/parts/inline";
-import { meshesOf } from "../src/stage/kit";
+import { meshesOf, shapeOf } from "../src/stage/kit";
 import { caseBox } from "../src/stage/parts/case";
 import { paperTheme } from "../src/stage/theme";
 
@@ -137,6 +138,41 @@ const outsideCase = (p: Vector3, box: ReturnType<typeof caseBox>, bank: number) 
 	return !inBox && !onFace;
 };
 
+const engine = (slug: string): Engine => {
+	const found = engines.find((e) => e.slug === slug);
+	if (found === undefined) {
+		throw new Error(`no engine ${slug}`);
+	}
+	return found;
+};
+
+const NAMED: ReadonlyArray<readonly [PartShape, RegExp]> = [
+	["intercooler", /intercooler/i],
+	["coil", /\bcoil/i],
+	["distributor", /distributor/i],
+	["injector", /injector/i],
+	["throttle", /throttle/i],
+];
+
+const unshaped = (e: Engine) =>
+	e.parts.flatMap((p) =>
+		p.stage !== undefined && p.shape === undefined && NAMED.some(([, name]) => name.test(p.name))
+			? [`${e.slug} #${p.item} ${p.name}`]
+			: [],
+	);
+
+const undrawn = (e: Engine) => {
+	const model = buildEngine(e, surface);
+	return e.parts.flatMap((p) =>
+		p.shape === undefined ||
+		model.parts.some(
+			(g) => g.name === p.stage && meshesOf(g.group).some((m) => shapeOf(m) === p.shape),
+		)
+			? []
+			: [`${e.slug} #${p.item} ${p.shape}`],
+	);
+};
+
 const reach = (o: Object3D, axis: Vector3) => {
 	let lo = Number.POSITIVE_INFINITY;
 	let hi = Number.NEGATIVE_INFINITY;
@@ -182,8 +218,49 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G1 points every part's stage at a group the engine's own 3D model builds", () =>
 		expect(engines.flatMap((e) => unbuilt(e, built(e)))).toEqual([]));
 
-	it("G2 gives every part of every engine a 3D group", () =>
-		expect(engines.flatMap((e) => e.parts.filter((p) => p.stage === undefined))).toEqual([]));
+	it("G2 gives a shape to every part named after one, unless the part is left out of 3D", () =>
+		expect(engines.flatMap(unshaped)).toEqual([]));
+
+	it("G2 calibration: catches an intercooler row with no shape", () =>
+		expect(
+			unshaped({
+				...engine("2jz-gte"),
+				parts: [
+					{
+						item: 99,
+						name: "Intercooler",
+						role: "intake",
+						stage: "intake",
+						qty: 1,
+						ja: { name: "x" },
+					},
+				],
+			}),
+		).toEqual(["2jz-gte #99 Intercooler"]));
+
+	it("G17 draws every part's shape inside its own 3D group", () =>
+		expect(engines.flatMap((e) => undrawn(e))).toEqual([]));
+
+	it("G17 calibration: catches a shape its group does not draw", () => {
+		const base = engine("1fz-fe");
+		expect(
+			undrawn({
+				...base,
+				parts: [
+					...base.parts,
+					{
+						item: 99,
+						name: "Intercooler",
+						role: "intake",
+						stage: "exhaust",
+						shape: "intercooler",
+						qty: 1,
+						ja: { name: "x" },
+					},
+				],
+			}),
+		).toEqual(["1fz-fe #99 intercooler"]);
+	});
 
 	it("G3 lists as stage groups exactly the groups the 3D models build", () =>
 		expect(new Set(engines.flatMap((e) => [...built(e)]))).toEqual(new Set(STAGE_PARTS)));

@@ -4,8 +4,9 @@ import { crankTurn } from "../../lib/cylinders";
 import { housing, rotorPhases } from "../../lib/rotary";
 import type { Point } from "../../lib/rotary";
 import { ALONG_X, bake, extrude, hole, lathe, merged, mesh, toYZ, tube } from "../kit";
-import { MM, part } from "../rig";
-import type { Built, Part } from "../rig";
+import { MM, part, showsOf } from "../rig";
+import type { Built, Part, ShapedPart } from "../rig";
+import { injector, intercoolerCore, shapedMesh, throttleBody } from "./fittings";
 import type { Role } from "../theme";
 import type { Material } from "three";
 import { turbo } from "./inline";
@@ -17,6 +18,7 @@ export type RotarySpec = {
 	eccentricityMm: number;
 	rotorWidthMm: number;
 	induction: "natural" | "turbo";
+	parts?: ReadonlyArray<ShapedPart> | undefined;
 };
 
 const WALL = 1.3;
@@ -73,6 +75,7 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 	const plateX = (i: number) => start + PLATE / 2 + i * (w + PLATE);
 	const rotorX = (i: number) => plateX(i) + PLATE / 2 + w / 2;
 	const outer = outerOf(r, e);
+	const shows = showsOf(spec.parts);
 	const parts: Array<Part> = [];
 
 	const plateShape = () => {
@@ -206,6 +209,38 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 		bake(new RoundedBoxGeometry(length + 0.4, 0.42, 0.9, 5, 0.16), [0, top + 0.35, 0.25]),
 	);
 	merged(runners, surface.cast, intake.group);
+	const plenumEnd = length / 2 + 0.2;
+	shapedMesh(
+		"throttle",
+		throttleBody([plenumEnd + 0.15, top + 0.35, 0.25], 0.2),
+		surface.cast,
+		intake.group,
+	);
+	const fed = shows.get("injector");
+	if (fed?.stage === "intake") {
+		const each = Math.max(1, Math.round(fed.qty / n));
+		shapedMesh(
+			"injector",
+			Array.from({ length: n * each }, (_, k) => {
+				const i = Math.floor(k / each);
+				const up = (k % each) * 0.32;
+				return injector(
+					[rotorX(i) + 0.15, (r - e) * 0.3 + up + r * 0.55, (r - e) * WALL + 0.2],
+					[Math.PI / 2 - 0.4, 0, 0],
+				);
+			}),
+			surface.steel,
+			intake.group,
+		);
+	}
+	if (shows.get("intercooler")?.stage === "intake") {
+		shapedMesh(
+			"intercooler",
+			intercoolerCore({ centre: [0, top + 0.78, 0.25], size: [length * 0.8, 0.2, 0.85] }),
+			surface.paint,
+			intake.group,
+		);
+	}
 	parts.push(intake);
 
 	const exhaust = part("exhaust", [0, -0.4, -2.2]);

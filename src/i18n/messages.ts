@@ -141,7 +141,7 @@ const en = {
 		rotaryFigure: (radius: number, eccentricity: number): string =>
 			`Section through one rotor housing, rotor radius ${formatMm(radius)} mm and eccentricity ${formatMm(eccentricity)} mm, turning through intake, compression, power and exhaust`,
 	},
-	partsTable: { item: "Item", part: "Part", qty: "Qty" },
+	partsTable: { item: "Item", part: "Part", qty: "Qty", unseen: "Not drawn in 3D" },
 	stage: {
 		chapters: [
 			{ step: "1 / 3 · Assembled", line: "Every part in place.", moving: " Turning over." },
@@ -336,7 +336,7 @@ const ja: Messages = {
 		rotaryFigure: (radius, eccentricity) =>
 			`ローターハウジング1室の断面図。ローター半径 ${formatMm(radius)} mm、偏心量 ${formatMm(eccentricity)} mm。吸気・圧縮・膨張・排気の行程を繰り返す`,
 	},
-	partsTable: { item: "番号", part: "部品", qty: "数量" },
+	partsTable: { item: "番号", part: "部品", qty: "数量", unseen: "3D では省略" },
 	stage: {
 		chapters: [
 			{

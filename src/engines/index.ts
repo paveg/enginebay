@@ -41,6 +41,7 @@ export const neighbours = <T extends { slug: string }>(
 export type {
 	Engine,
 	Part,
+	PartShape,
 	PistonEngine,
 	PistonSpot,
 	RotaryEngine,

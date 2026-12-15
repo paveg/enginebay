@@ -54,6 +54,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -64,6 +65,7 @@
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー（空冷式）"
@@ -74,6 +76,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -84,6 +87,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 3,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -212,7 +216,6 @@
 			"item": 17,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"

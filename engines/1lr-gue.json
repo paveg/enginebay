@@ -45,6 +45,7 @@
 			"name": "Individual throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 10,
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
@@ -57,6 +58,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 10,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -207,7 +209,6 @@
 			"item": 17,
 			"name": "Oil tank",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルタンク"

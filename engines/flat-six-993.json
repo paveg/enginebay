@@ -57,6 +57,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -67,6 +68,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -77,6 +79,7 @@
 			"name": "Distributor, primary and secondary",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "distributor",
 			"qty": 2,
 			"note": "Twin-plug ignition: two plugs per cylinder shorten the flame path across the 100 mm bore.",
 			"ja": {
@@ -217,7 +220,6 @@
 			"item": 18,
 			"name": "Oil pump, pressure and scavenge",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ（圧送・スカベンジ）"
@@ -227,7 +229,6 @@
 			"item": 19,
 			"name": "Oil tank, dry sump",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルタンク（ドライサンプ）"
@@ -237,7 +238,6 @@
 			"item": 20,
 			"name": "Oil cooler",
 			"role": "oil",
-			"stage": "case",
 			"qty": 1,
 			"ja": {
 				"name": "オイルクーラー"

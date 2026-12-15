@@ -57,6 +57,9 @@ export const PartsList = ({ parts, notes = true }: PartsListProps) => {
 						<td className={styles.num}>{pad(p.item)}</td>
 						<td>
 							{p.name}
+							{p.stage === undefined ? (
+								<span className={styles.unseen}>{m.partsTable.unseen}</span>
+							) : null}
 							{p.note === undefined || !notes ? null : (
 								<span className={styles.note}>{bindUnits(p.note)}</span>
 							)}

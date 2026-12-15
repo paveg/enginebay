@@ -17,6 +17,7 @@ import {
 } from "../kit";
 import { MM, deckShift, part, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
+import { coil, distributor, everyNth, injector, shapedMesh } from "./fittings";
 
 const FINS = 20;
 
@@ -108,7 +109,9 @@ export const cylinders = (b: Build): Built => {
 
 	const parts: Array<Part> = [];
 	const moves: Array<(deg: number) => void> = [];
-	for (const c of places) {
+	const coils = b.shows.get("coil");
+	const coiled = everyNth(places.length, coils?.qty ?? 1);
+	for (const [i, c] of places.entries()) {
 		const s = c.bank;
 		const x = xOf(c);
 		const barrel = part("barrel", [0, 0, s * 3.0], s);
@@ -170,6 +173,30 @@ export const cylinders = (b: Build): Built => {
 			mesh(plugBody, surface.ceramic, plug, [0, 0.1, 0]);
 			mesh(plugTip, surface.steel, plug, [0, 0.4, 0]);
 			head.group.add(plug);
+		}
+		if (coils?.stage === "head" && !air && coiled(i)) {
+			shapedMesh(
+				"coil",
+				coil([x, 0, s * (at(2.46) + 0.45)], [(s * Math.PI) / 2, 0, 0]),
+				surface.paint,
+				head.group,
+			);
+		}
+		if (b.shows.get("injector")?.stage === "head") {
+			shapedMesh(
+				"injector",
+				[injector([x, 0.45, s * at(2.5)], [s * (Math.PI / 2 - 0.87), 0, 0])],
+				surface.steel,
+				head.group,
+			);
+		}
+		if (b.shows.get("distributor")?.stage === "head" && i === 0) {
+			shapedMesh(
+				"distributor",
+				[0, 0.4].flatMap((dz) => distributor([x - 0.75, 0.55, s * (at(2.2) - dz)])),
+				surface.paint,
+				head.group,
+			);
 		}
 
 		const pistonPart = part("piston", [0, 0, s * 1.9], s);

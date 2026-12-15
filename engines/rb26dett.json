@@ -53,6 +53,7 @@
 			"name": "Individual throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 6,
 			"note": "One butterfly per cylinder for immediate throttle response.",
 			"ja": {
@@ -65,6 +66,7 @@
 			"name": "Intercooler",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー"
@@ -75,6 +77,7 @@
 			"name": "Fuel injector",
 			"role": "fuel",
 			"stage": "intake",
+			"shape": "injector",
 			"qty": 6,
 			"ja": {
 				"name": "燃料インジェクター"
@@ -85,6 +88,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 6,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -223,7 +227,6 @@
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"

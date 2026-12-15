@@ -49,6 +49,7 @@
 			"name": "Throttle body",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "throttle",
 			"qty": 1,
 			"ja": {
 				"name": "スロットルボディ"
@@ -59,6 +60,7 @@
 			"name": "Intercooler, air to air",
 			"role": "intake",
 			"stage": "intake",
+			"shape": "intercooler",
 			"qty": 1,
 			"ja": {
 				"name": "インタークーラー（空冷式）"
@@ -69,6 +71,7 @@
 			"name": "Fuel injector, piezo direct",
 			"role": "fuel",
 			"stage": "head",
+			"shape": "injector",
 			"qty": 6,
 			"note": "Piezo injectors in the chamber open fast enough for several injections per stroke.",
 			"ja": {
@@ -81,6 +84,7 @@
 			"name": "Ignition coil",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "coil",
 			"qty": 6,
 			"ja": {
 				"name": "イグニッションコイル"
@@ -217,7 +221,6 @@
 			"item": 18,
 			"name": "Oil pump",
 			"role": "oil",
-			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルポンプ"

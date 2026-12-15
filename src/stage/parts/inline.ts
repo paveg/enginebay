@@ -1,6 +1,7 @@
 import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, lathe, merged, tube } from "../kit";
+import { injector, intercoolerCore, pipe, shapedMesh, throttleBody } from "./fittings";
 import { deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
 
@@ -43,12 +44,39 @@ export const sideIntake = (b: Build): Built => {
 			bake(new TorusGeometry(0.125, 0.02, 8, 28), [x, 0.8, at(2.21)], ALONG_Z),
 		);
 	}
-	runners.push(
-		along(lo, hi, 0.34, 1.85, at(1.45)),
-		bake(new CylinderGeometry(0.24, 0.24, 0.3, 40), [lo - 0.1, 1.85, at(1.45)], ALONG_X),
-		bake(new TorusGeometry(0.24, 0.03, 8, 40), [lo - 0.25, 1.85, at(1.45)], [0, Math.PI / 2, 0]),
-	);
+	runners.push(along(lo, hi, 0.34, 1.85, at(1.45)));
 	merged(runners, surface.cast, p.group);
+	shapedMesh(
+		"throttle",
+		[
+			...throttleBody([lo - 0.1, 1.85, at(1.45)], 0.24),
+			bake(new TorusGeometry(0.24, 0.03, 8, 40), [lo - 0.25, 1.85, at(1.45)], [0, Math.PI / 2, 0]),
+		],
+		surface.cast,
+		p.group,
+	);
+	if (b.shows.get("injector")?.stage === "intake") {
+		shapedMesh(
+			"injector",
+			xs.map((x) => injector([x + 0.16, 1.0, at(2.3)], [Math.PI / 2 - 0.35, 0, 0])),
+			surface.steel,
+			p.group,
+		);
+	}
+	if (b.shows.get("intercooler")?.stage === "intake") {
+		const core = lo - 1.05;
+		shapedMesh(
+			"intercooler",
+			intercoolerCore({ centre: [core, 1.85, at(1.25)], size: [0.26, 1.3, 1.6] }),
+			surface.paint,
+			p.group,
+		);
+		merged(
+			[pipe([core + 0.1, 1.85, at(1.45)], [lo - 0.3, 1.85, at(1.45)], 0.2)],
+			surface.pipe,
+			p.group,
+		);
+	}
 	merged(
 		[
 			bake(

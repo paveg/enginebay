@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { ALONG_X, ALONG_Z, bake, faint, hex, lathe, merged, mesh } from "../kit";
 import { BANKS, alongShift, banksOf, deckShift, part, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
+import { injector, intercoolerCore, shapedMesh } from "./fittings";
 import { driveX } from "./valvetrain";
 
 const COVER_RIBS = 12;
@@ -61,6 +62,7 @@ export const intake = (b: Build): Built => {
 	const air = b.cooling === "air";
 	const runners = [];
 	const rails = [];
+	const injectors = [];
 	const box = [];
 	for (const c of places) {
 		const s = c.bank;
@@ -75,13 +77,7 @@ export const intake = (b: Build): Built => {
 			bake(new TubeGeometry(path, 32, 0.13, 20)),
 			bake(new TorusGeometry(0.135, 0.02, 8, 28), [x, 0.8, s * at(2.21)], ALONG_Z),
 		);
-		rails.push(
-			bake(
-				new CylinderGeometry(0.035, 0.045, 0.22, 12),
-				[x + 0.16, 1.22, s * at(2.2)],
-				[s * 0.35, 0, 0],
-			),
-		);
+		injectors.push(injector([x + 0.16, 1.22, s * at(2.2)], [s * 0.35, 0, 0]));
 	}
 	const log = ax(1.75);
 	for (const s of air ? BANKS : []) {
@@ -129,7 +125,7 @@ export const intake = (b: Build): Built => {
 			bake(new RoundedBoxGeometry(0.05, 0.05, 1.05, 1, 0.02), [ax(-1.35 + i * 0.45), 2.26, 0]),
 		);
 	}
-	runners.push(
+	const throttle = [
 		bake(
 			lathe(
 				[
@@ -146,7 +142,7 @@ export const intake = (b: Build): Built => {
 			[ax(-1.95), 2.06, 0],
 			[0, 0, Math.PI / 2],
 		),
-	);
+	];
 	const duct = new CatmullRomCurve3([
 		new Vector3(ax(-2.3), 2.06, 0),
 		new Vector3(ax(-2.55), 2.1, -0.4),
@@ -167,7 +163,21 @@ export const intake = (b: Build): Built => {
 		);
 	}
 	merged(runners, surface.cast, p.group);
-	merged(rails, surface.steel, p.group);
+	shapedMesh("throttle", throttle, surface.cast, p.group);
+	if (rails.length > 0) {
+		merged(rails, surface.steel, p.group);
+	}
+	if (b.shows.get("injector")?.stage === "intake") {
+		shapedMesh("injector", injectors, surface.steel, p.group);
+	}
 	merged(box, surface.paint, p.group);
+	if (b.shows.get("intercooler")?.stage === "intake") {
+		shapedMesh(
+			"intercooler",
+			intercoolerCore({ centre: [ax(0.5), 2.56, 0], size: [ax(1.5), 0.2, 1.0] }),
+			surface.paint,
+			p.group,
+		);
+	}
 	return { parts: [p], turn: still };
 };

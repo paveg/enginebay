@@ -16,13 +16,14 @@ import { HIT_RADIUS, placeBalloons } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
 import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
 import { buildEngine } from "./engine";
-import { meshesOf } from "./kit";
+import { meshesOf, shapeOf } from "./kit";
 import type { EngineSpec } from "./engine";
+import type { PartShape } from "../engines/schema";
 import type { Part, PartName } from "./rig";
 import { spotlight } from "./spotlight";
 import { paperTheme } from "./theme";
 
-export type Pin = { item: number; name: string; stage: PartName };
+export type Pin = { item: number; name: string; stage: PartName; shape?: PartShape | undefined };
 
 const ORDER: Readonly<Record<PartName, number>> = {
 	case: 0,
@@ -222,7 +223,18 @@ export const mountStage = (
 	const light = (item: number | null) => {
 		const pin = pins.find((p) => p.item === item);
 		for (const p of model.parts) {
-			theme.paint(p.group, pin === undefined ? "plain" : p.name === pin.stage ? "lit" : "dim");
+			const mine = p.name === pin?.stage;
+			theme.paint(
+				p.group,
+				pin === undefined ? "plain" : mine && pin.shape === undefined ? "lit" : "dim",
+			);
+			const only = pin?.shape;
+			for (const m of mine ? meshesOf(p.group) : []) {
+				const shape = shapeOf(m);
+				if (only === undefined ? shape !== undefined : shape === only) {
+					theme.paint(m, only === undefined ? "dim" : "lit");
+				}
+			}
 		}
 		for (const b of balloons) {
 			const lit = b.pin.stage === pin?.stage;

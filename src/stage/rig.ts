@@ -1,6 +1,6 @@
 import { Group, Vector3 } from "three";
 import type { Material } from "three";
-import type { StagePart } from "../engines/schema";
+import type { PartShape, StagePart } from "../engines/schema";
 import type { Bank, Crank, CylinderPlace } from "../lib/cylinders";
 import type { CamDrive } from "../lib/valves";
 import type { Triple } from "./kit";
@@ -19,7 +19,26 @@ export type Build = {
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	surface: Readonly<Record<Role, Material>>;
+	shows: Shows;
 };
+
+export type Shown = { qty: number; stage: StagePart };
+export type Shows = ReadonlyMap<PartShape, Shown>;
+
+export type ShapedPart = {
+	shape?: PartShape | undefined;
+	qty: number;
+	stage?: StagePart | undefined;
+};
+
+export const showsOf = (parts: ReadonlyArray<ShapedPart> = []): Shows =>
+	new Map(
+		parts.flatMap((p): Array<[PartShape, Shown]> =>
+			p.shape === undefined || p.stage === undefined
+				? []
+				: [[p.shape, { qty: p.qty, stage: p.stage }]],
+		),
+	);
 
 export type Built = { parts: ReadonlyArray<Part>; turn: (crankDeg: number) => void };
 
