@@ -101,6 +101,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -120,7 +121,6 @@
 			"item": 8,
 			"name": "Valve adjusting screw",
 			"role": "valvetrain",
-			"stage": "valves",
 			"qty": 16,
 			"note": "Screws, not shims, set the clearance; there are no hydraulic lash adjusters.",
 			"ja": {
@@ -242,7 +242,7 @@
 			"item": 19,
 			"name": "Sump",
 			"role": "oil",
-			"stage": "case",
+			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルパン"
@@ -263,6 +263,7 @@
 			"name": "Turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 1,
 			"ja": {
 				"name": "ターボチャージャー"

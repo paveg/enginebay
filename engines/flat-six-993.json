@@ -13,6 +13,7 @@
 	},
 	"layout": "flat",
 	"cooling": "air",
+	"lubrication": "dry",
 	"cylinders": 6,
 	"valvesPerCylinder": 2,
 	"follower": "rocker",
@@ -92,6 +93,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 12,
 			"ja": {
 				"name": "スパークプラグ"
@@ -133,6 +135,7 @@
 			"name": "Rocker arm, hydraulic adjuster",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 12,
 			"ja": {
 				"name": "ロッカーアーム（油圧アジャスター）"
@@ -248,6 +251,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -268,6 +272,7 @@
 			"name": "Catalytic converter",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "catalyst",
 			"qty": 1,
 			"ja": {
 				"name": "触媒コンバーター"
@@ -278,6 +283,7 @@
 			"name": "Silencer",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "silencer",
 			"qty": 1,
 			"ja": {
 				"name": "サイレンサー"

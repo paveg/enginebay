@@ -65,6 +65,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -215,6 +216,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"

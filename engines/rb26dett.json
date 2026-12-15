@@ -99,6 +99,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -119,6 +120,7 @@
 			"name": "Solid lifter",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 24,
 			"note": "Solid lifters with no hydraulic adjusters: precise at high engine speed, and noisier.",
 			"ja": {
@@ -257,6 +259,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -277,6 +280,7 @@
 			"name": "Turbocharger, ceramic turbine",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "The two turbos work in parallel, not in sequence: both run at all engine speeds.",
 			"ja": {

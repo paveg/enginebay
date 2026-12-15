@@ -98,6 +98,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -246,6 +247,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -266,6 +268,7 @@
 			"name": "Turbocharger, parallel pair",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "Two small turbochargers, each fed by three cylinders, share the work in parallel.",
 			"ja": {

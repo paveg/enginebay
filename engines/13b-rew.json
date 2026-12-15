@@ -73,6 +73,7 @@
 			"name": "Spark plug, leading and trailing",
 			"role": "ignition",
 			"stage": "barrel",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ（リーディング・トレーリング）"
@@ -116,6 +117,7 @@
 			"name": "Stationary gear",
 			"role": "rotor",
 			"stage": "piston",
+			"shape": "gear",
 			"qty": 2,
 			"ja": {
 				"name": "ステーショナリーギヤ"
@@ -177,6 +179,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -197,6 +200,7 @@
 			"name": "Sequential turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 2,
 			"note": "The primary turbo runs alone at low engine speed; the secondary joins above about 4,500 rpm.",
 			"ja": {

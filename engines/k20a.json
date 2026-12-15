@@ -81,6 +81,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -101,6 +102,7 @@
 			"name": "Rocker arm, roller",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 16,
 			"note": "Roller rockers throughout; they switch to high-lift cam lobes at high engine speed.",
 			"ja": {
@@ -241,6 +243,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"

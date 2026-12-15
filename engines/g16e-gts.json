@@ -87,6 +87,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 3,
 			"ja": {
 				"name": "スパークプラグ"
@@ -107,6 +108,7 @@
 			"name": "Roller rocker arm",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 12,
 			"note": "Hydraulic lash adjusters hold the valve clearance.",
 			"ja": {
@@ -258,6 +260,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -278,6 +281,7 @@
 			"name": "Turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 1,
 			"ja": {
 				"name": "ターボチャージャー"

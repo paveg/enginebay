@@ -80,6 +80,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 4,
 			"ja": {
 				"name": "スパークプラグ"
@@ -226,7 +227,7 @@
 			"item": 19,
 			"name": "Sump",
 			"role": "oil",
-			"stage": "case",
+			"stage": "sump",
 			"qty": 1,
 			"ja": {
 				"name": "オイルパン"
@@ -237,6 +238,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"

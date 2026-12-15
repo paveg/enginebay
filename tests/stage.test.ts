@@ -152,6 +152,13 @@ const NAMED: ReadonlyArray<readonly [PartShape, RegExp]> = [
 	["distributor", /distributor/i],
 	["injector", /injector/i],
 	["throttle", /throttle/i],
+	["plug", /spark plug/i],
+	["flywheel", /flywheel/i],
+	["turbo", /turbo/i],
+	["follower", /rocker|tappet|follower|lifter/i],
+	["gear", /stationary gear/i],
+	["catalyst", /catalytic/i],
+	["silencer", /silencer/i],
 ];
 
 const unshaped = (e: Engine) =>
@@ -171,6 +178,29 @@ const undrawn = (e: Engine) => {
 			? []
 			: [`${e.slug} #${p.item} ${p.shape}`],
 	);
+};
+
+const litBy = (model: ReturnType<typeof buildEngine>, p: Engine["parts"][number]) =>
+	model.parts
+		.filter((g) => g.name === p.stage)
+		.flatMap((g) => meshesOf(g.group))
+		.filter((m) => shapeOf(m) === p.shape);
+
+const twins = (e: Engine, model = modelOf(e)) => {
+	const seen = new Map<string, number>();
+	return e.parts.flatMap((p) => {
+		const lit = litBy(model, p);
+		if (lit.length === 0) {
+			return [];
+		}
+		const key = lit.map((m) => m.id).join(",");
+		const first = seen.get(key);
+		if (first === undefined) {
+			seen.set(key, p.item);
+			return [];
+		}
+		return [`${e.slug} #${first} = #${p.item} ${p.name}`];
+	});
 };
 
 const reach = (o: Object3D, axis: Vector3) => {
@@ -240,6 +270,18 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 
 	it("G17 draws every part's shape inside its own 3D group", () =>
 		expect(engines.flatMap((e) => undrawn(e))).toEqual([]));
+
+	it("G18 lights a different set of meshes for every row of an engine", () =>
+		expect(engines.flatMap((e) => twins(e))).toEqual([]));
+
+	it("G18 calibration: catches a flywheel row that lights the whole crankshaft", () => {
+		const base = engine("1fz-fe");
+		const plain = {
+			...base,
+			parts: base.parts.map(({ shape, ...p }) => (shape === "flywheel" ? p : { ...p, shape })),
+		};
+		expect(twins(plain, buildEngine(plain, surface))).toEqual(["1fz-fe #13 = #18 Flywheel"]);
+	});
 
 	it("G17 calibration: catches a shape its group does not draw", () => {
 		const base = engine("1fz-fe");

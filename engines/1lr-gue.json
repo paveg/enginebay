@@ -69,6 +69,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 10,
 			"ja": {
 				"name": "スパークプラグ"
@@ -110,6 +111,7 @@
 			"name": "Rocker arm, diamond-like coated",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 40,
 			"ja": {
 				"name": "ロッカーアーム（DLCコーティング）"

@@ -79,6 +79,7 @@
 			"name": "Spark plug",
 			"role": "ignition",
 			"stage": "head",
+			"shape": "plug",
 			"qty": 6,
 			"ja": {
 				"name": "スパークプラグ"
@@ -99,6 +100,7 @@
 			"name": "Roller finger follower",
 			"role": "valvetrain",
 			"stage": "valves",
+			"shape": "follower",
 			"qty": 24,
 			"ja": {
 				"name": "ローラーフィンガーフォロワー"
@@ -237,6 +239,7 @@
 			"name": "Flywheel",
 			"role": "drive",
 			"stage": "crank",
+			"shape": "flywheel",
 			"qty": 1,
 			"ja": {
 				"name": "フライホイール"
@@ -257,6 +260,7 @@
 			"name": "Twin-scroll turbocharger",
 			"role": "exhaust",
 			"stage": "exhaust",
+			"shape": "turbo",
 			"qty": 1,
 			"ja": {
 				"name": "ツインスクロールターボチャージャー"

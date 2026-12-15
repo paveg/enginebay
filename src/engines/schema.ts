@@ -50,7 +50,20 @@ export const STAGE_PARTS = [
 	"camdrive",
 ] as const;
 
-export const PART_SHAPES = ["intercooler", "coil", "distributor", "injector", "throttle"] as const;
+export const PART_SHAPES = [
+	"intercooler",
+	"coil",
+	"distributor",
+	"injector",
+	"throttle",
+	"plug",
+	"flywheel",
+	"turbo",
+	"follower",
+	"gear",
+	"catalyst",
+	"silencer",
+] as const;
 
 export const PART_ROLES = [
 	"case",

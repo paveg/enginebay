@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { crankTurn } from "../../lib/cylinders";
 import { housing, rotorPhases } from "../../lib/rotary";
 import type { Point } from "../../lib/rotary";
-import { ALONG_X, bake, extrude, hole, lathe, merged, mesh, toYZ, tube } from "../kit";
+import { ALONG_X, bake, extrude, hole, lathe, merged, mesh, shaped, toYZ, tube } from "../kit";
 import { MM, part, showsOf } from "../rig";
 import type { Built, Part, ShapedPart } from "../rig";
 import { injector, intercoolerCore, shapedMesh, throttleBody } from "./fittings";
@@ -111,7 +111,8 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 			curve(housing({ radiusMm: r, eccentricityMm: e }, POINTS).toReversed(), new Path()),
 		);
 		merged([bake(toYZ(extrude(s, w, 0.015)), [rotorX(i), 0, 0])], surface.cast, shell.group);
-		merged(
+		shapedMesh(
+			"plug",
 			[0.32, -0.32].map((dx) =>
 				bake(
 					new CylinderGeometry(0.06, 0.08, 0.2, 20),
@@ -128,12 +129,18 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 		const rotor = new Group();
 		rotor.position.x = rotorX(i);
 		mesh(toYZ(extrude(rotorShape(r), w * 0.94, 0.012)), surface.machined, rotor);
-		mesh(
-			toYZ(
-				extrude(curve(housing({ radiusMm: r * 0.4, eccentricityMm: 0 }, 60), new Shape()), w * 0.5),
+		shaped(
+			"gear",
+			mesh(
+				toYZ(
+					extrude(
+						curve(housing({ radiusMm: r * 0.4, eccentricityMm: 0 }, 60), new Shape()),
+						w * 0.5,
+					),
+				),
+				surface.steel,
+				rotor,
 			),
-			surface.steel,
-			rotor,
 		);
 		rotorPart.group.add(rotor);
 		parts.push(rotorPart);
@@ -180,8 +187,13 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 				[front, 0, 0],
 				ALONG_X,
 			),
-			bake(new CylinderGeometry(0.8, 0.8, 0.1, 72), [-length / 2 - 0.25, 0, 0], ALONG_X),
 		],
+		surface.paint,
+		shaft,
+	);
+	shapedMesh(
+		"flywheel",
+		[bake(new CylinderGeometry(0.8, 0.8, 0.1, 72), [-length / 2 - 0.25, 0, 0], ALONG_X)],
 		surface.paint,
 		shaft,
 	);
@@ -271,9 +283,7 @@ export const buildRotary = (spec: RotarySpec, surface: Readonly<Record<Role, Mat
 		),
 	);
 	merged(pipes, surface.pipe, exhaust.group);
-	if (housings.length > 0) {
-		merged(housings, surface.cast, exhaust.group);
-	}
+	shapedMesh("turbo", housings, surface.cast, exhaust.group);
 	parts.push(exhaust);
 
 	const sump = part("sump", [0, -3.4, 0]);

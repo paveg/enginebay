@@ -3,7 +3,7 @@ import type { Material } from "three";
 import { cylinderPlaces } from "../lib/cylinders";
 import type { Numbering } from "../lib/cylinders";
 import type { CamDrive } from "../lib/valves";
-import { crankcase } from "./parts/case";
+import { crankcase, flatSump } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
 import { cylinders } from "./parts/cylinders";
@@ -74,7 +74,8 @@ const flat = (spec: PistonSpec): ReadonlyArray<Builder> => {
 	const out =
 		spec.induction === "turbo" ? turbocharged(pipes, TURBOS[spec.turbo ?? "single"]) : pipes;
 	const around = spec.cooling === "air" ? cooling : accessories;
-	return [crankcase, crankshaft, cylinders, camHousings, valvetrain, intake, out, around];
+	const sump = spec.lubrication === "wet" ? [flatSump] : [];
+	return [crankcase, ...sump, crankshaft, cylinders, camHousings, valvetrain, intake, out, around];
 };
 
 const inline = (spec: PistonSpec): ReadonlyArray<Builder> => [

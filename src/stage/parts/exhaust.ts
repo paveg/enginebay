@@ -1,9 +1,10 @@
 import { CylinderGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { ALONG_Z, bake, lathe, merged, mesh, tube } from "../kit";
+import { ALONG_Z, bake, lathe, merged, mesh, shaped, tube } from "../kit";
 import { BANKS, alongShift, deckShift, part, still, xOf } from "../rig";
 import { turbo } from "./inline";
 import type { Build, Built } from "../rig";
+import { shapedMesh } from "./fittings";
 
 export const exhaust = (b: Build): Built => {
 	const { places, surface } = b;
@@ -28,6 +29,7 @@ export const exhaust = (b: Build): Built => {
 	}
 	const len = ax(3.8);
 	const tail = len / 2 + 0.2;
+	const silencer = [];
 	for (const s of BANKS) {
 		pipes.push(
 			bake(
@@ -62,28 +64,39 @@ export const exhaust = (b: Build): Built => {
 				0.13,
 				12,
 			),
+		);
+		silencer.push(
 			bake(new RoundedBoxGeometry(0.72, 0.6, 1.15, 5, 0.2), [tail + 0.95, -1.36, s * 1.55]),
 		);
 	}
-	pipes.push(bake(new RoundedBoxGeometry(0.62, 0.5, 1.5, 5, 0.2), [tail + 0.45, -1.42, 0]));
 	merged(pipes, surface.pipe, p.group);
+	shapedMesh(
+		"catalyst",
+		[bake(new RoundedBoxGeometry(0.62, 0.5, 1.5, 5, 0.2), [tail + 0.45, -1.42, 0])],
+		surface.pipe,
+		p.group,
+	);
+	shapedMesh("silencer", silencer, surface.pipe, p.group);
 	for (const s of BANKS) {
-		mesh(
-			lathe(
-				[
-					[0.1, -0.3],
-					[0.1, 0.3],
-					[0.11, 0.31],
-					[0.11, 0.33],
-					[0.085, 0.33],
-					[0.085, -0.3],
-				],
-				32,
+		shaped(
+			"silencer",
+			mesh(
+				lathe(
+					[
+						[0.1, -0.3],
+						[0.1, 0.3],
+						[0.11, 0.31],
+						[0.11, 0.33],
+						[0.085, 0.33],
+						[0.085, -0.3],
+					],
+					32,
+				),
+				surface.steel,
+				p.group,
+				[tail + 1.45, -1.48, s * 1.55],
+				[0, 0, -Math.PI / 2],
 			),
-			surface.steel,
-			p.group,
-			[tail + 1.45, -1.48, s * 1.55],
-			[0, 0, -Math.PI / 2],
 		);
 	}
 	return { parts: [p], turn: still };
@@ -175,7 +188,8 @@ export const turbocharged =
 		const { mid } = centreOf(b);
 		const zs = turbos === 1 ? [0] : [-0.55, 0.55];
 		for (const p of built.parts.filter((x) => x.name === "exhaust")) {
-			merged(
+			shapedMesh(
+				"turbo",
 				zs.flatMap((z) => turbo(mid - 0.3, -1.9, z)),
 				b.surface.cast,
 				p.group,

@@ -13,6 +13,7 @@ import {
 	merged,
 	mesh,
 	ring,
+	shaped,
 	toYZ,
 } from "../kit";
 import { MM, deckShift, part, xOf } from "../rig";
@@ -169,9 +170,9 @@ export const cylinders = (b: Build): Built => {
 			const plug = new Group();
 			plug.position.set(x + (air ? 0.28 : 0), up * 0.28, s * at(2.46));
 			plug.rotation.x = s * (Math.PI / 2 - up * 0.45);
-			mesh(plugHex, surface.steel, plug, [0, 0.05, 0]);
-			mesh(plugBody, surface.ceramic, plug, [0, 0.1, 0]);
-			mesh(plugTip, surface.steel, plug, [0, 0.4, 0]);
+			shaped("plug", mesh(plugHex, surface.steel, plug, [0, 0.05, 0]));
+			shaped("plug", mesh(plugBody, surface.ceramic, plug, [0, 0.1, 0]));
+			shaped("plug", mesh(plugTip, surface.steel, plug, [0, 0.4, 0]));
 			head.group.add(plug);
 		}
 		if (coils?.stage === "head" && !air && coiled(i)) {

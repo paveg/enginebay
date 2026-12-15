@@ -143,3 +143,14 @@ export const crankcase = (b: Build): Built => {
 	});
 	return { parts, turn: still };
 };
+
+export const flatSump = (b: Build): Built => {
+	const { half, bottom } = caseBox(b);
+	const p = part("sump", [0, -3.4, 0]);
+	merged(
+		[bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.24, 1.2, 4, 0.08), [0, bottom - 0.1, 0])],
+		b.surface.cast,
+		p.group,
+	);
+	return { parts: [p], turn: still };
+};

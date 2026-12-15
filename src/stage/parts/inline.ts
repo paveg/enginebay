@@ -159,7 +159,7 @@ export const turboExhaust =
 			]),
 		);
 		merged(pipes, surface.pipe, p.group);
-		merged(housings, surface.cast, p.group);
+		shapedMesh("turbo", housings, surface.cast, p.group);
 		return { parts: [p], turn: still };
 	};
 
