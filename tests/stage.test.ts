@@ -137,6 +137,39 @@ const outsideCase = (p: Vector3, box: ReturnType<typeof caseBox>, bank: number) 
 	return !inBox && !onFace;
 };
 
+const reach = (o: Object3D, axis: Vector3) => {
+	let lo = Number.POSITIVE_INFINITY;
+	let hi = Number.NEGATIVE_INFINITY;
+	for (const m of meshesOf(o)) {
+		const pos = m.geometry.getAttribute("position");
+		for (let i = 0; i < pos.count; i++) {
+			const d = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).dot(axis);
+			lo = Math.min(lo, d);
+			hi = Math.max(hi, d);
+		}
+	}
+	return { lo, hi };
+};
+
+const buriedCamshafts = (engine: Engine, model = buildEngine(engine, surface)) => {
+	for (const p of model.parts) {
+		p.group.position.add(p.explode);
+	}
+	model.root.updateMatrixWorld(true);
+	return model.parts.flatMap((shaft) => {
+		const of = (name: string) => model.parts.find((p) => p.name === name && p.bank === shaft.bank);
+		const head = of("head");
+		const cover = of("cam");
+		if (shaft.name !== "camshaft" || head === undefined || cover === undefined) {
+			return [];
+		}
+		const axis = head.explode.clone().transformDirection(model.root.matrixWorld);
+		return reach(shaft.group, axis).hi < reach(cover.group, axis).lo
+			? []
+			: [`${engine.slug} bank ${shaft.bank}`];
+	});
+};
+
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G11 stands every engine the right way up: no cylinder sits below the crank", () =>
 		expect(engines.flatMap(lowBarrels)).toEqual([]));
@@ -333,6 +366,20 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			};
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
+	});
+
+	it("G16 lifts every cam cover clear of its camshafts in the exploded view", () =>
+		expect(engines.flatMap((e) => buriedCamshafts(e))).toEqual([]));
+
+	it("G16 calibration: catches a cam cover left over its camshafts", () => {
+		const engine = engines.find((e) => e.layout === "inline");
+		const model = engine === undefined ? undefined : buildEngine(engine, surface);
+		for (const p of model?.parts ?? []) {
+			if (p.name === "cam") {
+				p.explode.set(0, 0, 0);
+			}
+		}
+		expect(engine === undefined ? [] : buriedCamshafts(engine, model)).not.toEqual([]);
 	});
 
 	it("G14 keeps every connecting rod inside its crankcase through a full turn", () => {
