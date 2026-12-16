@@ -14,6 +14,7 @@ import { buildRotary } from "./parts/rotary";
 import type { RotarySpec } from "./parts/rotary";
 import { valvetrain } from "./parts/valvetrain";
 import { drySump, vHeaders, valleyIntake, wetSump } from "./parts/vee";
+import { separate } from "./pieces";
 import { showsOf } from "./rig";
 import type { Build, Built, Part, PartName, ShapedPart } from "./rig";
 import type { Role } from "./theme";
@@ -172,7 +173,15 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 	return assemble(built, root);
 };
 
-export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model =>
-	spec.layout === "rotary"
-		? assemble([buildRotary(spec, surface)], new Group())
-		: buildPiston(spec, surface);
+export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model => {
+	const model =
+		spec.layout === "rotary"
+			? assemble([buildRotary(spec, surface)], new Group())
+			: buildPiston(spec, surface);
+	model.turn(0);
+	model.root.updateMatrixWorld(true);
+	for (const p of model.parts) {
+		separate(p);
+	}
+	return model;
+};

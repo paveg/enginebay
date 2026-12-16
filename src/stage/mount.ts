@@ -16,7 +16,8 @@ import { HIT_RADIUS, placeBalloons } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
 import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
 import { buildEngine } from "./engine";
-import { meshesOf, shapeOf } from "./kit";
+import { meshesOf } from "./kit";
+import { anchorOf, lift, litBy } from "./pieces";
 import type { EngineSpec } from "./engine";
 import type { PartShape } from "../engines/schema";
 import type { Part, PartName } from "./rig";
@@ -74,8 +75,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 type Balloon = {
 	pin: Pin;
-	part: Part;
-	centre: Vector3;
 	g: SVGGElement;
 	line: SVGLineElement;
 	dot: SVGCircleElement;
@@ -87,15 +86,14 @@ type Balloon = {
 
 const balloonsOf = (host: HTMLElement, pins: ReadonlyArray<Pin>, parts: ReadonlyArray<Part>) =>
 	pins.flatMap((pin): Array<Balloon> => {
-		const part = parts.find((p) => p.name === pin.stage);
 		const g = host.querySelector<SVGGElement>(`[data-balloon="${pin.item}"]`);
 		const line = g?.querySelector("line");
 		const [dot, circle, hit] = g?.querySelectorAll("circle") ?? [];
 		const text = g?.querySelector("text");
-		if (part === undefined || g === null || !line || !dot || !circle || !hit || !text) {
+		if (litBy(parts, pin).length === 0 || g === null || !line || !dot || !circle || !hit || !text) {
 			return [];
 		}
-		return [{ pin, part, centre: new Vector3(), g, line, dot, circle, hit, text, at: null }];
+		return [{ pin, g, line, dot, circle, hit, text, at: null }];
 	});
 
 const nearestTo = (balloons: ReadonlyArray<Balloon>, layer: Element, e: PointerEvent) => {
@@ -200,21 +198,20 @@ export const mountStage = (
 
 	const rest = model.parts.map((p) => p.group.position.clone());
 	const offset = new Vector3();
-	for (const [i, p] of model.parts.entries()) {
-		p.group.position.copy(rest[i] ?? offset).add(p.explode);
-	}
+	const explodeBy = (k: (p: Part) => number) => {
+		for (const [i, p] of model.parts.entries()) {
+			offset.copy(p.explode).multiplyScalar(k(p));
+			p.group.position.copy(rest[i] ?? offset).add(offset);
+			lift(p, k(p));
+		}
+	};
+	explodeBy(() => 1);
 	const spread = new Box3().setFromObject(model.root).getBoundingSphere(new Sphere());
-	for (const [i, p] of model.parts.entries()) {
-		p.group.position.copy(rest[i] ?? offset);
-	}
+	explodeBy(() => 0);
 	const centre = new Vector3();
 
 	model.root.updateMatrixWorld(true);
 	const balloons = balloonsOf(host, pins, model.parts);
-	for (const b of balloons) {
-		new Box3().setFromObject(b.part.group).getCenter(b.centre);
-		model.root.worldToLocal(b.centre).sub(b.part.group.position);
-	}
 	const layer = host.querySelector<SVGSVGElement>("[data-balloons]");
 	const rule = host.querySelector<HTMLElement>("[data-rule]");
 	const readout = host.querySelector<HTMLElement>("[data-readout]");
@@ -222,24 +219,12 @@ export const mountStage = (
 
 	const light = (item: number | null) => {
 		const pin = pins.find((p) => p.item === item);
-		for (const p of model.parts) {
-			const mine = p.name === pin?.stage;
-			theme.paint(
-				p.group,
-				pin === undefined ? "plain" : mine && pin.shape === undefined ? "lit" : "dim",
-			);
-			const only = pin?.shape;
-			for (const m of mine ? meshesOf(p.group) : []) {
-				const shape = shapeOf(m);
-				if (only === undefined ? shape !== undefined : shape === only) {
-					theme.paint(m, only === undefined ? "dim" : "lit");
-				}
-			}
+		theme.paint(model.root, pin === undefined ? "plain" : "dim");
+		for (const m of pin === undefined ? [] : litBy(model.parts, pin)) {
+			theme.paint(m, "lit");
 		}
 		for (const b of balloons) {
-			const lit = b.pin.stage === pin?.stage;
-			b.g.toggleAttribute("data-lit", lit);
-			b.text.textContent = String(lit && pin !== undefined ? pin.item : b.pin.item);
+			b.g.toggleAttribute("data-lit", b.pin.item === pin?.item);
 		}
 		if (readout !== null) {
 			readout.textContent = pin === undefined ? "" : `${pad(pin.item)}  ${pin.name}`;
@@ -317,8 +302,7 @@ export const mountStage = (
 			return;
 		}
 		const anchors = balloons.map((b): Point => {
-			spot.copy(b.part.group.position).add(b.centre);
-			model.root.localToWorld(spot).project(camera);
+			anchorOf(model.parts, b.pin, spot).project(camera);
 			return [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height];
 		});
 		const spots = placeBalloons(anchors, field);
@@ -367,11 +351,7 @@ export const mountStage = (
 			spin += TURNTABLE_RAD_PER_S * dt;
 		}
 		model.turn(crankDeg);
-		for (const [i, p] of model.parts.entries()) {
-			const fly = reduce ? 0 : arrival(intro, ORDER[p.name]) * FLY;
-			offset.copy(p.explode).multiplyScalar(explode + fly);
-			p.group.position.copy(rest[i] ?? offset).add(offset);
-		}
+		explodeBy((p) => explode + (reduce ? 0 : arrival(intro, ORDER[p.name]) * FLY));
 		floor.position.y = floorY - explode * FLOOR_DROP;
 		const radius = sphere.radius + (spread.radius - sphere.radius) * explode;
 		centre.lerpVectors(sphere.center, spread.center, explode);

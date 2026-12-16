@@ -1,5 +1,5 @@
-import { Box3, Vector3 } from "three";
-import type { Object3D } from "three";
+import { Box3, Group, Vector3 } from "three";
+import type { Mesh, Object3D } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
 import { STAGE_PARTS } from "../src/engines/schema";
@@ -12,6 +12,7 @@ import { TURBOS, buildEngine } from "../src/stage/engine";
 import { turbo } from "../src/stage/parts/inline";
 import { meshesOf, shapeOf } from "../src/stage/kit";
 import { caseBox } from "../src/stage/parts/case";
+import { anchorOf, lift, litBy } from "../src/stage/pieces";
 import { paperTheme } from "../src/stage/theme";
 
 const { surface } = paperTheme({
@@ -180,16 +181,10 @@ const undrawn = (e: Engine) => {
 	);
 };
 
-const litBy = (model: ReturnType<typeof buildEngine>, p: Engine["parts"][number]) =>
-	model.parts
-		.filter((g) => g.name === p.stage)
-		.flatMap((g) => meshesOf(g.group))
-		.filter((m) => shapeOf(m) === p.shape);
-
 const twins = (e: Engine, model = modelOf(e)) => {
 	const seen = new Map<string, number>();
 	return e.parts.flatMap((p) => {
-		const lit = litBy(model, p);
+		const lit = litBy(model.parts, p);
 		if (lit.length === 0) {
 			return [];
 		}
@@ -203,10 +198,10 @@ const twins = (e: Engine, model = modelOf(e)) => {
 	});
 };
 
-const reach = (o: Object3D, axis: Vector3) => {
+const reach = (meshes: ReadonlyArray<Mesh>, axis: Vector3) => {
 	let lo = Number.POSITIVE_INFINITY;
 	let hi = Number.NEGATIVE_INFINITY;
-	for (const m of meshesOf(o)) {
+	for (const m of meshes) {
 		const pos = m.geometry.getAttribute("position");
 		for (let i = 0; i < pos.count; i++) {
 			const d = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).dot(axis);
@@ -230,9 +225,57 @@ const buriedCamshafts = (engine: Engine, model = buildEngine(engine, surface)) =
 			return [];
 		}
 		const axis = head.explode.clone().transformDirection(model.root.matrixWorld);
-		return reach(shaft.group, axis).hi < reach(cover.group, axis).lo
+		return reach(meshesOf(shaft.group), axis).hi < reach(meshesOf(cover.group), axis).lo
 			? []
 			: [`${engine.slug} bank ${shaft.bank}`];
+	});
+};
+
+type Model = ReturnType<typeof buildEngine>;
+
+const explodeFully = (model: Model, pieces = 1) => {
+	for (const p of model.parts) {
+		p.group.position.add(p.explode);
+		lift(p, pieces);
+	}
+	model.root.updateMatrixWorld(true);
+	return model;
+};
+
+const stuckShapes = (e: Engine, model = explodeFully(buildEngine(e, surface))) => {
+	const stuck = model.parts.flatMap((p) => {
+		const axis = p.explode.clone().transformDirection(model.root.matrixWorld);
+		const meshes = meshesOf(p.group);
+		const body = reach(
+			meshes.filter((m) => shapeOf(m) === undefined),
+			axis,
+		);
+		return [...new Set(meshes.flatMap((m) => shapeOf(m) ?? []))].flatMap((shape) =>
+			reach(
+				meshes.filter((m) => shapeOf(m) === shape),
+				axis,
+			).lo > body.hi
+				? []
+				: [`${e.slug} ${p.name} ${shape}`],
+		);
+	});
+	return [...new Set(stuck)];
+};
+
+const sharedAnchors = (
+	e: Engine,
+	anchor = anchorOf,
+	model = explodeFully(buildEngine(e, surface)),
+) => {
+	const seen: Array<readonly [number, Vector3]> = [];
+	return e.parts.flatMap((p) => {
+		if (litBy(model.parts, p).length === 0) {
+			return [];
+		}
+		const at = anchor(model.parts, p, new Vector3());
+		const twin = seen.find(([, q]) => q.distanceTo(at) < 0.05);
+		seen.push([p.item, at]);
+		return twin === undefined ? [] : [`${e.slug} #${twin[0]} = #${p.item} ${p.name}`];
 	});
 };
 
@@ -486,6 +529,31 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			expect(unbuilt(rodded, built(engine))).toEqual([`${engine.slug} #1 rod`]);
 		}
 	});
+
+	it("G19 pulls every shape clear of the rest of its group in the exploded view", () =>
+		expect(engines.flatMap((e) => stuckShapes(e))).toEqual([]));
+
+	it("G19 calibration: catches a throttle body and injectors left in the intake", () =>
+		expect(
+			stuckShapes(
+				engine("flat-six-993"),
+				explodeFully(buildEngine(engine("flat-six-993"), surface), 0),
+			),
+		).toEqual(
+			expect.arrayContaining(["flat-six-993 intake throttle", "flat-six-993 intake injector"]),
+		));
+
+	it("G20 points every row's balloon at its own spot in the exploded view", () =>
+		expect(engines.flatMap((e) => sharedAnchors(e))).toEqual([]));
+
+	it("G20 calibration: catches balloons that point at their group's centre", () =>
+		expect(
+			sharedAnchors(engine("flat-six-993"), (parts, row, at) =>
+				new Box3()
+					.setFromObject(parts.find((p) => p.name === row.stage)?.group ?? new Group())
+					.getCenter(at),
+			),
+		).toEqual(expect.arrayContaining(["flat-six-993 #2 = #3 Throttle body"])));
 
 	it("G16 lifts every cam cover clear of its camshafts in the exploded view", () =>
 		expect(engines.flatMap((e) => buriedCamshafts(e))).toEqual([]));
