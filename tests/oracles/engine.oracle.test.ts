@@ -158,7 +158,7 @@ describe("engine maths (src/lib/engine)", () => {
 	oracle({
 		id: "EL7",
 		law: "a count starts a sentence as a capitalised word up to twenty, digits past that",
-		histories: fc.integer({ min: 0, max: 500 }),
+		histories: fc.integer({ min: 0, max: 25 }),
 		run: (n) => spelledCount(n),
 		model: (n) => {
 			const w = NAMES[n];

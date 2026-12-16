@@ -67,7 +67,7 @@ const shafts = (engine: Engine) =>
 		.map((p) => p.group.children.length);
 
 const turns = (engine: Engine) => {
-	const model = buildEngine(engine, surface);
+	const model = modelOf(engine);
 	model.turn(90);
 	const crank = model.parts.find((p) => p.name === "crank")?.group.children[0]?.rotation.x;
 	return [
@@ -85,7 +85,7 @@ const fromPulley = (o: Object3D) => {
 };
 
 const sense = (engine: Engine) => {
-	const model = buildEngine(engine, surface);
+	const model = modelOf(engine);
 	const crank = model.parts.find((p) => p.name === "crank")?.group.children[0];
 	const pins = model.parts
 		.filter((p) => p.name === (engine.layout === "rotary" ? "piston" : "rod"))
@@ -111,7 +111,7 @@ const sense = (engine: Engine) => {
 };
 
 const lowBarrels = (engine: Engine) => {
-	const model = buildEngine(engine, surface);
+	const model = modelOf(engine);
 	model.turn(0);
 	model.root.updateMatrixWorld(true);
 	const centre = (name: string) =>
@@ -170,7 +170,7 @@ const unshaped = (e: Engine) =>
 	);
 
 const undrawn = (e: Engine) => {
-	const model = buildEngine(e, surface);
+	const model = modelOf(e);
 	return e.parts.flatMap((p) =>
 		p.shape === undefined ||
 		model.parts.some(
@@ -212,11 +212,25 @@ const reach = (meshes: ReadonlyArray<Mesh>, axis: Vector3) => {
 	return { lo, hi };
 };
 
-const buriedCamshafts = (engine: Engine, model = buildEngine(engine, surface)) => {
+type Model = ReturnType<typeof buildEngine>;
+
+const explodeFully = (model: Model, pieces = 1) => {
 	for (const p of model.parts) {
 		p.group.position.add(p.explode);
+		lift(p, pieces);
 	}
 	model.root.updateMatrixWorld(true);
+	return model;
+};
+
+const exploded = new Map<string, Model>();
+const explodedOf = (e: Engine) => {
+	const model = exploded.get(e.slug) ?? explodeFully(buildEngine(e, surface));
+	exploded.set(e.slug, model);
+	return model;
+};
+
+const buriedCamshafts = (engine: Engine, model = explodedOf(engine)) => {
 	return model.parts.flatMap((shaft) => {
 		const of = (name: string) => model.parts.find((p) => p.name === name && p.bank === shaft.bank);
 		const head = of("head");
@@ -231,18 +245,7 @@ const buriedCamshafts = (engine: Engine, model = buildEngine(engine, surface)) =
 	});
 };
 
-type Model = ReturnType<typeof buildEngine>;
-
-const explodeFully = (model: Model, pieces = 1) => {
-	for (const p of model.parts) {
-		p.group.position.add(p.explode);
-		lift(p, pieces);
-	}
-	model.root.updateMatrixWorld(true);
-	return model;
-};
-
-const stuckShapes = (e: Engine, model = explodeFully(buildEngine(e, surface))) => {
+const stuckShapes = (e: Engine, model = explodedOf(e)) => {
 	const stuck = model.parts.flatMap((p) => {
 		const axis = p.explode.clone().transformDirection(model.root.matrixWorld);
 		const meshes = meshesOf(p.group);
@@ -262,11 +265,7 @@ const stuckShapes = (e: Engine, model = explodeFully(buildEngine(e, surface))) =
 	return [...new Set(stuck)];
 };
 
-const sharedAnchors = (
-	e: Engine,
-	anchor = anchorOf,
-	model = explodeFully(buildEngine(e, surface)),
-) => {
+const sharedAnchors = (e: Engine, anchor = anchorOf, model = explodedOf(e)) => {
 	const seen: Array<readonly [number, Vector3]> = [];
 	return e.parts.flatMap((p) => {
 		if (litBy(model.parts, p).length === 0) {
@@ -566,7 +565,11 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 				p.explode.set(0, 0, 0);
 			}
 		}
-		expect(engine === undefined ? [] : buriedCamshafts(engine, model)).not.toEqual([]);
+		expect(
+			engine === undefined || model === undefined
+				? []
+				: buriedCamshafts(engine, explodeFully(model)),
+		).not.toEqual([]);
 	});
 
 	it("G14 keeps every connecting rod inside its crankcase through a full turn", () => {
@@ -578,7 +581,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 				places: cylinderPlaces(engine),
 				crank: { strokeMm: engine.strokeMm, rodMm: engine.rodMm },
 			});
-			const model = buildEngine(engine, surface);
+			const model = modelOf(engine);
 			const rods = model.parts.filter((p) => p.name === "rod");
 			const halves = model.parts.filter((p) => p.name === "case" || p.name === "sump");
 			const found = new Set<string>();
@@ -645,7 +648,7 @@ const lobeTiming = (engine: Engine) => {
 	if (engine.layout === "rotary") {
 		return [];
 	}
-	const model = buildEngine(engine, surface);
+	const model = modelOf(engine);
 	const places = cylinderPlaces(engine);
 	const spins = model.parts.filter((p) => p.name === "camshaft").flatMap((p) => p.group.children);
 	return spins.flatMap((spin) => {
