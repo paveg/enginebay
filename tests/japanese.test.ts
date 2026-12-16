@@ -79,6 +79,8 @@ describe("Japanese copy (src/i18n/glossary.ts)", () => {
 		expect(joinsTight("シーケンシャル", "ツインターボ")).toBe(true);
 		expect(joinsTight("cc", "ローター")).toBe(false);
 		expect(joinsTight("ローター", "cc")).toBe(false);
+		expect(joinsTight("ローターcc", "ツイン")).toBe(false);
+		expect(joinsTight("ローター", "ccツイン")).toBe(false);
 	});
 
 	it("JA2 names each part with the glossary's term, the same on every engine", () => {

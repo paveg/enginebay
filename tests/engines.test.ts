@@ -184,6 +184,7 @@ describe("engine definitions (engines/*.json)", () => {
 		const label = breakOnlyBeforeChassisCode("Nissan Skyline GT-R (BNR32)");
 		expect(label).toBe("Nissan\u00a0Skyline\u00a0GT-\u2060R (BNR32)");
 		expect(breakOnlyBeforeChassisCode("Honda Accord (CL-9)")).toBe("Honda\u00a0Accord (CL-9)");
+		expect(breakOnlyBeforeChassisCode("Toyota Supra (JZA-80)")).toBe("Toyota\u00a0Supra (JZA-80)");
 	});
 
 	it("E26 sets the 1GR-FE's two banks at 60° and fires them in turn, 120° apart", () => {
@@ -284,6 +285,36 @@ describe("engine definitions (engines/*.json)", () => {
 			"a note with no Japanese note",
 			{ parts: [{ item: 1, name: "A", role: "case", qty: 1, note: "N", ja: { name: "A" } }] },
 			"ja.note translates its note",
+		],
+		[
+			"a second part's note with no Japanese note",
+			{
+				parts: [
+					{ item: 1, name: "A", role: "case", qty: 1, ja: { name: "A" } },
+					{ item: 2, name: "B", role: "case", qty: 1, note: "N", ja: { name: "B" } },
+				],
+			},
+			"ja.note translates its note",
+		],
+		[
+			"a second part with a shape and no stage",
+			{
+				parts: [
+					{ item: 1, name: "A", role: "case", qty: 1, ja: { name: "A" } },
+					{ item: 2, name: "B", role: "ignition", qty: 1, shape: "plug", ja: { name: "B" } },
+				],
+			},
+			"give a part with a shape a stage",
+		],
+		[
+			"a two-letter language with junk after",
+			{ sources: [{ ...valid?.sources[0], lang: "eng" }] },
+			"lang",
+		],
+		[
+			"a two-letter language with junk before",
+			{ sources: [{ ...valid?.sources[0], lang: "xen" }] },
+			"lang",
 		],
 		["a slug with capitals", { slug: "Flat-six" }, "slug"],
 		["a slug with leading junk", { slug: "x flat-six" }, "slug"],
