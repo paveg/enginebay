@@ -9,7 +9,7 @@ type Card = { id: number; layout: Layout; years: { from: number } };
 const histories = fc
 	.array(
 		fc.record({
-			layout: fc.constantFrom<Layout>("rotary", "v", "inline", "flat"),
+			layout: fc.constantFrom<Layout>("radial", "rotary", "v", "inline", "flat"),
 			from: fc.integer({ min: 1990, max: 1994 }),
 		}),
 		{ maxLength: 12 },
@@ -25,7 +25,7 @@ const flatten = (groups: ReturnType<typeof register<Card>>): Array<Row> =>
 		g.entries.map((e) => ({ layout: g.layout, sheet: e.sheet, id: e.engine.id })),
 	);
 
-const RANK: Record<Layout, number> = { flat: 0, inline: 1, v: 2, rotary: 3 };
+const RANK: Record<Layout, number> = { flat: 0, inline: 1, v: 2, rotary: 3, radial: 4 };
 
 const model = (cards: Array<Card>): Array<Row> => {
 	const before = (a: Card, b: Card) =>
@@ -43,7 +43,7 @@ const model = (cards: Array<Card>): Array<Row> => {
 describe("register laws", () => {
 	oracle({
 		id: "RG1",
-		law: "lists flat, inline, V, then rotary, oldest first, numbering sheets 1..n down the list",
+		law: "lists flat, inline, V, rotary, then radial, oldest first, numbering sheets 1..n down the list",
 		histories,
 		run: (h) => flatten(register(h)),
 		model,

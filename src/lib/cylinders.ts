@@ -123,16 +123,44 @@ export const inlineLayout = (
 	});
 };
 
+export const RADIAL_ROW_GAP_PER_BORE = 1.55;
+
+export const radialLayout = (
+	cylinders: number,
+	rows: number,
+	firingOrder: ReadonlyArray<number>,
+	boreMm: number,
+): ReadonlyArray<CylinderPlace> =>
+	Array.from({ length: cylinders }, (_, i) => {
+		const row = i % rows;
+		const angle = (i * 360) / cylinders;
+		return {
+			n: i + 1,
+			bank: 1,
+			alongMm: ((rows - 1) / 2 - row) * boreMm * RADIAL_ROW_GAP_PER_BORE,
+			phaseDeg: mod(angle - row * OPPOSITE_DEG, 360),
+			fireAtDeg: (firingOrder.indexOf(i + 1) * 720) / cylinders,
+			tiltDeg: mod(-angle, 360),
+		};
+	});
+
+export const firesAtTopDeadCentre = (places: ReadonlyArray<CylinderPlace>): boolean =>
+	places.every((p) => Math.abs(mod(p.fireAtDeg - p.phaseDeg + 180, 360) - 180) < 1e-6);
+
 export type CylinderSpec = {
-	layout: "flat" | "inline" | "v";
+	layout: "flat" | "inline" | "v" | "radial";
 	cylinders: number;
 	firingOrder: ReadonlyArray<number>;
 	boreMm: number;
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
+	rows?: number | undefined;
 };
 
 export const cylinderPlaces = (spec: CylinderSpec): ReadonlyArray<CylinderPlace> => {
+	if (spec.layout === "radial") {
+		return radialLayout(spec.cylinders, spec.rows ?? 1, spec.firingOrder, spec.boreMm);
+	}
 	if (spec.layout === "inline") {
 		return inlineLayout(spec.cylinders, spec.firingOrder, spec.boreMm);
 	}

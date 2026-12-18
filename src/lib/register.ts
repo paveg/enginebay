@@ -1,4 +1,4 @@
-export const LAYOUT_ORDER = ["flat", "inline", "v", "rotary"] as const;
+export const LAYOUT_ORDER = ["flat", "inline", "v", "rotary", "radial"] as const;
 
 export type Layout = (typeof LAYOUT_ORDER)[number];
 

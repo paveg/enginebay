@@ -4,7 +4,7 @@ import { formatMm, formatRatio, layoutLabel, spelledCount } from "../lib/engine"
 import type { LayoutOf } from "../lib/engine";
 import type { Locale } from "./locale";
 
-type Layout = "flat" | "inline" | "v" | "rotary";
+type Layout = "flat" | "inline" | "v" | "rotary" | "radial";
 type Injection = PistonShape["injection"];
 export type SchematicTerm =
 	| "bore"
@@ -45,10 +45,13 @@ const en = {
 		present: "present",
 		thousands: (n: number): string => n.toLocaleString("en"),
 		layout: (e: LayoutOf): string => layoutLabel(e),
-		groups: { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } satisfies Record<
-			Layout,
-			string
-		>,
+		groups: {
+			flat: "Flat",
+			inline: "Inline",
+			v: "V",
+			rotary: "Rotary",
+			radial: "Radial",
+		} satisfies Record<Layout, string>,
 	},
 	home: {
 		title: "Engine specs, section drawings and exploded views",
@@ -100,7 +103,9 @@ const en = {
 		seoLayout: (e: LayoutOf): string =>
 			e.layout === "rotary"
 				? `${e.rotors}-rotor rotary`
-				: `${e.layout === "v" ? "V" : e.layout}-${e.cylinders}`,
+				: e.layout === "radial"
+					? layoutLabel(e).toLowerCase()
+					: `${e.layout === "v" ? "V" : e.layout}-${e.cylinders}`,
 		cooling: { air: "air-cooled", water: "water-cooled" },
 		bankAngle: (deg: number): string => ` at ${deg}°`,
 		engineRow: (layout: string, cooling: string): string => `${layout}, ${cooling}`,
@@ -256,11 +261,13 @@ const ja: Messages = {
 					return `${JA_LAYOUT[e.layout]}${e.cylinders}気筒`;
 				case "v":
 					return `V型${e.cylinders}気筒`;
+				case "radial":
+					return `${e.rows === 2 ? "複列星型" : "星型"}${e.cylinders}気筒`;
 				case "rotary":
 					return `${e.rotors}ローター`;
 			}
 		},
-		groups: { flat: "水平対向", inline: "直列", v: "V型", rotary: "ロータリー" },
+		groups: { flat: "水平対向", inline: "直列", v: "V型", rotary: "ロータリー", radial: "星型" },
 	},
 	home: {
 		title: "エンジンの諸元・断面図・分解図",

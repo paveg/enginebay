@@ -20,6 +20,7 @@ export const formatRatio = (ratio: number): string => `${ratio.toFixed(1)} : 1`;
 
 export type LayoutOf =
 	| { layout: "flat" | "inline" | "v"; cylinders: number }
+	| { layout: "radial"; cylinders: number; rows: number }
 	| { layout: "rotary"; rotors: number };
 
 export const layoutLabel = (e: LayoutOf): string => {
@@ -30,6 +31,8 @@ export const layoutLabel = (e: LayoutOf): string => {
 			return `Inline ${e.cylinders}`;
 		case "v":
 			return `V${e.cylinders}`;
+		case "radial":
+			return `${e.rows === 2 ? "Two-row radial" : "Radial"} ${e.cylinders}`;
 		case "rotary":
 			return `${e.rotors}-rotor`;
 	}

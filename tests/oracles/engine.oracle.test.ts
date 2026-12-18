@@ -133,17 +133,33 @@ describe("engine maths (src/lib/engine)", () => {
 			cylinders: fc.integer({ min: 1, max: 16 }),
 		}),
 		fc.record({ layout: fc.constant("rotary" as const), rotors: fc.integer({ min: 1, max: 4 }) }),
+		fc.record({
+			layout: fc.constant("radial" as const),
+			cylinders: fc.integer({ min: 3, max: 18 }),
+			rows: fc.constantFrom(1, 2),
+		}),
 	);
-	const WORD = { flat: "Flat ", inline: "Inline ", v: "V", rotary: "" } as const;
+	const WORD = { flat: "Flat ", inline: "Inline ", v: "V" } as const;
 
 	oracle({
 		id: "EL6",
-		law: "a layout reads Flat 6, Inline 4, V10 or 2-rotor",
+		law: "a layout reads Flat 6, Inline 4, V10, 2-rotor, Radial 9 or Two-row radial 14",
 		histories: layouts,
 		run: (h) => layoutLabel(h),
-		model: (h) =>
-			(h.layout === "rotary" ? [h.rotors, "-rotor"] : [WORD[h.layout], h.cylinders]).join(""),
+		model: (h) => {
+			if (h.layout === "rotary") {
+				return `${h.rotors}-rotor`;
+			}
+			if (h.layout === "radial") {
+				return `${h.rows === 2 ? "Two-row radial" : "Radial"} ${h.cylinders}`;
+			}
+			return `${WORD[h.layout]}${h.cylinders}`;
+		},
 		calibrations: [
+			{
+				name: "Radial for a two-row radial",
+				corrupt: (e) => e.replace("Two-row radial", "Radial"),
+			},
 			{ name: "a space inside V10", corrupt: (e) => e.replace(/^V(\d)/, "V $1") },
 			{ name: "Rotary 2 for 2-rotor", corrupt: (e) => e.replace(/^(\d+)-rotor$/, "Rotary $1") },
 			{ name: "Straight for Inline", corrupt: (e) => e.replace("Inline", "Straight") },

@@ -1,13 +1,15 @@
 import fc from "fast-check";
-import { describe, expect } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import {
 	axisDeg,
 	cylinderPlaces,
+	firesAtTopDeadCentre,
 	flatLayout,
 	inlineLayout,
 	pinDeg,
 	pistonPose,
 	opposed,
+	radialLayout,
 	sectionBanks,
 	sinceFiring,
 	vLayout,
@@ -519,32 +521,45 @@ type Spec = Parameters<typeof cylinderPlaces>[0];
 const specs: fc.Arbitrary<Spec> = engines.chain((h) =>
 	fc
 		.record({
-			layout: fc.constantFrom<Spec["layout"]>("flat", "inline", "v"),
+			layout: fc.constantFrom<Spec["layout"]>("flat", "inline", "v", "radial"),
 			bankAngleDeg: fc.option(fc.integer({ min: 30, max: 150 }), { nil: undefined }),
+			rows: fc.option(fc.constantFrom(1, 2), { nil: undefined }),
 		})
-		.map(({ layout, bankAngleDeg }) => ({
+		.map(({ layout, bankAngleDeg, rows }) => ({
 			layout,
 			cylinders: h.cylinders,
 			firingOrder: h.order,
 			boreMm: h.boreMm,
 			numbering: h.numbering,
 			bankAngleDeg,
+			rows,
 		})),
 );
 
 describe("cylinder places by layout (src/lib/cylinders)", () => {
 	oracle<Spec, ReturnType<typeof cylinderPlaces>>({
 		id: "CL11",
-		law: "an engine's cylinders are placed by its own layout; a V given no bank angle is drawn at 90°",
+		law: "an engine's cylinders are placed by its own layout; a V given no bank angle is drawn at 90°, a radial given no rows in one row",
 		histories: specs,
 		run: cylinderPlaces,
-		model: (s) =>
-			s.layout === "inline"
+		model: (s) => {
+			if (s.layout === "radial") {
+				return radialLayout(s.cylinders, s.rows ?? 1, s.firingOrder, s.boreMm);
+			}
+			return s.layout === "inline"
 				? inlineLayout(s.cylinders, s.firingOrder, s.boreMm)
 				: s.layout === "flat"
 					? flatLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering)
-					: vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, s.bankAngleDeg ?? 90),
+					: vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, s.bankAngleDeg ?? 90);
+		},
 		calibrations: [
+			{
+				name: "a radial with no rows given two",
+				corrupt: (e, s) =>
+					s.layout === "radial" && s.rows === undefined
+						? radialLayout(s.cylinders, 2, s.firingOrder, s.boreMm)
+						: e,
+			},
 			{
 				name: "every engine placed inline",
 				corrupt: (_e, s) => inlineLayout(s.cylinders, s.firingOrder, s.boreMm),
@@ -558,4 +573,132 @@ describe("cylinder places by layout (src/lib/cylinders)", () => {
 			},
 		],
 	});
+});
+
+type Radial = {
+	rows: number;
+	cylinders: number;
+	boreMm: number;
+	strokeMm: number;
+	rodMm: number;
+	order: ReadonlyArray<number>;
+};
+
+const radialAngle = (n: number, cylinders: number) => ((n - 1) * 360) / cylinders;
+
+const throwAt = (n: number, rows: number) => ((n - 1) % rows) * 180;
+
+const atTdc = (h: Pick<Radial, "rows" | "cylinders">, n: number, crankDeg: number) =>
+	Math.abs(wrap(radialAngle(n, h.cylinders) - throwAt(n, h.rows) - crankDeg + 180) - 180) < 1e-6;
+
+const steppedOrder = (h: Pick<Radial, "rows" | "cylinders">): Array<number> =>
+	Array.from({ length: h.cylinders }, (_, k) => {
+		const ready = Array.from({ length: h.cylinders }, (_, i) => i + 1).filter((n) =>
+			atTdc(h, n, (k * 720) / h.cylinders),
+		);
+		return ready.find((n) => (n - 1) % h.rows === k % h.rows) ?? ready[0] ?? 0;
+	});
+
+const radials: fc.Arbitrary<Radial> = fc
+	.record({
+		rows: fc.constantFrom(1, 2),
+		perRow: fc.constantFrom(3, 5, 7, 9),
+		boreMm: fc.integer({ min: 1000, max: 1600 }).map((n) => n / 10),
+		strokeMm: fc.integer({ min: 1000, max: 1800 }).map((n) => n / 10),
+		rodRatio: fc.integer({ min: 15, max: 22 }).map((n) => n / 10),
+	})
+	.map(({ rows, perRow, rodRatio, ...h }) => {
+		const shape = { rows, cylinders: rows * perRow };
+		return { ...h, ...shape, rodMm: h.strokeMm * rodRatio, order: steppedOrder(shape) };
+	});
+
+type RadialView = { n: number; axis: number; along: number; pin: number; tdc: number };
+
+describe("radial layout (src/lib/cylinders)", () => {
+	oracle<Radial, ReadonlyArray<RadialView>>({
+		id: "CL12",
+		law: "a radial spaces each row's cylinders evenly, numbered clockwise from the top of the rear row, odd numbers behind and even in front, a row gap apart; each row has its own throw, half a turn from the other, and every cylinder reaches TDC when its turn in the firing order comes",
+		histories: radials,
+		run: (h) =>
+			radialLayout(h.cylinders, h.rows, h.order, h.boreMm).map((p) => ({
+				n: p.n,
+				axis: Math.round(wrap(axisDeg(p)) * 1e6),
+				along: Math.round(p.alongMm * 1e6),
+				pin: Math.round(wrap(pinDeg(p)) * 1e6),
+				tdc: Math.round(pistonPose(p, h, p.fireAtDeg).reachMm * 1e6),
+			})),
+		model: (h) =>
+			Array.from({ length: h.cylinders }, (_, i) => {
+				const n = i + 1;
+				const rear = h.rows === 1 || n % 2 === 1;
+				return {
+					n,
+					axis: Math.round(wrap(radialAngle(n, h.cylinders)) * 1e6),
+					along: Math.round((h.rows === 1 ? 0 : rear ? 0.775 : -0.775) * h.boreMm * 1e6),
+					pin: Math.round(wrap(throwAt(n, h.rows)) * 1e6),
+					tdc: Math.round(topDeadCentre(h.strokeMm, h.rodMm) * 1e6),
+				};
+			}),
+		check: (a, e) => {
+			expect(
+				a.length === e.length &&
+					a.every((x, i) => {
+						const y = e[i];
+						return (
+							y !== undefined &&
+							x.n === y.n &&
+							sameTurn(x.axis, y.axis) &&
+							close(x.along, y.along) &&
+							sameTurn(x.pin, y.pin) &&
+							close(x.tdc, y.tdc)
+						);
+					}),
+			).toBe(true);
+		},
+		calibrations: [
+			{
+				name: "rows that are not staggered",
+				corrupt: (e, h) =>
+					e.map((x) =>
+						h.rows === 2 && x.n % 2 === 0 ? { ...x, axis: x.axis - (180 / h.cylinders) * 2e6 } : x,
+					),
+			},
+			{
+				name: "both rows on one throw",
+				corrupt: (e) => e.map((x) => ({ ...x, pin: 0 })),
+			},
+			{
+				name: "the front row behind",
+				corrupt: (e) => e.map((x) => ({ ...x, along: -x.along + 1 })),
+			},
+			{
+				name: "a cylinder that fires off its dead centre",
+				corrupt: (e) => e.map((x, i) => (i === 1 ? { ...x, tdc: x.tdc - 1e6 } : x)),
+			},
+		],
+	});
+
+	const orders = radials.chain((h) =>
+		fc.oneof(
+			fc.constant(h),
+			shuffled(h.cylinders).map((order) => ({ ...h, order })),
+		),
+	);
+
+	oracle<Radial, boolean>({
+		id: "CL13",
+		law: "a radial's firing order fires every cylinder at TDC only when each next cylinder is the one its row's throw reaches 720 / n degrees later",
+		histories: orders,
+		run: (h) => firesAtTopDeadCentre(radialLayout(h.cylinders, h.rows, h.order, h.boreMm)),
+		model: (h) => h.order.every((n, k) => atTdc(h, n, (k * 720) / h.cylinders)),
+		calibrations: [
+			{ name: "every order", corrupt: () => true },
+			{ name: "no order", corrupt: () => false },
+		],
+	});
+
+	it("CL14 fires the Sakae's two-row 14 in the usual order 1-10-5-14-9-4-13-8-3-12-7-2-11-6", () =>
+		expect(steppedOrder({ rows: 2, cylinders: 14 })).toEqual([
+			1, 10, 5, 14, 9, 4, 13, 8, 3, 12, 7, 2, 11, 6,
+		]));
 });
