@@ -3,6 +3,9 @@ import { pairing, sharesPin } from "../lib/cylinders";
 import { formatMm, formatRatio, layoutLabel, spelledCount } from "../lib/engine";
 import type { LayoutOf } from "../lib/engine";
 import type { Locale } from "./locale";
+import type { UNSOURCED_TRAITS } from "../engines/schema";
+
+export type UnsourcedTrait = (typeof UNSOURCED_TRAITS)[number];
 
 type Layout = "flat" | "inline" | "v" | "rotary" | "radial";
 type Injection = PistonShape["injection"];
@@ -22,6 +25,18 @@ export type SchematicTerm =
 
 const listed = (items: ReadonlyArray<string>): string =>
 	items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+const EN_TRAITS: Record<UnsourcedTrait, string> = {
+	valvesPerCylinder: "valves per cylinder",
+	plugsPerCylinder: "plugs per cylinder",
+	lubrication: "lubrication system",
+};
+
+const JA_TRAITS: Record<UnsourcedTrait, string> = {
+	valvesPerCylinder: "1気筒あたりのバルブ数",
+	plugsPerCylinder: "1気筒あたりのプラグ数",
+	lubrication: "潤滑方式",
+};
 
 const en = {
 	site: {
@@ -112,6 +127,8 @@ const en = {
 		estimated: " (estimated)",
 		rodNote: (mm: string): string =>
 			`Note: connecting rod length is unpublished; drawn at an estimated ${mm} mm.`,
+		traitNote: (traits: ReadonlyArray<UnsourcedTrait>): string =>
+			`Note: the sources do not give the ${listed(traits.map((t) => EN_TRAITS[t]))}; drawn as estimated.`,
 		rows: {
 			engine: "Engine",
 			type: "Type",
@@ -310,6 +327,8 @@ const ja: Messages = {
 		estimated: "（推定）",
 		rodNote: (mm: string): string =>
 			`注: コネクティングロッドの長さは公表されていないため、推定値 ${mm} mm で作図した。`,
+		traitNote: (traits) =>
+			`注: ${traits.map((t) => JA_TRAITS[t]).join("・")}は出典にないため、推定で作図した。`,
 		rows: {
 			engine: "エンジン",
 			type: "型式",

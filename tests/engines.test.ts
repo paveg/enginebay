@@ -205,7 +205,13 @@ describe("engine definitions (engines/*.json)", () => {
 			"supercharged",
 			"carburettor",
 		]);
-		expect(e?.estimated).toEqual(["firingOrder", "rodMm"]);
+		expect(e?.estimated).toEqual([
+			"firingOrder",
+			"rodMm",
+			"valvesPerCylinder",
+			"plugsPerCylinder",
+			"lubrication",
+		]);
 	});
 
 	const radial = structuredClone(findEngine("sakae-21"));

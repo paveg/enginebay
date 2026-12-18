@@ -85,11 +85,47 @@ export const litBy = (parts: ReadonlyArray<Part>, row: Lit) =>
 		.flatMap((p) => meshesOf(p.group))
 		.filter((m) => shapeOf(m) === row.shape);
 
-export const anchorOf = (parts: ReadonlyArray<Part>, row: Lit, target: Vector3) => {
-	const part = parts.find((p) => litBy([p], row).length > 0);
+type Spot = { mesh: Mesh; index: number };
+
+const SPOTS = new WeakMap<Part, Map<Lit, Spot>>();
+const vertex = new Vector3();
+
+const nearCentre = (part: Part, row: Lit) => {
+	const known = SPOTS.get(part)?.get(row);
+	if (known !== undefined) {
+		return known;
+	}
+	const meshes = litBy([part], row);
 	const box = new Box3();
-	for (const m of part === undefined ? [] : litBy([part], row)) {
+	for (const m of meshes) {
 		box.expandByObject(m);
 	}
-	return box.getCenter(target);
+	const centre = box.getCenter(new Vector3());
+	let best: Spot | undefined;
+	let near = Number.POSITIVE_INFINITY;
+	for (const mesh of meshes) {
+		const at = mesh.geometry.getAttribute("position");
+		for (let index = 0; index < at.count; index++) {
+			const d = mesh.localToWorld(vertex.fromBufferAttribute(at, index)).distanceToSquared(centre);
+			if (d < near) {
+				near = d;
+				best = { mesh, index };
+			}
+		}
+	}
+	if (best !== undefined) {
+		SPOTS.set(part, (SPOTS.get(part) ?? new Map<Lit, Spot>()).set(row, best));
+	}
+	return best;
+};
+
+export const anchorOf = (parts: ReadonlyArray<Part>, row: Lit, target: Vector3) => {
+	const part = parts.find((p) => litBy([p], row).length > 0);
+	const spot = part === undefined ? undefined : nearCentre(part, row);
+	spot?.mesh.updateWorldMatrix(true, false);
+	return spot === undefined
+		? target.set(0, 0, 0)
+		: spot.mesh.localToWorld(
+				target.fromBufferAttribute(spot.mesh.geometry.getAttribute("position"), spot.index),
+			);
 };

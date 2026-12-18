@@ -27,7 +27,7 @@
 	"rodMm": 300,
 	"compression": 7.2,
 	"firingOrder": [1, 10, 5, 14, 9, 4, 13, 8, 3, 12, 7, 2, 11, 6],
-	"estimated": ["firingOrder", "rodMm"],
+	"estimated": ["firingOrder", "rodMm", "valvesPerCylinder", "plugsPerCylinder", "lubrication"],
 	"years": {
 		"from": 1942,
 		"to": 1945
@@ -200,25 +200,16 @@
 		},
 		{
 			"item": 16,
-			"name": "Exhaust collector ring",
+			"name": "Exhaust stacks",
 			"role": "exhaust",
 			"stage": "exhaust",
-			"qty": 1,
+			"qty": 14,
 			"ja": {
-				"name": "集合排気管"
+				"name": "推力式単排気管"
 			}
 		},
 		{
 			"item": 17,
-			"name": "Ignition magneto",
-			"role": "ignition",
-			"qty": 1,
-			"ja": {
-				"name": "マグネトー"
-			}
-		},
-		{
-			"item": 18,
 			"name": "Reduction gear, planetary",
 			"role": "drive",
 			"stage": "propeller",
@@ -231,7 +222,7 @@
 			}
 		},
 		{
-			"item": 19,
+			"item": 18,
 			"name": "Propeller shaft",
 			"role": "drive",
 			"stage": "propeller",

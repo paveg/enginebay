@@ -1,4 +1,5 @@
 import type { PistonEngine, RotaryEngine, SectionSpot } from "../../src/engines";
+import { UNSOURCED_TRAITS } from "../../src/engines/schema";
 import {
 	CycleFigure,
 	EngineNav,
@@ -93,6 +94,9 @@ const RotaryFigure = ({ engine, pins }: { engine: RotaryEngine; pins: ReadonlyAr
 	);
 };
 
+const unsourced = (engine: PistonEngine) =>
+	UNSOURCED_TRAITS.filter((t) => engine.estimated.includes(t));
+
 const pistonRows = (m: Messages, engine: PistonEngine) => {
 	const est = (field: "firingOrder" | "rodMm") =>
 		engine.estimated.includes(field) ? m.engine.estimated : "";
@@ -185,6 +189,11 @@ const EnginePage = ({ engine, sheet, displacementCc, nav }: Props) => {
 					{engine.layout !== "rotary" && engine.estimated.includes("rodMm") ? (
 						<figcaption className={styles.caption}>
 							{m.engine.rodNote(formatMm(engine.rodMm))}
+						</figcaption>
+					) : null}
+					{engine.layout !== "rotary" && unsourced(engine).length > 0 ? (
+						<figcaption className={styles.caption}>
+							{m.engine.traitNote(unsourced(engine))}
 						</figcaption>
 					) : null}
 				</figure>

@@ -12,7 +12,7 @@ import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
 import {
 	camRings,
-	collector,
+	stacks,
 	propeller,
 	radialCase,
 	radialCrank,
@@ -122,7 +122,7 @@ const RADIAL: ReadonlyArray<Builder> = [
 	camRings,
 	supercharger,
 	radialIntake,
-	collector,
+	stacks,
 	propeller,
 ];
 

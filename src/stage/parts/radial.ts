@@ -517,13 +517,17 @@ const portOf = (c: CylinderPlace, x: number, z: number): Triple =>
 
 export const radialIntake = (b: Build): Built => {
 	const { f, rear } = ends(b);
-	const p = part("intake", [2.2, 0, 0]);
+	const p = part("intake", [3.9, 0, 0]);
 	merged(
 		b.places.map((c) => {
-			const out = onTilt(rad(c.tiltDeg), [rear + 0.3, 0, f.caseR - 0.3]);
-			const bend = portOf(c, 0.9, f.deck - 0.5);
+			const at = (x: number, z: number) => onTilt(rad(c.tiltDeg), [x, 0, z]);
 			return tube(
-				[out, [rear, out[1] * 1.25, out[2] * 1.25], bend, portOf(c, 0.45, f.deck + 0.25)],
+				[
+					at(rear + 0.3, f.caseR - 0.3),
+					at(rear + 0.35, f.caseR + 0.35),
+					portOf(c, 1.05, f.deck + 0.55),
+					portOf(c, 0.4, f.deck + 0.5),
+				],
 				0.08,
 				20,
 			);
@@ -534,24 +538,22 @@ export const radialIntake = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
-export const collector = (b: Build): Built => {
-	const { f, front } = ends(b);
+export const stacks = (b: Build): Built => {
+	const { f } = ends(b);
 	const p = part("exhaust", [-2.4, 0, 0]);
-	const ringX = front - 0.5;
-	const ringR = f.deck - 0.6;
 	merged(
-		[
-			bake(new TorusGeometry(ringR, 0.16, 12, 96), [ringX, 0, 0], [0, Math.PI / 2, 0]),
-			...b.places.map((c) => {
-				const out = portOf(c, -0.45, f.deck + 0.2);
-				const ring = onTilt(rad(c.tiltDeg), [ringX, 0, ringR]);
-				return tube(
-					[out, portOf(c, -0.9, f.deck - 0.1), [ringX + 0.3, ring[1], ring[2]], ring],
-					0.09,
-					16,
-				);
-			}),
-		],
+		b.places.map((c) =>
+			tube(
+				[
+					portOf(c, -0.4, f.deck + 0.5),
+					portOf(c, -1.0, f.deck + 0.55),
+					portOf(c, -1.1, f.deck + 0.85),
+					portOf(c, -0.85, f.deck + 1.2),
+				],
+				0.09,
+				16,
+			),
+		),
 		b.surface.pipe,
 		p.group,
 	);
