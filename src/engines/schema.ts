@@ -31,6 +31,7 @@ const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 export const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
 export const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
 export const CAM_DRIVES = ["crank", "intermediate"] as const;
+export const UNSOURCED_TRAITS = ["valvesPerCylinder", "plugsPerCylinder", "lubrication"] as const;
 export const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
 export const STAGE_PARTS = [
 	"case",
@@ -139,7 +140,7 @@ const pistonEngine = strictObject({
 	rows: optional(picklist([1, 2])),
 	numbering: optional(picklist(["halves", "alternate"]), "halves"),
 	bankAngleDeg: optional(pipe(positive, maxValue(180))),
-	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
+	estimated: optional(array(picklist(["firingOrder", "rodMm", ...UNSOURCED_TRAITS])), []),
 	valvesPerCylinder: picklist([2, 4]),
 	follower: picklist(["bucket", "rocker"]),
 	valvetrain: optional(picklist(["overhead-cam", "pushrod"]), "overhead-cam"),

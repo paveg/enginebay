@@ -14,6 +14,8 @@ import { meshesOf, shapeOf } from "../src/stage/kit";
 import { caseBox } from "../src/stage/parts/case";
 import { radialFrame } from "../src/stage/parts/radial";
 import { anchorOf, lift, litBy } from "../src/stage/pieces";
+import type { Lit } from "../src/stage/pieces";
+import type { Part } from "../src/stage/rig";
 import { paperTheme } from "../src/stage/theme";
 
 const { surface } = paperTheme({
@@ -266,6 +268,32 @@ const stuckShapes = (e: Engine, model = explodedOf(e)) => {
 	});
 	return [...new Set(stuck)];
 };
+
+const centreAnchor = (parts: ReadonlyArray<Part>, row: Lit, at: Vector3) => {
+	const box = new Box3();
+	for (const m of litBy(parts, row)) {
+		box.expandByObject(m);
+	}
+	return box.getCenter(at);
+};
+
+const offPart = (e: Engine, anchor = anchorOf, model = explodedOf(e)) =>
+	e.parts.flatMap((p) => {
+		const meshes = litBy(model.parts, p);
+		if (meshes.length === 0) {
+			return [];
+		}
+		const at = anchor(model.parts, p, new Vector3());
+		const v = new Vector3();
+		let near = Number.POSITIVE_INFINITY;
+		for (const m of meshes) {
+			const pos = m.geometry.getAttribute("position");
+			for (let i = 0; i < pos.count; i++) {
+				near = Math.min(near, m.localToWorld(v.fromBufferAttribute(pos, i)).distanceTo(at));
+			}
+		}
+		return near > 0.05 ? [`${e.slug} #${p.item} ${p.name} ${near.toFixed(2)} off`] : [];
+	});
 
 const sharedAnchors = (e: Engine, anchor = anchorOf, model = explodedOf(e)) => {
 	const seen: Array<readonly [number, Vector3]> = [];
@@ -558,6 +586,35 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			),
 		).toEqual(expect.arrayContaining(["flat-six-993 #2 = #3 Throttle body"])));
 
+	it("G23 lands every balloon's leader on a mesh of the part it names", () =>
+		expect(engines.flatMap((e) => offPart(e))).toEqual([]));
+
+	it("G23 calibration: catches a leader at the centre of a ring", () =>
+		expect(offPart(engine("sakae-21"), centreAnchor)).toEqual(
+			expect.arrayContaining([expect.stringMatching(/^sakae-21 #16 /)]),
+		));
+
+	it("G24 keeps a radial's intake pipes out of the barrels and the crankcase, assembled and exploded", () =>
+		expect(
+			engines.flatMap((e) => [...buriedIntake(e, modelOf(e)), ...buriedIntake(e, explodedOf(e))]),
+		).toEqual([]));
+
+	it("G24 calibration: catches pipes pulled into the barrels, and pipes left inside the rear case half", () => {
+		const e = engine("sakae-21");
+		const sunk = buildEngine(e, surface);
+		const crowded = buildEngine(e, surface);
+		for (const p of sunk.parts.filter((p) => p.name === "intake")) {
+			p.group.scale.setScalar(0.85);
+		}
+		for (const p of crowded.parts.filter((p) => p.name === "intake")) {
+			p.explode.set(2.2, 0, 0);
+		}
+		sunk.root.updateMatrixWorld(true);
+		expect([...buriedIntake(e, sunk), ...buriedIntake(e, explodeFully(crowded))]).toEqual(
+			expect.arrayContaining(["sakae-21 intake in a barrel", "sakae-21 intake in the crankcase"]),
+		);
+	});
+
 	it("G16 lifts every cam cover clear of its camshafts in the exploded view", () =>
 		expect(engines.flatMap((e) => buriedCamshafts(e))).toEqual([]));
 
@@ -775,6 +832,43 @@ const clusters = (angles: ReadonlyArray<number>) => {
 		first.push(...last.map((a) => a - 360));
 	}
 	return [first ?? [], ...rest].map((g) => g.reduce((n, a) => n + a, 0) / g.length);
+};
+
+const buriedIntake = (engine: Engine, model: Model) => {
+	if (engine.layout !== "radial") {
+		return [];
+	}
+	const f = radialFrame({
+		crank: { strokeMm: engine.strokeMm, rodMm: engine.rodMm },
+		boreMm: engine.boreMm,
+	});
+	const of = (name: string) =>
+		model.parts.filter((p) => p.name === name).flatMap((p) => meshesOf(p.group));
+	const inBarrel = (m: Mesh, v: Vector3) => {
+		const q = m.worldToLocal(v.clone());
+		return Math.hypot(q.x, q.y) < f.bore + 0.18 && q.z > f.caseR && q.z < f.deck;
+	};
+	const inCase = (m: Mesh, v: Vector3) => {
+		m.geometry.computeBoundingBox();
+		const box = m.geometry.boundingBox;
+		const q = m.worldToLocal(v.clone());
+		return box !== null && q.x > box.min.x && q.x < box.max.x && Math.hypot(q.y, q.z) < f.caseR;
+	};
+	const hits = new Set<string>();
+	const v = new Vector3();
+	for (const pipe of of("intake")) {
+		const pos = pipe.geometry.getAttribute("position");
+		for (let i = 0; i < pos.count; i++) {
+			pipe.localToWorld(v.fromBufferAttribute(pos, i));
+			if (of("barrel").some((m) => inBarrel(m, v))) {
+				hits.add(`${engine.slug} intake in a barrel`);
+			}
+			if (of("case").some((m) => inCase(m, v))) {
+				hits.add(`${engine.slug} intake in the crankcase`);
+			}
+		}
+	}
+	return [...hits];
 };
 
 const radialRodsOut = (engine: Engine, model: Model) => {
