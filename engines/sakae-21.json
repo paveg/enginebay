@@ -1,0 +1,262 @@
+{
+	"slug": "sakae-21",
+	"name": "Air-cooled · OHV · 2-valve · supercharged",
+	"code": "Sakae 21",
+	"maker": "Nakajima",
+	"cars": ["Mitsubishi A6M5 Zero", "Nakajima Ki-43-II"],
+	"summary": "A fourteen-cylinder, two-row air-cooled radial of 27.9 litres, with a two-speed gear-driven supercharger and a planetary reduction gear to the propeller.",
+	"ja": {
+		"maker": "中島飛行機",
+		"name": "空冷 · OHV · 2バルブ · スーパー チャージャー",
+		"summary": "排気量27.9リッターの空冷複列星型14気筒。2速のギヤ駆動スーパーチャージャーと、プロペラへの遊星減速機を備える。",
+		"cars": ["三菱 零式艦上戦闘機五二型", "中島 一式戦闘機二型「隼」"]
+	},
+	"layout": "radial",
+	"rows": 2,
+	"cooling": "air",
+	"induction": "supercharged",
+	"lubrication": "dry",
+	"cylinders": 14,
+	"valvesPerCylinder": 2,
+	"follower": "rocker",
+	"valvetrain": "pushrod",
+	"injection": "carburettor",
+	"plugsPerCylinder": 2,
+	"boreMm": 130,
+	"strokeMm": 150,
+	"rodMm": 300,
+	"compression": 7.2,
+	"firingOrder": [1, 10, 5, 14, 9, 4, 13, 8, 3, 12, 7, 2, 11, 6],
+	"estimated": ["firingOrder", "rodMm"],
+	"years": {
+		"from": 1942,
+		"to": 1945
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Crankcase",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "クランクケース"
+			}
+		},
+		{
+			"item": 2,
+			"name": "Crankshaft, two throws",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"ja": {
+				"name": "クランクシャフト（2スロー）"
+			}
+		},
+		{
+			"item": 3,
+			"name": "Master rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 2,
+			"ja": {
+				"name": "主連接棒"
+			}
+		},
+		{
+			"item": 4,
+			"name": "Articulated rod",
+			"role": "rod",
+			"stage": "rod",
+			"shape": "articulated",
+			"qty": 12,
+			"ja": {
+				"name": "副連接棒"
+			}
+		},
+		{
+			"item": 5,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 14,
+			"ja": {
+				"name": "ピストン"
+			}
+		},
+		{
+			"item": 6,
+			"name": "Finned cylinder",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 14,
+			"note": "Finned barrels and heads; ram air through the cowling carries the heat away, with no fan.",
+			"ja": {
+				"name": "フィン付きシリンダー",
+				"note": "シリンダーとヘッドはフィン付き。ファンはなく、カウリングに当たる走行風で冷やす。"
+			}
+		},
+		{
+			"item": 7,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 14,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
+		},
+		{
+			"item": 8,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"shape": "plug",
+			"qty": 28,
+			"ja": {
+				"name": "スパークプラグ"
+			}
+		},
+		{
+			"item": 9,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 28,
+			"ja": {
+				"name": "バルブ"
+			}
+		},
+		{
+			"item": 10,
+			"name": "Rocker arm",
+			"role": "valvetrain",
+			"stage": "valves",
+			"shape": "follower",
+			"qty": 28,
+			"ja": {
+				"name": "ロッカーアーム"
+			}
+		},
+		{
+			"item": 11,
+			"name": "Pushrod",
+			"role": "valvetrain",
+			"stage": "pushrods",
+			"qty": 28,
+			"ja": {
+				"name": "プッシュロッド"
+			}
+		},
+		{
+			"item": 12,
+			"name": "Cam ring",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2,
+			"ja": {
+				"name": "カムリング"
+			}
+		},
+		{
+			"item": 13,
+			"name": "Intake pipe",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 14,
+			"ja": {
+				"name": "吸気管"
+			}
+		},
+		{
+			"item": 14,
+			"name": "Supercharger, two-speed",
+			"role": "intake",
+			"stage": "supercharger",
+			"qty": 1,
+			"note": "Gear-driven centrifugal blower: a 305 mm impeller turning at 6.37 or 8.44 times crank speed.",
+			"ja": {
+				"name": "スーパーチャージャー（2速）",
+				"note": "ギヤ駆動の遠心式過給機。305 mm のインペラーをクランクの6.37倍か8.44倍で回す。"
+			}
+		},
+		{
+			"item": 15,
+			"name": "Carburettor",
+			"role": "fuel",
+			"stage": "supercharger",
+			"shape": "carburettor",
+			"qty": 1,
+			"ja": {
+				"name": "キャブレター"
+			}
+		},
+		{
+			"item": 16,
+			"name": "Exhaust collector ring",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 1,
+			"ja": {
+				"name": "集合排気管"
+			}
+		},
+		{
+			"item": 17,
+			"name": "Ignition magneto",
+			"role": "ignition",
+			"qty": 1,
+			"ja": {
+				"name": "マグネトー"
+			}
+		},
+		{
+			"item": 18,
+			"name": "Reduction gear, planetary",
+			"role": "drive",
+			"stage": "propeller",
+			"shape": "gear",
+			"qty": 1,
+			"note": "Spur planetary gear: the propeller turns at 0.5833 of crank speed.",
+			"ja": {
+				"name": "減速歯車（遊星式）",
+				"note": "平歯車の遊星減速機。プロペラはクランクの0.5833倍で回る。"
+			}
+		},
+		{
+			"item": 19,
+			"name": "Propeller shaft",
+			"role": "drive",
+			"stage": "propeller",
+			"qty": 1,
+			"ja": {
+				"name": "プロペラ軸"
+			}
+		}
+	],
+	"sources": [
+		{
+			"publisher": "Airplane museum (ne.jp)",
+			"title": "中島 栄",
+			"url": "https://www.ne.jp/asahi/airplane/museum/nakajima/sakae.html",
+			"lang": "ja"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "Nakajima Sakae",
+			"url": "https://en.wikipedia.org/wiki/Nakajima_Sakae"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "Mitsubishi A6M Zero",
+			"url": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+		}
+	]
+}

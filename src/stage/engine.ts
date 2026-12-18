@@ -10,6 +10,17 @@ import { cylinders } from "./parts/cylinders";
 import { exhaust, headers, inHeadExhaust, turbocharged } from "./parts/exhaust";
 import { plainExhaust, sideIntake, turboExhaust } from "./parts/inline";
 import { camHousings, intake } from "./parts/top";
+import {
+	camRings,
+	collector,
+	propeller,
+	radialCase,
+	radialCrank,
+	radialCylinders,
+	radialIntake,
+	radialRods,
+	supercharger,
+} from "./parts/radial";
 import { buildRotary } from "./parts/rotary";
 import type { RotarySpec } from "./parts/rotary";
 import { valvetrain } from "./parts/valvetrain";
@@ -20,15 +31,16 @@ import type { Build, Built, Part, PartName, ShapedPart } from "./rig";
 import type { Role } from "./theme";
 
 export type PistonSpec = {
-	layout: "flat" | "inline" | "v";
+	layout: "flat" | "inline" | "v" | "radial";
 	cylinders: number;
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
+	rows?: number | undefined;
 	valvesPerCylinder: number;
 	camDrive: CamDrive;
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
-	induction: "natural" | "turbo";
+	induction: "natural" | "turbo" | "supercharged";
 	turbo?: TurboLayout | undefined;
 	lubrication?: "wet" | "dry" | undefined;
 	exhaustManifold?: "separate" | "in-head" | undefined;
@@ -102,9 +114,24 @@ const vee = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	accessories,
 ];
 
+const RADIAL: ReadonlyArray<Builder> = [
+	radialCase,
+	radialCrank,
+	radialRods,
+	radialCylinders,
+	camRings,
+	supercharger,
+	radialIntake,
+	collector,
+	propeller,
+];
+
 const INLINE_DROP: Partial<Record<PartName, number>> = { crank: 2.0, rod: 1.1 };
 
 const buildersOf = (spec: PistonSpec) => {
+	if (spec.layout === "radial") {
+		return RADIAL;
+	}
 	if (spec.layout === "inline") {
 		return inline(spec);
 	}
@@ -154,6 +181,9 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 	};
 	const built = buildersOf(spec).map((make) => make(b));
 	const root = new Group();
+	if (spec.layout === "radial") {
+		root.rotation.x = -Math.PI / 2;
+	}
 	if (spec.layout === "inline") {
 		root.rotation.x = -Math.PI / 2;
 		for (const p of built.flatMap((x) => x.parts)) {

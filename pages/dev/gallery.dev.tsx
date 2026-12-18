@@ -69,6 +69,7 @@ const GalleryPage = () => {
 						compression: 8.5,
 						cooling: "water",
 						follower: "bucket",
+						valvetrain: "overhead-cam",
 						camsPerHead: 2,
 						camDrive: "crank",
 						firingOrder: [1, 5, 3, 6, 2, 4],
@@ -80,6 +81,29 @@ const GalleryPage = () => {
 					}}
 					callouts={[{ item: 1, spot: "piston" }]}
 					label="Sample four-stroke cycle"
+				/>
+			</Sheet>
+			<Sheet>
+				<CycleFigure
+					shape={{
+						kind: "piston",
+						boreMm: 130,
+						strokeMm: 150,
+						rodMm: 300,
+						compression: 7.2,
+						cooling: "air",
+						follower: "rocker",
+						valvetrain: "pushrod",
+						camsPerHead: 2,
+						camDrive: "crank",
+						firingOrder: [1, 3, 5, 7, 2, 4, 6],
+						banks: [{ n: 1, axisDeg: 0, offsetDeg: 0 }],
+						injection: "carburettor",
+						plugs: 2,
+						valveLift: "fixed",
+					}}
+					callouts={[{ item: 1, spot: "cam" }]}
+					label="Sample pushrod cycle"
 				/>
 			</Sheet>
 			<Sheet>

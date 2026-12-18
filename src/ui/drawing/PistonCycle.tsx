@@ -102,7 +102,11 @@ const Valves = ({ f, at, switched }: { f: PistonFrame; at: Placed; switched: boo
 					<g className={drawing.part}>
 						<circle cx={v.pivot[0] + b * 0.02} cy={v.pivot[1]} r={b * 0.035} />
 						<path
-							d={`M${v.pivot[0] + b * 0.02} ${v.pivot[1] + v.side * b * 0.035}V${v.pivot[1] + v.side * b * 0.12}`}
+							d={
+								v.pushrod === null
+									? `M${v.pivot[0] + b * 0.02} ${v.pivot[1] + v.side * b * 0.035}V${v.pivot[1] + v.side * b * 0.12}`
+									: `M${v.pivot[0] + b * 0.055} ${v.pivot[1]}H${v.pivot[0] + b * 0.14}`
+							}
 						/>
 					</g>
 				)}

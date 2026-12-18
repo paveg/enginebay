@@ -40,7 +40,12 @@ const schematicTerms = (
 			]
 		: [
 				["bore", "stroke", ...(rodEstimated ? [] : (["rod length"] as const)), "compression"],
-				["valve gear", "ports", "injectors", ...turbos],
+				[
+					"valve gear",
+					"ports",
+					...(shape.injection === "carburettor" ? [] : (["injectors"] as const)),
+					...turbos,
+				],
 			];
 };
 

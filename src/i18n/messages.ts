@@ -4,7 +4,7 @@ import { formatMm, formatRatio, layoutLabel, spelledCount } from "../lib/engine"
 import type { LayoutOf } from "../lib/engine";
 import type { Locale } from "./locale";
 
-type Layout = "flat" | "inline" | "v" | "rotary";
+type Layout = "flat" | "inline" | "v" | "rotary" | "radial";
 type Injection = PistonShape["injection"];
 export type SchematicTerm =
 	| "bore"
@@ -45,10 +45,13 @@ const en = {
 		present: "present",
 		thousands: (n: number): string => n.toLocaleString("en"),
 		layout: (e: LayoutOf): string => layoutLabel(e),
-		groups: { flat: "Flat", inline: "Inline", v: "V", rotary: "Rotary" } satisfies Record<
-			Layout,
-			string
-		>,
+		groups: {
+			flat: "Flat",
+			inline: "Inline",
+			v: "V",
+			rotary: "Rotary",
+			radial: "Radial",
+		} satisfies Record<Layout, string>,
 	},
 	home: {
 		title: "Engine specs, section drawings and exploded views",
@@ -100,7 +103,9 @@ const en = {
 		seoLayout: (e: LayoutOf): string =>
 			e.layout === "rotary"
 				? `${e.rotors}-rotor rotary`
-				: `${e.layout === "v" ? "V" : e.layout}-${e.cylinders}`,
+				: e.layout === "radial"
+					? layoutLabel(e).toLowerCase()
+					: `${e.layout === "v" ? "V" : e.layout}-${e.cylinders}`,
 		cooling: { air: "air-cooled", water: "water-cooled" },
 		bankAngle: (deg: number): string => ` at ${deg}°`,
 		engineRow: (layout: string, cooling: string): string => `${layout}, ${cooling}`,
@@ -194,6 +199,7 @@ const en = {
 					port: "injector in the inlet port",
 					direct: "injector in the chamber",
 					dual: "injectors in the port and the chamber",
+					carburettor: "mixture from the carburettor through the inlet port",
 				}[injection]
 			}`,
 		rotorDetail: "Detail A, enlarged: leading and trailing plugs",
@@ -256,11 +262,13 @@ const ja: Messages = {
 					return `${JA_LAYOUT[e.layout]}${e.cylinders}気筒`;
 				case "v":
 					return `V型${e.cylinders}気筒`;
+				case "radial":
+					return `${e.rows === 2 ? "複列星型" : "星型"}${e.cylinders}気筒`;
 				case "rotary":
 					return `${e.rotors}ローター`;
 			}
 		},
-		groups: { flat: "水平対向", inline: "直列", v: "V型", rotary: "ロータリー" },
+		groups: { flat: "水平対向", inline: "直列", v: "V型", rotary: "ロータリー", radial: "星型" },
 	},
 	home: {
 		title: "エンジンの諸元・断面図・分解図",
@@ -293,7 +301,7 @@ const ja: Messages = {
 					: [`ボア ${specs.piston.boreMm} × ストローク ${specs.piston.strokeMm} mm`]),
 				`圧縮比 ${specs.compression}:1`,
 				...(specs.piston === undefined ? [] : [`点火順序 ${specs.piston.firingOrder.join("-")}`]),
-			].join("、")}。搭載車: ${cars.join("、")}。${summary}`,
+			].join("、")}。搭載: ${cars.join("、")}。${summary}`,
 		seoLayout: (e: LayoutOf): string =>
 			e.layout === "rotary" ? `${e.rotors}ローターのロータリー` : ja.common.layout(e),
 		cooling: { air: "空冷", water: "水冷" },
@@ -307,7 +315,7 @@ const ja: Messages = {
 			type: "型式",
 			maker: "メーカー",
 			years: "生産年",
-			fitted: "搭載車",
+			fitted: "搭載",
 			compression: "圧縮比",
 			boreStroke: "ボア × ストローク",
 			firing: "点火順序",
@@ -389,6 +397,7 @@ const ja: Messages = {
 					port: "吸気ポートのインジェクター",
 					direct: "燃焼室のインジェクター",
 					dual: "ポートと燃焼室のインジェクター",
+					carburettor: "キャブレターから吸気ポートに入る混合気",
 				}[injection]
 			}`,
 		rotorDetail: "詳細A（拡大）: リーディングプラグとトレーリングプラグ",
