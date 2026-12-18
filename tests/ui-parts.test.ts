@@ -59,3 +59,16 @@ describe("design-system parts", () => {
 	it("U4 gives no part a className or style prop", () =>
 		expect(noPartTakesClassNameOrStyle).toBe("none"));
 });
+
+describe("TitleBlock", () => {
+	it("U6 lets a hyphenated value wrap after each hyphen, which WebKit will not do between digits", async () => {
+		const { renderToStaticMarkup } = await import("react-dom/server");
+		const { TitleBlock } = await import("../src/ui/TitleBlock");
+		const { createElement } = await import("react");
+		const html = renderToStaticMarkup(
+			createElement(TitleBlock, { rows: [{ label: "Firing", value: "1-10-5" }] }),
+		);
+		expect(html).toContain("<dd");
+		expect(html).toMatch(/1-<wbr\/?>10-<wbr\/?>5/);
+	});
+});
