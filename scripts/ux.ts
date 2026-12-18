@@ -77,6 +77,11 @@ const layoutProblems = (page: Page, minTarget: number) =>
 				const ctm = el.closest("svg")?.getScreenCTM() ?? null;
 				const size =
 					Number.parseFloat(style.fontSize) * (ctm === null ? 1 : Math.hypot(ctm.a, ctm.b));
+				if (text && ctm === null && el.scrollWidth > el.clientWidth + 1) {
+					problems.push(
+						`text runs ${el.scrollWidth - el.clientWidth}px out of its box: "${label}"`,
+					);
+				}
 				if (text && size < minText) {
 					problems.push(`${size.toFixed(1)}px text: "${label}"`);
 				}
