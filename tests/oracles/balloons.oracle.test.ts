@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
-import { RING_STEP, placeBalloons } from "../../src/lib/balloons";
+import { RING_STEP, placeBalloons, placeInGutters } from "../../src/lib/balloons";
 import type { Field, Point } from "../../src/lib/balloons";
 import { oracle } from "./oracle";
 
@@ -152,5 +152,64 @@ describe("stage balloons (src/lib/balloons)", () => {
 			[200, 80],
 			[200, 60],
 		]);
+	});
+
+	const tall = fields.map((f) => ({ ...f, height: f.width + f.height }));
+	const gutterHistories: fc.Arbitrary<History> = tall.chain((field) =>
+		fc.record({
+			field: fc.constant(field),
+			anchors: fc.array(
+				fc.tuple(
+					fc.integer({ min: 0, max: field.width }),
+					fc.integer({ min: 0, max: field.height }),
+				),
+				{ maxLength: 30 },
+			),
+		}),
+	);
+
+	it("BL5 lines gutter balloons up in view, apart, in their anchors' order, upper half on top", () => {
+		fc.assert(
+			fc.property(gutterHistories, ({ anchors, field: f }) => {
+				const spots = placeInGutters(anchors, f);
+				const apart = 2 * f.radius + f.gap;
+				const shown = spots.flatMap((p, i) => (p === null ? [] : [{ p, a: anchors[i] ?? [0, 0] }]));
+				for (const { p } of shown) {
+					expect(inView(p, f)).toBe(true);
+				}
+				for (const [i, s] of shown.entries()) {
+					for (const t of shown.slice(i + 1)) {
+						expect(Math.hypot(s.p[0] - t.p[0], s.p[1] - t.p[1])).toBeGreaterThan(apart - 1e-6);
+						if (s.p[1] === t.p[1]) {
+							expect(
+								Math.sign(s.p[0] - t.p[0]) * Math.sign(s.a[0] - t.a[0]),
+							).toBeGreaterThanOrEqual(0);
+						}
+					}
+				}
+				const ys = anchors.map((a) => a[1]).toSorted((x, y) => x - y);
+				const split = ys[Math.ceil(anchors.length / 2) - 1] ?? 0;
+				for (const { p, a } of shown) {
+					if (a[1] < split) {
+						expect(p[1]).toBeLessThan(f.height / 2);
+					}
+					if (a[1] > split) {
+						expect(p[1]).toBeGreaterThan(f.height / 2);
+					}
+				}
+				const perRow = Math.floor((f.width - 2 * f.margin) / apart) + 1;
+				const fit = Math.ceil(anchors.length / 2) <= 2 * perRow;
+				expect(spots.every((p) => p !== null)).toBe(fit || anchors.length === 0);
+			}),
+		);
+	});
+
+	it("BL6 puts a lone gutter balloon straight above its anchor, and a crowded side in two rows", () => {
+		const field = { width: 200, height: 400, radius: 10, margin: 10, reach: 0, gap: 0, rings: 0 };
+		expect(placeInGutters([[50, 100]], field)).toEqual([[50, 10]]);
+		const row = Array.from({ length: 24 }, (_, i): Point => [i * 8, i < 12 ? 0 : 400]);
+		const ys = new Set(placeInGutters(row, field).map((p) => p?.[1]));
+		expect([...ys].toSorted((a = 0, b = 0) => a - b)).toEqual([10, 30, 370, 390]);
+		expect(placeInGutters([...row, ...row], field).filter((p) => p === null)).toHaveLength(48);
 	});
 });

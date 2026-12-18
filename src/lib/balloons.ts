@@ -45,3 +45,41 @@ export const placeBalloons = (anchors: ReadonlyArray<Point>, f: Field): Array<Po
 		return null;
 	});
 };
+
+type Anchored = { a: Point; i: number };
+
+const spread = (members: ReadonlyArray<Anchored>, from: number, to: number, apart: number) => {
+	let left = -Infinity;
+	const lefts = members.map((m) => {
+		left = Math.max(m.a[0], from, left + apart);
+		return { m, x: left };
+	});
+	let right = to + apart;
+	return lefts.toReversed().map(({ m, x }) => {
+		right = Math.min(x, right - apart);
+		return { m, x: right };
+	});
+};
+
+export const placeInGutters = (anchors: ReadonlyArray<Point>, f: Field): Array<Point | null> => {
+	const apart = 2 * f.radius + f.gap;
+	const perRow = Math.floor((f.width - 2 * f.margin) / apart) + 1;
+	const byHeight = anchors.map((a, i): Anchored => ({ a, i })).toSorted((p, q) => p.a[1] - q.a[1]);
+	const half = Math.ceil(anchors.length / 2);
+	const spots: Array<Point | null> = anchors.map(() => null);
+	for (const [top, side] of [
+		[true, byHeight.slice(0, half)],
+		[false, byHeight.slice(half)],
+	] as const) {
+		const rows = Math.ceil(side.length / perRow);
+		const inX = rows > 2 ? [] : side.toSorted((p, q) => p.a[0] - q.a[0]);
+		for (let row = 0; row < rows; row++) {
+			const members = inX.filter((_, k) => k % rows === row);
+			const depth = f.margin + (rows - 1 - row) * apart;
+			for (const { m, x } of spread(members, f.margin, f.width - f.margin, apart)) {
+				spots[m.i] = [x, top ? depth : f.height - depth];
+			}
+		}
+	}
+	return spots;
+};
