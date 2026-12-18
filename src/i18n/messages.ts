@@ -301,7 +301,7 @@ const ja: Messages = {
 					: [`ボア ${specs.piston.boreMm} × ストローク ${specs.piston.strokeMm} mm`]),
 				`圧縮比 ${specs.compression}:1`,
 				...(specs.piston === undefined ? [] : [`点火順序 ${specs.piston.firingOrder.join("-")}`]),
-			].join("、")}。搭載車: ${cars.join("、")}。${summary}`,
+			].join("、")}。搭載: ${cars.join("、")}。${summary}`,
 		seoLayout: (e: LayoutOf): string =>
 			e.layout === "rotary" ? `${e.rotors}ローターのロータリー` : ja.common.layout(e),
 		cooling: { air: "空冷", water: "水冷" },
@@ -315,7 +315,7 @@ const ja: Messages = {
 			type: "型式",
 			maker: "メーカー",
 			years: "生産年",
-			fitted: "搭載車",
+			fitted: "搭載",
 			compression: "圧縮比",
 			boreStroke: "ボア × ストローク",
 			firing: "点火順序",
