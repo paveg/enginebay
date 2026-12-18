@@ -129,6 +129,24 @@
 	white-space: nowrap;
 }
 
+@media (max-width: 24em) {
+	.readout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.cell {
+		border-right: 0;
+	}
+
+	.cell:nth-last-child(-n + 2):nth-child(odd) {
+		border-bottom: var(--line-width) solid var(--color-rule);
+	}
+
+	.cell:last-child {
+		border-bottom: 0;
+	}
+}
+
 .play {
 	display: grid;
 }
