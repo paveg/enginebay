@@ -125,7 +125,6 @@
 	display: grid;
 	gap: var(--space-1);
 	padding: var(--space-2) var(--space-3);
-	white-space: nowrap;
 }
 
 .spec + .spec {

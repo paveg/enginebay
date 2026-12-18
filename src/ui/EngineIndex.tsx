@@ -79,7 +79,7 @@ const Card = ({ engine, total }: { engine: EngineCard; total: number }) => {
 				</span>
 				<span className={styles.spec}>
 					<span className={styles.label}>{m.home.card.capacity}</span>
-					{m.common.thousands(engine.displacementCc)} cc
+					{bindUnits(`${m.common.thousands(engine.displacementCc)} cc`)}
 				</span>
 				<span className={styles.spec}>
 					<span className={styles.label}>{m.home.card.built}</span>

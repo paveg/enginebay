@@ -59,6 +59,7 @@ const FIT_WIDE = 0.9;
 const FIT_TALL = 0.96;
 const FLOOR_DROP = 3.4;
 const NARROW_PX = 600;
+const CROWDED_PX = 320;
 const NARROW: Omit<Field, "width" | "height"> = {
 	radius: 13,
 	margin: HIT_RADIUS,
@@ -289,9 +290,13 @@ export const mountStage = (
 	let introStart = -1;
 	let last = performance.now();
 	let frame = 0;
+	const gutters = () => width < NARROW_PX;
+	const crowded = () => gutters() && height < CROWDED_PX;
 	const fitDistance = (radius: number) => {
-		const v = (FOV * Math.PI) / 360;
-		const h = Math.atan(Math.tan(v) * camera.aspect);
+		const half = Math.tan((FOV * Math.PI) / 360);
+		const band = gutters() && !crowded() ? field.margin + field.radius + field.gap : 0;
+		const v = Math.atan((half * (height - 2 * band)) / height);
+		const h = Math.atan(half * camera.aspect);
 		return (radius / Math.sin(Math.min(v, h))) * (camera.aspect < 1 ? FIT_TALL : FIT_WIDE);
 	};
 
@@ -304,14 +309,17 @@ export const mountStage = (
 			}
 			return;
 		}
-		const anchors = balloons.map((b): Point => {
+		const lit = spotlight.get();
+		const shown = crowded() ? balloons.filter((b) => b.pin.item === lit) : balloons;
+		const anchors = shown.map((b): Point => {
 			anchorOf(model.parts, b.pin, spot).project(camera);
 			return [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height];
 		});
-		const spots = (height > width ? placeInGutters : placeBalloons)(anchors, field);
-		for (const [i, b] of balloons.entries()) {
-			const at = spots[i];
-			const [ax, ay] = anchors[i] ?? [0, 0];
+		const placed = (gutters() && !crowded() ? placeInGutters : placeBalloons)(anchors, field);
+		for (const b of balloons) {
+			const k = shown.indexOf(b);
+			const at = k < 0 ? null : placed[k];
+			const [ax, ay] = anchors[k] ?? [0, 0];
 			b.g.setAttribute("visibility", at ? "visible" : "hidden");
 			b.at = at ?? null;
 			if (at) {
