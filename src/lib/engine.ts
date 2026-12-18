@@ -19,8 +19,7 @@ export const yearRange = (years: { from: number; to?: number }, present = "prese
 export const formatRatio = (ratio: number): string => `${ratio.toFixed(1)} : 1`;
 
 export type LayoutOf =
-	| { layout: "flat" | "inline" | "v"; cylinders: number }
-	| { layout: "radial"; cylinders: number; rows: number }
+	| { layout: "flat" | "inline" | "v" | "radial"; cylinders: number; rows?: number | undefined }
 	| { layout: "rotary"; rotors: number };
 
 export const layoutLabel = (e: LayoutOf): string => {

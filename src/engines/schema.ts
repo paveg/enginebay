@@ -21,6 +21,7 @@ import {
 	string,
 } from "valibot";
 import type { InferOutput } from "valibot";
+import { firesAtTopDeadCentre, radialLayout } from "../lib/cylinders";
 import { displacementCc, isFiringOrder } from "../lib/engine";
 
 const positive = pipe(number(), finite(), gtValue(0));
@@ -48,6 +49,9 @@ export const STAGE_PARTS = [
 	"valves",
 	"camshaft",
 	"camdrive",
+	"pushrods",
+	"supercharger",
+	"propeller",
 ] as const;
 
 export const PART_SHAPES = [
@@ -63,6 +67,8 @@ export const PART_SHAPES = [
 	"gear",
 	"catalyst",
 	"silencer",
+	"articulated",
+	"carburettor",
 ] as const;
 
 export const PART_ROLES = [
@@ -118,7 +124,6 @@ const common = {
 		cars: pipe(array(pipe(string(), nonEmpty(), maxLength(40))), nonEmpty(), maxLength(5)),
 	}),
 	cooling: picklist(["air", "water"]),
-	induction: optional(picklist(["natural", "turbo"]), "natural"),
 	turbo: optional(picklist(["single", "twin-scroll", "parallel", "sequential"])),
 	compression: pipe(positive, minValue(1)),
 	years: strictObject({ from: year, to: optional(year) }),
@@ -128,8 +133,10 @@ const common = {
 
 const pistonEngine = strictObject({
 	...common,
-	layout: picklist(["flat", "inline", "v"]),
-	cylinders: pipe(count, maxValue(16)),
+	layout: picklist(["flat", "inline", "v", "radial"]),
+	induction: optional(picklist(["natural", "turbo", "supercharged"]), "natural"),
+	cylinders: pipe(count, maxValue(18)),
+	rows: optional(picklist([1, 2])),
 	numbering: optional(picklist(["halves", "alternate"]), "halves"),
 	bankAngleDeg: optional(pipe(positive, maxValue(180))),
 	estimated: optional(array(picklist(["firingOrder", "rodMm"])), []),
@@ -153,14 +160,40 @@ const pistonEngine = strictObject({
 const rotaryEngine = strictObject({
 	...common,
 	layout: picklist(["rotary"]),
+	induction: optional(picklist(["natural", "turbo"]), "natural"),
 	rotors: pipe(count, maxValue(4)),
 	radiusMm: positive,
 	eccentricityMm: positive,
 	rotorWidthMm: positive,
 });
 
-export const engineSchema = pipe(
+const laidOut = pipe(
 	variant("layout", [pistonEngine, rotaryEngine]),
+	check(
+		(e) => e.layout === "rotary" || (e.layout === "radial") === (e.rows !== undefined),
+		"rows (1 or 2) is required for a radial engine and only for one",
+	),
+	check(
+		(e) => e.layout !== "radial" || (e.cylinders / (e.rows ?? 1)) % 2 === 1,
+		"a four-stroke radial fires every other cylinder, so each row needs an odd number: set cylinders to an odd multiple of rows",
+	),
+	check(
+		(e) =>
+			e.layout !== "radial" ||
+			firesAtTopDeadCentre(radialLayout(e.cylinders, e.rows ?? 1, e.firingOrder, e.boreMm)),
+		"a radial's firingOrder must follow its throws: each next cylinder is the one a throw reaches 720 / cylinders degrees later (1-3-5-...-2-4-... for one row)",
+	),
+	check(
+		(e) =>
+			e.layout === "rotary" ||
+			((e.layout === "radial") === (e.valvetrain === "pushrod") &&
+				(e.layout === "radial") === (e.induction === "supercharged")),
+		"pushrods and a gear-driven supercharger are drawn only on a radial, and a radial only with both: set valvetrain and induction to match the layout",
+	),
+);
+
+export const engineSchema = pipe(
+	laidOut,
 	check(
 		(e) => e.layout === "rotary" || isFiringOrder(e.firingOrder, e.cylinders),
 		"firingOrder must use each cylinder once",
@@ -231,7 +264,7 @@ export const engineSchema = pipe(
 );
 
 export type Engine = InferOutput<typeof engineSchema>;
-export type PistonEngine = Extract<Engine, { layout: "flat" | "inline" | "v" }>;
+export type PistonEngine = Extract<Engine, { layout: "flat" | "inline" | "v" | "radial" }>;
 export type RotaryEngine = Extract<Engine, { layout: "rotary" }>;
 export type Part = InferOutput<typeof partSchema>;
 export type Source = InferOutput<typeof sourceSchema>;

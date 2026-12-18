@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { engines, findEngine, neighbours, parseEngines } from "../src/engines";
-import type { PartRole } from "../src/engines/schema";
+import type { PartRole, PistonEngine } from "../src/engines/schema";
 import { cylinderPlaces, pairing, pinDeg, sectionBanks, vLayout } from "../src/lib/cylinders";
 import { breakOnlyBeforeChassisCode, displacementCc, sweptCc } from "../src/lib/engine";
 import { rotaryDisplacementCc } from "../src/lib/rotary";
@@ -36,7 +36,7 @@ const rotaryValid = {
 };
 
 const MAKERS =
-	/\b(Porsche|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ|Yaris|Corolla|Levorg|Forester|Outback|Legacy)\b|ポルシェ|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ|ヤリス|カローラ|レヴォーグ|フォレスター|アウトバック|レガシィ/i;
+	/\b(Porsche|Nakajima|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ|Yaris|Corolla|Levorg|Forester|Outback|Legacy)\b|ポルシェ|中島|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ|ヤリス|カローラ|レヴォーグ|フォレスター|アウトバック|レガシィ/i;
 const copy = (e: (typeof engines)[number]) => {
 	const { sources: _sources, maker: _maker, cars: _cars, ja, ...rest } = e;
 	const { maker: _jaMaker, cars: _jaCars, ...jaCopy } = ja;
@@ -49,7 +49,8 @@ const OWN_IMAGES = new Set([
 	"public/favicon.svg",
 	"public/og.png",
 ]);
-const BRANDED = /^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|Acura|Nissan|BMW|Porsche) \S/;
+const BRANDED =
+	/^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|Acura|Nissan|BMW|Porsche|Mitsubishi|Nakajima) \S/;
 const BRAND_MARK = /logo|emblem|badge|marque|crest/i;
 const IMAGE = /\.(svg|png|jpe?g|webp|gif|avif|ico)$/i;
 const images = () =>
@@ -194,6 +195,59 @@ describe("engine definitions (engines/*.json)", () => {
 		const banks = e?.firingOrder.map((n) => places.find((p) => p.n === n)?.bank);
 		expect(banks).toEqual([-1, 1, -1, 1, -1, 1]);
 		expect(places.map((p) => p.fireAtDeg)).toEqual([0, 120, 240, 360, 480, 600]);
+	});
+
+	it("E30 gives the Sakae 21 27,874 cc on two rows of seven, firing each cylinder as its throw reaches it", () => {
+		const e = piston("sakae-21");
+		expect(e && [sweptCc(e), e.layout, e.rows, e.cylinders]).toEqual([27_874, "radial", 2, 14]);
+		expect(e && [e.valvetrain, e.induction, e.injection]).toEqual([
+			"pushrod",
+			"supercharged",
+			"carburettor",
+		]);
+		expect(e?.estimated).toEqual(["firingOrder", "rodMm"]);
+	});
+
+	const radial = structuredClone(findEngine("sakae-21"));
+	const parseRadial = (change: Partial<PistonEngine>) =>
+		parseEngines([{ file: "engines/sakae-21.json", data: { ...radial, ...change } }]);
+
+	it.each([
+		["a radial with no rows", { rows: undefined }, "rows (1 or 2) is required"],
+		[
+			"a row of an even number of cylinders",
+			{ cylinders: 12, firingOrder: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+			"each row needs an odd number",
+		],
+		[
+			"a radial firing order out of step with its throws",
+			{ firingOrder: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
+			"must follow its throws",
+		],
+		[
+			"a radial with an overhead cam",
+			{ valvetrain: "overhead-cam" as const },
+			"drawn only on a radial",
+		],
+		["a radial with no supercharger", { induction: "natural" as const }, "drawn only on a radial"],
+	])("E31 rejects %s and names the problem", (_name, change, words) => {
+		expect(() => parseRadial(change)).toThrow(words);
+	});
+
+	it.each([
+		["rows on a flat engine", { rows: 2 }, "rows (1 or 2) is required"],
+		["pushrods on a flat engine", { valvetrain: "pushrod" }, "drawn only on a radial"],
+		["a supercharged flat engine", { induction: "supercharged" }, "drawn only on a radial"],
+	])("E31 rejects %s and names the problem", (_name, change, words) => {
+		expect(() => parseOne({ ...valid, ...change })).toThrow(words);
+	});
+
+	it("E31 accepts a one-row radial firing every other cylinder", () => {
+		expect(
+			parseRadial({ rows: 1, cylinders: 7, firingOrder: [1, 3, 5, 7, 2, 4, 6] }).map((e) =>
+				e.layout === "radial" ? e.rows : undefined,
+			),
+		).toEqual([1]);
 	});
 
 	it("E13 gives the 13B-REW its published 654 cc a chamber, 1,308 cc in all", () => {

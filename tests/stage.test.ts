@@ -6,12 +6,13 @@ import { STAGE_PARTS } from "../src/engines/schema";
 import type { PartShape } from "../src/engines/schema";
 import type { Engine } from "../src/engines";
 import { bankPose, pistonFrame } from "../src/cycle/pose";
-import { cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
+import { axisDeg, cylinderPlaces, sectionBanks } from "../src/lib/cylinders";
 import { EXHAUST_PEAK_DEG, INTAKE_PEAK_DEG } from "../src/lib/valves";
 import { TURBOS, buildEngine } from "../src/stage/engine";
 import { turbo } from "../src/stage/parts/inline";
 import { meshesOf, shapeOf } from "../src/stage/kit";
 import { caseBox } from "../src/stage/parts/case";
+import { radialFrame } from "../src/stage/parts/radial";
 import { anchorOf, lift, litBy } from "../src/stage/pieces";
 import { paperTheme } from "../src/stage/theme";
 
@@ -119,7 +120,8 @@ const lowBarrels = (engine: Engine) => {
 			.filter((p) => p.name === name)
 			.map((p) => new Box3().setFromObject(p.group).getCenter(new Vector3()).y);
 	const [crank] = centre("crank");
-	return centre("barrel").flatMap((y, i) =>
+	const barrels = centre("barrel");
+	return (engine.layout === "radial" ? barrels.slice(0, 1) : barrels).flatMap((y, i) =>
 		crank !== undefined && y < crank - 0.05 ? [`${engine.slug} barrel ${i}`] : [],
 	);
 };
@@ -279,7 +281,7 @@ const sharedAnchors = (e: Engine, anchor = anchorOf, model = explodedOf(e)) => {
 };
 
 describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
-	it("G11 stands every engine the right way up: no cylinder sits below the crank", () =>
+	it("G11 stands every engine the right way up: no cylinder sits below the crank, and a radial's cylinder 1 at the top", () =>
 		expect(engines.flatMap(lowBarrels)).toEqual([]));
 
 	it("G10 turns every engine clockwise seen from its pulley, as a real crank turns", () =>
@@ -349,7 +351,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 	it("G3 lists as stage groups exactly the groups the 3D models build", () =>
 		expect(new Set(engines.flatMap((e) => [...built(e)]))).toEqual(new Set(STAGE_PARTS)));
 
-	it("G4 turns each camshaft at half crank speed: with the crank, against it on the 993's layshaft", () => {
+	it("G4 turns each camshaft at half crank speed (with the crank, against it on the 993's layshaft) and a radial's cam rings at 1 / (cylinders per row + 1)", () => {
 		expect(
 			Object.fromEntries(
 				engines.flatMap((e) => (e.layout === "rotary" ? [] : [[e.slug, turns(e)]])),
@@ -371,6 +373,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			fa24: [0.5],
 			"g16e-gts": [0.5],
 			cb18: [0.5],
+			"sakae-21": [0.125],
 		});
 	});
 
@@ -432,7 +435,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		expect(sump("1lr-gue") - sump("1gr-fe")).toBeGreaterThan(0);
 	});
 
-	it("G5 builds one camshaft per bank for two valves a cylinder and two for four", () => {
+	it("G5 builds one camshaft per bank for two valves a cylinder and two for four, and one cam ring per radial row", () => {
 		expect(
 			Object.fromEntries(
 				engines.flatMap((e) => (e.layout === "rotary" ? [] : [[e.slug, shafts(e)]])),
@@ -454,6 +457,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			fa24: [2, 2],
 			"g16e-gts": [2],
 			cb18: [2, 2],
+			"sakae-21": [1, 1],
 		});
 	});
 
@@ -574,7 +578,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 
 	it("G14 keeps every connecting rod inside its crankcase through a full turn", () => {
 		const poking = engines.flatMap((engine) => {
-			if (engine.layout === "rotary") {
+			if (engine.layout === "rotary" || engine.layout === "radial") {
 				return [];
 			}
 			const box = caseBox({
@@ -645,7 +649,7 @@ const lobeCentres = (spin: Object3D) => {
 };
 
 const lobeTiming = (engine: Engine) => {
-	if (engine.layout === "rotary") {
+	if (engine.layout === "rotary" || engine.layout === "radial") {
 		return [];
 	}
 	const model = modelOf(engine);
@@ -733,6 +737,151 @@ describe("section cams (src/cycle)", () => {
 			fa24: [0.5, 0.5],
 			"g16e-gts": [0.5],
 			cb18: [0.5, 0.5],
+			"sakae-21": [0.5],
 		});
 	});
+});
+
+const inRoot = (model: Model) => (part: { group: Object3D }) => {
+	model.root.updateMatrixWorld(true);
+	const toRoot = model.root.matrixWorld.clone().invert();
+	return meshesOf(part.group).flatMap((m) => {
+		const pos = m.geometry.getAttribute("position");
+		return Array.from({ length: pos.count }, (_, i) =>
+			new Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(toRoot),
+		);
+	});
+};
+
+const angleOf = (v: Vector3) => ((Math.atan2(v.y, v.z) * 180) / Math.PI + 360) % 360;
+
+const turnGap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+const clusters = (angles: ReadonlyArray<number>) => {
+	const sorted = [...angles].toSorted((a, b) => a - b);
+	const groups: Array<Array<number>> = [];
+	for (const a of sorted) {
+		const g = groups.at(-1);
+		if (g !== undefined && a - (g.at(-1) ?? a) < 4) {
+			g.push(a);
+		} else {
+			groups.push([a]);
+		}
+	}
+	const [first, ...rest] = groups;
+	const last = rest.at(-1);
+	if (first !== undefined && last !== undefined && (first[0] ?? 0) + 360 - (last.at(-1) ?? 0) < 4) {
+		rest.pop();
+		first.push(...last.map((a) => a - 360));
+	}
+	return [first ?? [], ...rest].map((g) => g.reduce((n, a) => n + a, 0) / g.length);
+};
+
+const radialRodsOut = (engine: Engine, model: Model) => {
+	if (engine.layout !== "radial") {
+		return [];
+	}
+	const f = radialFrame(
+		engine === undefined
+			? { crank: { strokeMm: 0, rodMm: 0 }, boreMm: 0 }
+			: {
+					crank: { strokeMm: engine.strokeMm, rodMm: engine.rodMm },
+					boreMm: engine.boreMm,
+				},
+	);
+	const places = cylinderPlaces(engine);
+	const held = (v: Vector3) =>
+		Math.hypot(v.y, v.z) < f.caseR ||
+		places.some((c) => {
+			const u = new Vector3(
+				0,
+				Math.sin((axisDeg(c) * Math.PI) / 180),
+				Math.cos((axisDeg(c) * Math.PI) / 180),
+			);
+			const p = v.clone().setX(v.x - c.alongMm / 100);
+			return (
+				p.dot(u) > 0 &&
+				p
+					.clone()
+					.sub(u.multiplyScalar(p.dot(u)))
+					.length() < f.bore
+			);
+		});
+	const found = new Set<string>();
+	for (let deg = 0; deg < 360; deg += 30) {
+		model.turn(deg);
+		const points = inRoot(model);
+		for (const rod of model.parts.filter((p) => p.name === "rod")) {
+			if (points(rod).some((v) => !held(v))) {
+				found.add(`${engine.slug} at ${deg}`);
+			}
+		}
+	}
+	return [...found];
+};
+
+const ringTiming = (engine: Engine) => {
+	if (engine.layout !== "radial") {
+		return [];
+	}
+	const model = buildEngine(engine, surface);
+	const places = cylinderPlaces(engine);
+	const points = inRoot(model);
+	const feet = model.parts
+		.filter((p) => p.name === "pushrods")
+		.flatMap((p) => points(p).filter((v) => Math.hypot(v.y, v.z) < 1.9));
+	const tracks: Array<Array<Vector3>> = [];
+	for (const v of feet.toSorted((a, b) => a.x - b.x)) {
+		const t = tracks.at(-1);
+		if (t !== undefined && v.x - (t.at(-1)?.x ?? v.x) < 0.05) {
+			t.push(v);
+		} else {
+			tracks.push([v]);
+		}
+	}
+	const rings = model.parts.filter((p) => p.name === "camshaft");
+	return tracks.flatMap((mine) => {
+		const x = mine.reduce((n, v) => n + v.x, 0) / mine.length;
+		return clusters(mine.map(angleOf)).map((at) => {
+			const row = places.filter((c) => Math.abs(c.alongMm / 100 - x) < 1.2);
+			const cyl = row.reduce((a, c) => (turnGap(axisDeg(c), at) < turnGap(axisDeg(a), at) ? c : a));
+			const intake = x > cyl.alongMm / 100 - 0.9;
+			const when = cyl.fireAtDeg + (intake ? INTAKE_PEAK_DEG : EXHAUST_PEAK_DEG);
+			model.turn(when);
+			const track = rings.flatMap(points).filter((v) => Math.abs(v.x - x) < 0.05);
+			const top = Math.max(...track.map((v) => Math.hypot(v.y, v.z)));
+			const lobes = clusters(track.filter((v) => Math.hypot(v.y, v.z) > top - 0.02).map(angleOf));
+			return lobes.some((l) => turnGap(l, at) < 2)
+				? "on time"
+				: `${engine.slug} cyl ${cyl.n} ${intake ? "in" : "ex"} at ${Math.round(at)}°: lobes ${lobes.map(Math.round).join(", ")}`;
+		});
+	});
+};
+
+describe("radial parts (src/stage/parts/radial)", { timeout: 30_000 }, () => {
+	const sakae = engine("sakae-21");
+	const shuffled =
+		sakae.layout === "radial"
+			? { ...sakae, firingOrder: [1, 6, 11, 2, 7, 12, 3, 8, 13, 4, 9, 14, 5, 10] }
+			: sakae;
+
+	it("G21 keeps every master and articulated rod inside the crankcase or its own bore through a turn", () =>
+		expect(radialRodsOut(sakae, buildEngine(sakae, surface))).toEqual([]));
+
+	it("G21 calibration: catches rods slid along the crank, out of their bores", () => {
+		const model = buildEngine(sakae, surface);
+		for (const p of model.parts.filter((x) => x.name === "rod")) {
+			p.group.position.x += 0.8;
+		}
+		expect(radialRodsOut(sakae, model)).not.toEqual([]);
+	});
+
+	it("G22 brings a cam ring lobe under every pushrod when its valve should be fully open", () => {
+		const timing = ringTiming(sakae);
+		expect(timing.filter((t) => t !== "on time")).toEqual([]);
+		expect(timing).toHaveLength(28);
+	});
+
+	it("G22 calibration: catches a firing order the rings were not cut for", () =>
+		expect(ringTiming(shuffled).filter((t) => t !== "on time")).not.toEqual([]));
 });
