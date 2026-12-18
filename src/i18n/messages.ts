@@ -199,6 +199,7 @@ const en = {
 					port: "injector in the inlet port",
 					direct: "injector in the chamber",
 					dual: "injectors in the port and the chamber",
+					carburettor: "mixture from the carburettor through the inlet port",
 				}[injection]
 			}`,
 		rotorDetail: "Detail A, enlarged: leading and trailing plugs",
@@ -396,6 +397,7 @@ const ja: Messages = {
 					port: "吸気ポートのインジェクター",
 					direct: "燃焼室のインジェクター",
 					dual: "ポートと燃焼室のインジェクター",
+					carburettor: "キャブレターから吸気ポートに入る混合気",
 				}[injection]
 			}`,
 		rotorDetail: "詳細A（拡大）: リーディングプラグとトレーリングプラグ",

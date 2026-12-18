@@ -28,11 +28,12 @@ export type PistonShape = {
 	compression: number;
 	cooling: "air" | "water";
 	follower: "bucket" | "rocker";
+	valvetrain: "overhead-cam" | "pushrod";
 	camsPerHead: 1 | 2;
 	camDrive: CamDrive;
 	firingOrder: ReadonlyArray<number>;
 	banks: ReadonlyArray<SectionBank>;
-	injection: "port" | "direct" | "dual";
+	injection: "port" | "direct" | "dual" | "carburettor";
 	plugs: 1 | 2;
 	turbo?: TurboLayout | undefined;
 	valveLift: "fixed" | "switched";
@@ -64,6 +65,7 @@ export type ValveFrame = {
 	tipX: number;
 	cam: Point;
 	pivot: Point | null;
+	pushrod: Point | null;
 	lobe: number;
 	reach: number;
 };
@@ -102,6 +104,8 @@ const SEAT_Y = 0.25;
 const FINGER = 0.34;
 const ROCKER_END = 0.03;
 const ROCKER_T = 0.04;
+const PUSHROD_CLEAR = 0.1;
+const PUSHROD_W = 0.018;
 
 export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const b = shape.boreMm;
@@ -120,45 +124,53 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const tipX = headFrom + b * STEM;
 	const valve = (key: "in" | "ex", side: 1 | -1, peak: number): ValveFrame => {
 		const y = side * b * SEAT_Y;
+		const seat = { key, side, peak, seatX: headFrom, y, tipX };
+		if (shape.valvetrain === "pushrod") {
+			const rodY = side * (b / 2 + s.finDepth + b * PUSHROD_CLEAR);
+			const cam: Point = [s.caseHalf - camRadius, rodY];
+			return {
+				...seat,
+				cam,
+				pivot: [tipX, (y + rodY) / 2],
+				pushrod: [cam[0] + camRadius, rodY],
+				lobe: 1,
+				reach: 1,
+			};
+		}
 		const pivot: Point | null = rocker ? [tipX, y + side * b * FINGER] : null;
 		if (single) {
 			const reach = (SEAT_Y + FINGER - ROCKER_END) / FINGER;
 			const cam: Point = [tipX + b * ROCKER_T + camRadius, 0];
-			return { key, side, peak, seatX: headFrom, y, tipX, cam, pivot, lobe: reach, reach };
+			return { ...seat, cam, pivot, pushrod: null, lobe: reach, reach };
 		}
 		const cam: Point = rocker
 			? [tipX + b * 0.05 + camRadius, y + (side * b * FINGER) / 2]
 			: [tipX + b * 0.08 + camRadius, y];
-		return {
-			key,
-			side,
-			peak,
-			seatX: headFrom,
-			y,
-			tipX,
-			cam,
-			pivot,
-			lobe: rocker ? 0.5 : 1,
-			reach: 1,
-		};
+		return { ...seat, cam, pivot, pushrod: null, lobe: rocker ? 0.5 : 1, reach: 1 };
 	};
 	const inlet = valve("in", -1, INTAKE_PEAK);
+	const outlet = valve("ex", 1, EXHAUST_PEAK);
 	const right = tipX + b * 0.13 + camRadius * 2 + maxLift;
 	const boreDimX = right + b * 0.2;
 	const grow = lettering - 1;
 	const padY = b * 0.32 * grow;
 	const rise = b / 2 + s.finDepth;
 	const left = -s.caseHalf - b * 0.15;
-	const camReach = rocker ? b * (SEAT_Y + FINGER) + b * 0.06 : 0;
+	const camReach =
+		inlet.pushrod === null
+			? rocker
+				? b * (SEAT_Y + FINGER) + b * 0.06
+				: 0
+			: Math.abs(inlet.pushrod[1]) + b * 0.06;
 	const top = Math.max(rise + b * 0.2, camReach + b * 0.1) + padY;
 	const bottom = Math.max(rise + b * 0.55, camReach + b * 0.1) + padY;
 	const width = boreDimX + b * 0.8 + b * 0.65 * grow - left;
 	const below = shape.turbo === undefined ? 0 : b * 0.3;
 	const own: View = { x: left, y: -top, width, height: top + bottom + below };
-	const direct = shape.injection !== "port";
+	const direct = shape.injection === "direct" || shape.injection === "dual";
 	const plugYs = shape.plugs === 2 ? [-b * 0.07, b * 0.07] : [direct ? b * 0.05 : 0];
 	const injectors: Array<Injector> = [];
-	if (shape.injection !== "direct") {
+	if (shape.injection === "port" || shape.injection === "dual") {
 		injectors.push({ kind: "port", tip: [headFrom + b * 0.24, -b * 0.47], angleDeg: 40 });
 	}
 	if (direct) {
@@ -186,7 +198,7 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 		bore: b,
 		s,
 		clearance,
-		valves: [inlet, valve("ex", 1, EXHAUST_PEAK)],
+		valves: [inlet, outlet],
 		camRadius,
 		maxLift,
 		sparks: plugYs.map((y): Point => [headFrom + b * 0.02, y]),
@@ -324,10 +336,17 @@ export const voluteOutline = (radius: number): string => {
 export const valveTransform = (lift: number): string => `translate(${-lift} 0)`;
 
 export const camTransform = (v: ValveFrame, camDeg: number): string =>
-	`translate(${v.cam[0]} ${v.cam[1]}) rotate(${180 + camDeg})`;
+	`translate(${v.cam[0]} ${v.cam[1]}) rotate(${(v.pushrod === null ? 180 : 0) + camDeg})`;
 
 export const followerPath = (f: PistonFrame, v: ValveFrame, lift: number): string => {
 	const x = v.tipX - lift;
+	if (v.pushrod !== null) {
+		const [foot, rodY] = v.pushrod;
+		const t = f.bore * ROCKER_T;
+		const w = f.bore * PUSHROD_W;
+		const up = v.tipX + lift;
+		return `M${x} ${v.y}L${up} ${rodY}L${up + t} ${rodY}L${x + t} ${v.y}ZM${foot + lift} ${rodY - w}H${up}V${rodY + w}H${foot + lift}Z`;
+	}
 	if (v.pivot === null) {
 		const w = f.bore * 0.1;
 		return `M${x} ${v.y - w}H${x + f.bore * 0.08}V${v.y + w}H${x}Z`;

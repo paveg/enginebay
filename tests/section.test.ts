@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
+import { camTransform, followerPath, pistonFrame, pistonPose } from "../src/cycle/pose";
+import type { PistonShape } from "../src/cycle/pose";
 import { sectionLayout } from "../src/lib/section";
 import type { SectionLayout } from "../src/lib/section";
 
@@ -63,4 +65,57 @@ describe("section layout", () => {
 			  },
 			}
 		`));
+});
+
+const pushrodShape: PistonShape = {
+	kind: "piston",
+	boreMm: 130,
+	strokeMm: 150,
+	rodMm: 300,
+	compression: 7.2,
+	cooling: "air",
+	follower: "rocker",
+	valvetrain: "pushrod",
+	camsPerHead: 2,
+	camDrive: "crank",
+	firingOrder: [1, 3, 5, 7, 2, 4, 6],
+	banks: [{ n: 1, axisDeg: 0, offsetDeg: 0 }],
+	injection: "carburettor",
+	plugs: 2,
+	valveLift: "fixed",
+};
+
+const lobeAt = (transform: string) => {
+	const deg = Number(/rotate\((-?[\d.e-]+)\)/.exec(transform)?.[1]);
+	return Math.round(Math.cos((deg * Math.PI) / 180));
+};
+
+describe("pushrod section (src/cycle)", () => {
+	const f = pistonFrame(pushrodShape);
+
+	it("S2 opens a pushrod valve from a cam in the crankcase: the lobe points out at the pushrod at full lift", () => {
+		expect(f.valves.map((v) => v.cam[0] < f.s.caseHalf)).toEqual([true, true]);
+		expect(
+			f.valves.map((v) => lobeAt(camTransform(v, pistonPose(f, v.peak).camDeg[v.key]))),
+		).toEqual([1, 1]);
+	});
+
+	it("S3 rocks the rocker on its pivot: the pushrod end rises as the valve end falls", () => {
+		const [inlet] = f.valves;
+		const xs = (lift: number) =>
+			[...followerPath(f, inlet, lift).matchAll(/[ML](-?[\d.]+) /g)].map((m) => Number(m[1]));
+		const [down0, up0] = xs(0);
+		const [down, up] = xs(10);
+		expect([round((down ?? 0) - (down0 ?? 0)), round((up ?? 0) - (up0 ?? 0))]).toEqual([-10, 10]);
+	});
+
+	it("S4 draws no injector on a carburettor engine and keeps the overhead cam on the others", () => {
+		expect(f.injectors).toEqual([]);
+		const ohc = pistonFrame({ ...pushrodShape, valvetrain: "overhead-cam", injection: "port" });
+		expect(ohc.valves.map((v) => [v.pushrod, v.cam[0] > ohc.s.head.to])).toEqual([
+			[null, true],
+			[null, true],
+		]);
+		expect(ohc.injectors.map((i) => i.kind)).toEqual(["port"]);
+	});
 });
