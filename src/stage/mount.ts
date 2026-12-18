@@ -12,7 +12,7 @@ import {
 	Vector3,
 	WebGLRenderer,
 } from "three";
-import { HIT_RADIUS, placeBalloons } from "../lib/balloons";
+import { HIT_RADIUS, placeBalloons, placeInGutters } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
 import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
 import { buildEngine } from "./engine";
@@ -308,7 +308,7 @@ export const mountStage = (
 			anchorOf(model.parts, b.pin, spot).project(camera);
 			return [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height];
 		});
-		const spots = placeBalloons(anchors, field);
+		const spots = (height > width ? placeInGutters : placeBalloons)(anchors, field);
 		for (const [i, b] of balloons.entries()) {
 			const at = spots[i];
 			const [ax, ay] = anchors[i] ?? [0, 0];
