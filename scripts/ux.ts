@@ -121,10 +121,12 @@ const stageProblems = async (page: Page) => {
 	await stage.scrollIntoViewIfNeeded();
 	const canvas = page.locator("section[data-chapter] canvas");
 	await page
-		.waitForFunction(() => document.querySelector("[data-balloons]") !== null, null, {
+		.waitForFunction(() => document.querySelector("[data-balloons][style]") !== null, null, {
 			timeout: 15_000,
 		})
-		.catch(() => problems.push("stage did not mount"));
+		.catch((error: unknown) =>
+			problems.push(`stage drew no frame: ${String(error).split("\n")[0] ?? ""}`),
+		);
 	const box = await canvas.boundingBox();
 	if (box === null || box.width < 100 || box.height < 100) {
 		problems.push("3D canvas is missing or tiny");
