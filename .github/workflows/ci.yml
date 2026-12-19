@@ -42,6 +42,9 @@ jobs:
   mutation:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
+    strategy:
+      matrix:
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,7 +56,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun run mutation
+      - run: bun run mutation --shard "$SHARD"
+        env:
+          SHARD: ${{ matrix.shard }}
 
   infra:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
