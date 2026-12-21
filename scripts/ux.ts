@@ -7,7 +7,7 @@ import { startPreview } from "./preview.ts";
 type Viewport = { name: string; options: BrowserContextOptions; minTarget: number };
 
 const PORT = 4174;
-const WORKERS = Math.min(4, availableParallelism());
+const WORKERS = Math.min(2, availableParallelism());
 const MIN_TEXT_PX = 13;
 const VIEWPORTS: ReadonlyArray<Viewport> = [
 	{ name: "phone", options: { ...devices["Pixel 7"], deviceScaleFactor: 1 }, minTarget: 44 },
