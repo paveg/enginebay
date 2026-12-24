@@ -135,6 +135,8 @@ infra/         OpenTofu: Cloudflare Access before launch, Web Analytics
 
 ## Documentation
 
+- [docs/PRODUCT.md](docs/PRODUCT.md): what the site is for, and which engines belong on it
+- [docs/DESIGN.md](docs/DESIGN.md): how the sheets look, move and speak
 - [docs/deploy.md](docs/deploy.md): deploys, previews, first deploy, launch
 - [docs/law-tests.md](docs/law-tests.md): writing law tests
 
