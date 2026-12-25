@@ -1,20 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { SITE_IMAGE, SITE_ORIGIN, isProduction, robotsTxt, sitemapXml } from "../src/lib/site";
+import { ROBOTS_TXT, SITE_IMAGE, SITE_ORIGIN, sitemapXml } from "../src/lib/site";
 
 describe("site", () => {
-	it("W1 counts only the production origin as production", () => {
-		expect(isProduction(`${SITE_ORIGIN}/engines/fa20`)).toBe(true);
-		expect(isProduction("https://pr-12-enginebay.pavegy.workers.dev/")).toBe(false);
-		expect(isProduction("http://enginebay.pavegy.workers.dev/")).toBe(false);
-		expect(isProduction("http://localhost:4173/")).toBe(false);
-	});
-	it("W2 lets crawlers in and names the sitemap only in production", () => {
-		expect(robotsTxt(true)).toBe(
-			`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
-		);
-		expect(robotsTxt(false)).toBe("User-agent: *\nDisallow: /\n");
+	it("W2 lets crawlers in and names the sitemap", () => {
+		expect(ROBOTS_TXT).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
 	});
 	it("W3 writes a sitemaps.org urlset with one absolute loc per path", () => {
 		expect(sitemapXml(["/", "/engines/fa20"])).toBe(

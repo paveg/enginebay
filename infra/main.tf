@@ -15,21 +15,6 @@ resource "cloudflare_zero_trust_access_policy" "allowed_emails" {
   include = [for email in var.allowed_emails : { email = { email = email } }]
 }
 
-resource "cloudflare_zero_trust_access_service_token" "deploy" {
-  count      = var.prelaunch ? 1 : 0
-  account_id = var.account_id
-  name       = "${var.worker_name} deploy readiness"
-}
-
-resource "cloudflare_zero_trust_access_policy" "deploy" {
-  count      = var.prelaunch ? 1 : 0
-  account_id = var.account_id
-  name       = "${var.worker_name} deploy readiness"
-  decision   = "non_identity"
-
-  include = [{ service_token = { token_id = cloudflare_zero_trust_access_service_token.deploy[0].id } }]
-}
-
 resource "cloudflare_zero_trust_access_application" "prelaunch" {
   count        = var.prelaunch ? 1 : 0
   account_id   = var.account_id
@@ -40,10 +25,7 @@ resource "cloudflare_zero_trust_access_application" "prelaunch" {
 
   auto_redirect_to_identity = length(var.identity_provider_ids) == 1
 
-  policies = [
-    { id = cloudflare_zero_trust_access_policy.allowed_emails[0].id, precedence = 1 },
-    { id = cloudflare_zero_trust_access_policy.deploy[0].id, precedence = 2 },
-  ]
+  policies = [{ id = cloudflare_zero_trust_access_policy.allowed_emails[0].id, precedence = 1 }]
 }
 
 resource "cloudflare_web_analytics_site" "site" {

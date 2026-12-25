@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { startPreview } from "./preview.ts";
 
 type Expectation = {
@@ -18,12 +19,11 @@ const EXPECTATIONS: ReadonlyArray<Expectation> = [
 		header: ["content-security-policy", "frame-ancestors 'none'"],
 	},
 	{ path: "/engines/flat-six-993", status: 200, contains: "Parts list" },
-	{ path: "/api/health", status: 200, contains: '"ok":true' },
 	{
 		path: "/robots.txt",
 		status: 200,
-		contains: "Disallow: /",
-		header: ["x-robots-tag", "noindex"],
+		contains: "Sitemap: https://enginebay.pavegy.workers.dev/sitemap.xml",
+		type: "text/plain",
 	},
 	{
 		path: "/sitemap.xml",
@@ -45,6 +45,16 @@ const EXPECTATIONS: ReadonlyArray<Expectation> = [
 	{ path: "/og.png", status: 200, type: "image/png" },
 	{ path: "/llms.txt", status: 200, contains: "/engines/13b-rew)", type: "text/plain" },
 	{ path: "/dev/gallery", status: 404 },
+	...readdirSync("dist/client/assets").map((file): Expectation => ({
+		path: `/assets/${file}`,
+		status: 200,
+		header: ["cache-control", "public, max-age=31536000, immutable"],
+	})),
+	{
+		path: "/assets/gone.js",
+		status: 404,
+		header: ["cache-control", "public, max-age=0, must-revalidate"],
+	},
 	{ path: "/no-such-page", status: 404, contains: '<meta name="robots" content="noindex"' },
 ];
 

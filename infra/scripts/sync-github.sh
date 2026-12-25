@@ -31,8 +31,6 @@ output() {
 account_id=$(output account_id)
 subdomain=$(output workers_subdomain)
 beacon_token=$(output web_analytics_token)
-access_id=$(printf '%s' "$outputs" | jq -r '.deploy_access_client_id.value // empty')
-access_secret=$(printf '%s' "$outputs" | jq -r '.deploy_access_client_secret.value // empty')
 
 "$gh" api --method PUT "repos/$repo/environments/production" \
   -F 'deployment_branch_policy[protected_branches]=false' \
@@ -53,13 +51,6 @@ for environment in production preview; do
   printf '%s' "$CLOUDFLARE_DEPLOY_API_TOKEN" | "$gh" secret set CLOUDFLARE_API_TOKEN --env "$environment" --repo "$repo"
   printf '%s' "$account_id" | "$gh" secret set CLOUDFLARE_ACCOUNT_ID --env "$environment" --repo "$repo"
   printf '%s' "$subdomain" | "$gh" variable set CLOUDFLARE_WORKERS_SUBDOMAIN --env "$environment" --repo "$repo"
-  if [ -n "$access_id" ]; then
-    printf '%s' "$access_id" | "$gh" secret set CF_ACCESS_CLIENT_ID --env "$environment" --repo "$repo"
-    printf '%s' "$access_secret" | "$gh" secret set CF_ACCESS_CLIENT_SECRET --env "$environment" --repo "$repo"
-  else
-    "$gh" secret delete CF_ACCESS_CLIENT_ID --env "$environment" --repo "$repo" 2>/dev/null || true
-    "$gh" secret delete CF_ACCESS_CLIENT_SECRET --env "$environment" --repo "$repo" 2>/dev/null || true
-  fi
 done
 printf '%s' "$beacon_token" | "$gh" variable set VITE_CF_BEACON_TOKEN --env production --repo "$repo"
 
