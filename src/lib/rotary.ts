@@ -27,7 +27,7 @@ export const rotorPose = (rotor: Rotor, shaftDeg: number): RotorPose => {
 export const rotorPhases = (rotors: number): ReadonlyArray<number> =>
 	Array.from({ length: rotors }, (_, i) => (i * 360) / rotors);
 
-export const chamberCc = ({ radiusMm, eccentricityMm }: Rotor, widthMm: number): number =>
+const chamberCc = ({ radiusMm, eccentricityMm }: Rotor, widthMm: number): number =>
 	Math.floor((3 * Math.sqrt(3) * radiusMm * eccentricityMm * widthMm) / 1000);
 
 export const rotaryDisplacementCc = (rotors: number, rotor: Rotor, widthMm: number): number =>

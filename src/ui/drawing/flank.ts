@@ -1,6 +1,6 @@
 import type { Point } from "../../lib/rotary";
 
-export const FLANK_BULGE = 0.1;
+const FLANK_BULGE = 0.1;
 
 export const flankControl = (a: Point, b: Point, centre: Point, radiusMm: number): Point => {
 	const [cx, cy] = centre;

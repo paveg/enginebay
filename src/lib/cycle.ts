@@ -5,7 +5,7 @@ export type Stroke = (typeof STROKES)[number];
 
 export const PISTON_CYCLE_DEG = 720;
 export const ROTOR_CYCLE_DEG = 1080;
-export const ROTOR_START_DEG = 90;
+const ROTOR_START_DEG = 90;
 
 export const INTAKE_PEAK = INTAKE_PEAK_DEG - 360;
 export const EXHAUST_PEAK = EXHAUST_PEAK_DEG + 360;
