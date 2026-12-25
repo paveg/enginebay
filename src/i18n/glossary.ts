@@ -1,4 +1,4 @@
-export const JA_PART_TERMS: ReadonlyArray<readonly [english: string, japanese: string]> = [
+const JA_PART_TERMS: ReadonlyArray<readonly [english: string, japanese: string]> = [
 	["intake plenum", "インテークプレナム"],
 	["intake manifold", "インテークマニホールド"],
 	["exhaust manifold", "エキゾーストマニホールド"],
@@ -61,9 +61,9 @@ export const JA_PART_TERMS: ReadonlyArray<readonly [english: string, japanese: s
 	["airbox", "エアボックス"],
 ];
 
-export const JA_EXACT_PARTS = new Map([["Sump", "オイルパン"]]);
+const JA_EXACT_PARTS = new Map([["Sump", "オイルパン"]]);
 
-export const JA_STYLE_RULES: ReadonlyArray<readonly [pattern: RegExp, fix: string]> = [
+const JA_STYLE_RULES: ReadonlyArray<readonly [pattern: RegExp, fix: string]> = [
 	[
 		/です|ます|ください|でしょう/,
 		"write in the archive register: だ・である or a noun ending, never です・ます",

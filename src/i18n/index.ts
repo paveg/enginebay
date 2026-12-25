@@ -16,18 +16,7 @@ export const useMessages = (): Messages => MESSAGES[useLocale()];
 
 export const requestLocale = (url: string): Locale => localeOf(new URL(url).pathname);
 
-export const messagesFor = (url: string): Messages => MESSAGES[requestLocale(url)];
-
-export {
-	LOCALES,
-	LANGUAGE_NAMES,
-	PAGES,
-	alternateLinks,
-	basePath,
-	enginePath,
-	localeOf,
-	localePath,
-} from "./locale";
+export { LANGUAGE_NAMES, PAGES, enginePath, localePath } from "./locale";
 export type { Locale } from "./locale";
 export { MESSAGES } from "./messages";
 export type { Messages, SchematicTerm } from "./messages";

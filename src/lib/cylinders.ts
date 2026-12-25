@@ -14,13 +14,13 @@ export type Numbering = "halves" | "alternate";
 export type Crank = { strokeMm: number; rodMm: number };
 
 export const PITCH_PER_BORE = 1.22;
-export const BANK_OFFSET_PER_PITCH = 1 / 3;
+const BANK_OFFSET_PER_PITCH = 1 / 3;
 
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 
 const OPPOSITE_DEG = 180;
 
-export const V_OFFSET_PER_PITCH = 0.2;
+const V_OFFSET_PER_PITCH = 0.2;
 
 type Paired = {
 	offsetPerPitch: number;
@@ -123,7 +123,7 @@ export const inlineLayout = (
 	});
 };
 
-export const RADIAL_ROW_GAP_PER_BORE = 1.55;
+const RADIAL_ROW_GAP_PER_BORE = 1.55;
 
 export const radialLayout = (
 	cylinders: number,

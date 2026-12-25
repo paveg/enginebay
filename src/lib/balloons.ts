@@ -12,7 +12,7 @@ export type Field = {
 
 export const RING_STEP = 1.2;
 export const HIT_RADIUS = 22;
-export const TURNS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, Math.PI] as const;
+const TURNS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, Math.PI] as const;
 
 const fits = ([x, y]: Point, f: Field) =>
 	x >= f.margin && x <= f.width - f.margin && y >= f.margin && y <= f.height - f.margin;

@@ -124,7 +124,7 @@ export const extrude = (shape: Shape, depth: number, bevel = 0, curveSegments = 
 
 export const toYZ = (g: BufferGeometry) => g.rotateY(Math.PI / 2);
 
-export const disc = (r: number, cx = 0, cy = 0) => {
+const disc = (r: number, cx = 0, cy = 0) => {
 	const s = new Shape();
 	s.absarc(cx, cy, r, 0, Math.PI * 2, false);
 	return s;

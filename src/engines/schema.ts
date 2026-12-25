@@ -28,11 +28,11 @@ const positive = pipe(number(), finite(), gtValue(0));
 const count = pipe(number(), integer(), minValue(1));
 const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 
-export const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
-export const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
-export const CAM_DRIVES = ["crank", "intermediate"] as const;
+const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
+const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
+const CAM_DRIVES = ["crank", "intermediate"] as const;
 export const UNSOURCED_TRAITS = ["valvesPerCylinder", "plugsPerCylinder", "lubrication"] as const;
-export const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
+const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
 export const STAGE_PARTS = [
 	"case",
 	"sump",
@@ -55,7 +55,7 @@ export const STAGE_PARTS = [
 	"propeller",
 ] as const;
 
-export const PART_SHAPES = [
+const PART_SHAPES = [
 	"intercooler",
 	"coil",
 	"distributor",
@@ -72,7 +72,7 @@ export const PART_SHAPES = [
 	"carburettor",
 ] as const;
 
-export const PART_ROLES = [
+const PART_ROLES = [
 	"case",
 	"head",
 	"crank",
@@ -89,7 +89,7 @@ export const PART_ROLES = [
 	"drive",
 ] as const;
 
-export const partSchema = strictObject({
+const partSchema = strictObject({
 	item: count,
 	name: pipe(string(), nonEmpty()),
 	role: picklist(PART_ROLES),
@@ -104,7 +104,7 @@ export const partSchema = strictObject({
 	}),
 });
 
-export const sourceSchema = strictObject({
+const sourceSchema = strictObject({
 	publisher: pipe(string(), nonEmpty(), maxLength(40)),
 	title: pipe(string(), nonEmpty(), maxLength(80)),
 	url: pipe(string(), url(), startsWith("https://")),

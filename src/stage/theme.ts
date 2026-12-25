@@ -1,17 +1,9 @@
-import { Color, EdgesGeometry, LineBasicMaterial, LineSegments, MeshStandardMaterial } from "three";
+import { Color, LineBasicMaterial, LineSegments, MeshStandardMaterial } from "three";
+import { edgesOf } from "./edges";
 import { isFaint, meshesOf } from "./kit";
-import type { Material, Mesh, Object3D } from "three";
+import type { BufferGeometry, Material, Mesh, Object3D } from "three";
 
-export const ROLES = [
-	"cast",
-	"machined",
-	"steel",
-	"paint",
-	"rubber",
-	"ceramic",
-	"pipe",
-	"bore",
-] as const;
+const ROLES = ["cast", "machined", "steel", "paint", "rubber", "ceramic", "pipe", "bore"] as const;
 
 export type Role = (typeof ROLES)[number];
 
@@ -28,7 +20,7 @@ export type Palette = {
 
 export type Theme = {
 	surface: Readonly<Record<Role, Material>>;
-	outline: (root: Object3D) => void;
+	outline: (mesh: Mesh) => void;
 	paint: (root: Object3D, look: Look) => void;
 	dispose: () => void;
 };
@@ -114,15 +106,13 @@ export const paperTheme = (palette: Palette): Theme => {
 			}
 		}
 	};
-	const edges: Array<EdgesGeometry> = [];
-	const outline = (root: Object3D) => {
-		for (const m of meshesOf(root)) {
-			const geo = new EdgesGeometry(m.geometry, EDGE_ANGLE_DEG);
-			edges.push(geo);
-			const edge = new LineSegments(geo, isFaint(m) ? fine : ink);
-			lines.set(m, edge);
-			m.add(edge);
-		}
+	const edges = new Map<BufferGeometry, BufferGeometry>();
+	const outline = (m: Mesh) => {
+		const geo = edges.get(m.geometry) ?? edgesOf(m.geometry, EDGE_ANGLE_DEG);
+		edges.set(m.geometry, geo);
+		const edge = new LineSegments(geo, isFaint(m) ? fine : ink);
+		lines.set(m, edge);
+		m.add(edge);
 	};
 	return {
 		surface,
@@ -134,7 +124,7 @@ export const paperTheme = (palette: Palette): Theme => {
 					m.dispose();
 				}
 			}
-			for (const e of edges) {
+			for (const e of edges.values()) {
 				e.dispose();
 			}
 		},
