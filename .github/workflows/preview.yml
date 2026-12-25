@@ -41,7 +41,7 @@ jobs:
       - run: bun run build
       - id: preview
         run: |
-          bunx wrangler@4.173.1 versions upload --config dist/ssr/wrangler.json \
+          bunx wrangler versions upload --config deploy/wrangler.jsonc \
             --preview-alias "pr-$PR_NUMBER" --message "PR #$PR_NUMBER $HEAD_SHA"
           echo "url=https://pr-$PR_NUMBER-enginebay.$CLOUDFLARE_WORKERS_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"
         env:

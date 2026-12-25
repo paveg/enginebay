@@ -19,7 +19,6 @@
 	"include": [
 		"src",
 		"pages",
-		"routes",
 		"middleware",
 		"db",
 		"tests",

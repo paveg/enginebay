@@ -102,9 +102,9 @@ bun run dev    # http://localhost:5173, design system at /dev/gallery
 | `bun run check`    | Format, type-aware lint with the `app/*` rules, and the type check     |
 | `bun run test`     | Unit, law and lint-rule tests (`bun run coverage`: 100% on pure logic) |
 | `bun run mutation` | Mutation testing of `src/lib` and `src/engines`; fails under 95%       |
-| `bun run build`    | Production build, every page prerendered                               |
+| `bun run build`    | Production build: every page prerendered, robots, sitemap, llms.txt    |
 | `bun run budget`   | Browser JS per page (gzip)                                             |
-| `bun run smoke`    | Serves the build in workerd and checks every route                     |
+| `bun run smoke`    | Serves the build as Cloudflare does and checks every route             |
 
 <details>
 <summary><strong>Project layout</strong></summary>
@@ -116,7 +116,7 @@ src/lib/       pure maths and site rules (law + mutation tested)
 src/stage/     the three.js stage and its parts library
 src/ui/        the inspection-sheet design system
 pages/         index and /engines/[slug], prerendered (output: "static")
-routes/        /api/health, /llms.txt, /robots.txt, /sitemap.xml
+deploy/        the Cloudflare config: static files only, no Worker script
 infra/         OpenTofu: Cloudflare Access before launch, Web Analytics
 ```
 
