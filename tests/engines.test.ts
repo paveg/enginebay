@@ -165,12 +165,12 @@ describe("engine definitions (engines/*.json)", () => {
 	});
 
 	it("E27 shows every displacement through one place, so a published figure reaches every page", () => {
-		const direct = ["pages", "routes"].flatMap((dir) =>
-			readdirSync(dir, { recursive: true, encoding: "utf8" })
-				.filter((f) => /\.tsx?$/.test(f))
-				.filter((f) => /\bdisplacementCc\(/.test(readFileSync(`${dir}/${f}`, "utf8")))
-				.map((f) => `${dir}/${f}`),
-		);
+		const direct = [
+			"src/site-files.ts",
+			...readdirSync("pages", { recursive: true, encoding: "utf8" }).map((f) => `pages/${f}`),
+		]
+			.filter((f) => /\.tsx?$/.test(f))
+			.filter((f) => /\bdisplacementCc\(/.test(readFileSync(f, "utf8")));
 		expect(direct).toEqual([]);
 	});
 

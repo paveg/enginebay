@@ -7,7 +7,7 @@ export const startPreview = async (port: number): Promise<Preview> => {
 	const base = `http://localhost:${port}`;
 	const answers = async (): Promise<boolean> => {
 		try {
-			await fetch(`${base}/api/health`, { signal: AbortSignal.timeout(2000) });
+			await fetch(base, { signal: AbortSignal.timeout(2000) });
 			return true;
 		} catch {
 			return false;
@@ -18,10 +18,14 @@ export const startPreview = async (port: number): Promise<Preview> => {
 		throw new Error(`Something already answers on ${base}: stop it and run the check again`);
 	}
 
-	const server = spawn("vp", ["preview", "--port", String(port), "--strictPort"], {
-		stdio: ["ignore", "ignore", "inherit"],
-		detached: true,
-	});
+	const server = spawn(
+		"wrangler",
+		["dev", "--config", "deploy/wrangler.jsonc", "--port", String(port)],
+		{
+			stdio: ["ignore", "ignore", "inherit"],
+			detached: true,
+		},
+	);
 	let exited = false;
 	server.on("exit", () => {
 		exited = true;
@@ -56,6 +60,6 @@ export const startPreview = async (port: number): Promise<Preview> => {
 	}
 	await stop();
 	throw new Error(
-		exited ? "vp preview exited before it answered" : `vp preview did not answer on ${base}`,
+		exited ? "wrangler dev exited before it answered" : `wrangler dev did not answer on ${base}`,
 	);
 };

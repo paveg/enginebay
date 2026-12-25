@@ -5,12 +5,7 @@ export const REPO_URL = "https://github.com/paveg/enginebay";
 
 export const canonicalUrl = (url: string): string => `${SITE_ORIGIN}${new URL(url).pathname}`;
 
-export const isProduction = (url: string): boolean => new URL(url).origin === SITE_ORIGIN;
-
-export const robotsTxt = (production: boolean): string =>
-	production
-		? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
-		: "User-agent: *\nDisallow: /\n";
+export const ROBOTS_TXT = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
 
 const escapeXml = (s: string): string =>
 	s
