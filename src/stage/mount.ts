@@ -15,7 +15,7 @@ import {
 import { HIT_RADIUS, placeBalloons, placeInGutters } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
 import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
-import { buildEngine } from "./engine";
+import { planEngine } from "./engine";
 import { meshesOf } from "./kit";
 import { anchorOf, lift, litBy } from "./pieces";
 import type { EngineSpec } from "./engine";
@@ -148,14 +148,33 @@ const listenNearest = (b: Balloon, balloons: ReadonlyArray<Balloon>, layer: Elem
 	};
 };
 
+const SLICE_MS = 12;
+
+const inSlices = async (steps: Iterable<() => void>, live: () => boolean) => {
+	let since = performance.now();
+	for (const step of steps) {
+		if (!live()) {
+			return;
+		}
+		step();
+		if (performance.now() - since > SLICE_MS) {
+			await new Promise((resume) => {
+				setTimeout(resume);
+			});
+			since = performance.now();
+		}
+	}
+};
+
 const cssColor = (host: HTMLElement, name: string) =>
 	getComputedStyle(host).getPropertyValue(name).trim();
 
-export const mountStage = (
+export const mountStage = async (
 	host: HTMLElement,
 	canvas: HTMLCanvasElement,
 	spec: EngineSpec,
 	pins: ReadonlyArray<Pin>,
+	live: () => boolean,
 ) => {
 	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -171,8 +190,13 @@ export const mountStage = (
 		clayDeep: cssColor(host, "--color-clay-deep"),
 		clayDark: cssColor(host, "--color-clay-dark"),
 	});
-	const model = buildEngine(spec, theme.surface);
-	theme.outline(model.root);
+	const plan = planEngine(spec, theme.surface);
+	await inSlices(plan.steps, live);
+	const model = plan.finish();
+	await inSlices(
+		meshesOf(model.root).map((m) => () => theme.outline(m)),
+		live,
+	);
 	const scene = new Scene();
 	scene.add(model.root);
 

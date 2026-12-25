@@ -166,20 +166,16 @@ const assemble = (built: ReadonlyArray<Built>, root: Group): Model => {
 	};
 };
 
-const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>): Model => {
-	const places = cylinderPlaces(spec);
-	const b: Build = {
-		places,
-		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
-		boreMm: spec.boreMm,
-		valvesPerCylinder: spec.valvesPerCylinder,
-		camDrive: spec.camDrive,
-		follower: spec.follower,
-		cooling: spec.cooling,
-		surface,
-		shows: showsOf(spec.parts),
-	};
-	const built = buildersOf(spec).map((make) => make(b));
+type Draft = {
+	makes: ReadonlyArray<() => Built>;
+	settle: (built: ReadonlyArray<Built>) => Model;
+};
+
+const settlePiston = (
+	spec: PistonSpec,
+	places: ReturnType<typeof cylinderPlaces>,
+	built: ReadonlyArray<Built>,
+): Model => {
 	const root = new Group();
 	if (spec.layout === "radial") {
 		root.rotation.x = -Math.PI / 2;
@@ -203,15 +199,56 @@ const buildPiston = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 	return assemble(built, root);
 };
 
-export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model => {
-	const model =
+const pistonDraft = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>): Draft => {
+	const places = cylinderPlaces(spec);
+	const b: Build = {
+		places,
+		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
+		boreMm: spec.boreMm,
+		valvesPerCylinder: spec.valvesPerCylinder,
+		camDrive: spec.camDrive,
+		follower: spec.follower,
+		cooling: spec.cooling,
+		surface,
+		shows: showsOf(spec.parts),
+	};
+	return {
+		makes: buildersOf(spec).map((make) => () => make(b)),
+		settle: (built) => settlePiston(spec, places, built),
+	};
+};
+
+export type Plan = { steps: ReadonlyArray<() => void>; finish: () => Model };
+
+export const planEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Plan => {
+	const { makes, settle }: Draft =
 		spec.layout === "rotary"
-			? assemble([buildRotary(spec, surface)], new Group())
-			: buildPiston(spec, surface);
-	model.turn(0);
-	model.root.updateMatrixWorld(true);
-	for (const p of model.parts) {
-		separate(p);
+			? {
+					makes: [() => buildRotary(spec, surface)],
+					settle: (built) => assemble(built, new Group()),
+				}
+			: pistonDraft(spec, surface);
+	const built: Array<Built> = [];
+	return {
+		steps: makes.map((make) => () => {
+			built.push(make());
+		}),
+		finish: () => {
+			const model = settle(built);
+			model.turn(0);
+			model.root.updateMatrixWorld(true);
+			for (const p of model.parts) {
+				separate(p);
+			}
+			return model;
+		},
+	};
+};
+
+export const buildEngine = (spec: EngineSpec, surface: Readonly<Record<Role, Material>>): Model => {
+	const plan = planEngine(spec, surface);
+	for (const step of plan.steps) {
+		step();
 	}
-	return model;
+	return plan.finish();
 };

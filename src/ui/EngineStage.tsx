@@ -68,9 +68,14 @@ export const EngineStage = ({ spec, label, parts, children }: EngineStageProps) 
 				}
 				near.disconnect();
 				void import("../stage/mount")
-					.then(({ mountStage }) => {
+					.then(({ mountStage }) =>
+						live ? mountStage(host, canvas, spec, pins, () => live) : undefined,
+					)
+					.then((mounted) => {
 						if (live) {
-							stop = mountStage(host, canvas, spec, pins);
+							stop = mounted ?? null;
+						} else {
+							mounted?.();
 						}
 					})
 					.catch(() => {
