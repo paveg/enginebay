@@ -35,7 +35,7 @@
 	"estimated": ["rodMm"],
 	"years": {
 		"from": 1943,
-		"to": 1946
+		"to": 1945
 	},
 	"parts": [
 		{
@@ -194,15 +194,15 @@
 		},
 		{
 			"item": 15,
-			"name": "Supercharger, two-speed, two-stage",
+			"name": "Supercharger, two-stage",
 			"role": "intake",
 			"stage": "supercharger",
 			"qty": 1,
 			"ja": {
-				"name": "スーパーチャージャー（2速2段）",
-				"note": "1本の軸に2枚のインペラーを並べ、クランクの5.79倍か7.06倍で回す。"
+				"name": "スーパーチャージャー（2段）",
+				"note": "2枚のインペラーを前後に並べ、クランクの5.79倍か7.06倍で回す。"
 			},
-			"note": "Two impellers on one shaft, geared to turn at 5.79 or 7.06 times crank speed."
+			"note": "Two impellers in tandem, geared to turn at 5.79 or 7.06 times crank speed."
 		},
 		{
 			"item": 16,
@@ -217,13 +217,13 @@
 		},
 		{
 			"item": 17,
-			"name": "Injection carburettor, updraught",
+			"name": "Injection carburettor",
 			"role": "fuel",
 			"stage": "supercharger",
 			"shape": "carburettor",
 			"qty": 1,
 			"ja": {
-				"name": "噴射式キャブレター（昇流式）"
+				"name": "噴射式キャブレター"
 			}
 		},
 		{
@@ -293,6 +293,16 @@
 			"publisher": "Wikipedia",
 			"title": "List of Rolls-Royce Merlin variants",
 			"url": "https://en.wikipedia.org/wiki/List_of_Rolls-Royce_Merlin_variants"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "Supermarine Spitfire (late Merlin-powered variants)",
+			"url": "https://en.wikipedia.org/wiki/Supermarine_Spitfire_(late_Merlin-powered_variants)"
+		},
+		{
+			"publisher": "armedconflicts.com",
+			"title": "Rolls-Royce Merlin 66",
+			"url": "https://www.armedconflicts.com/Rolls-Royce-Merlin-66-t87687"
 		}
 	]
 }

@@ -48,7 +48,7 @@ Every engine is a set of three inspection sheets:
 | Inline | [G16E-GTS](https://enginebay.pavegy.workers.dev/engines/g16e-gts)   |     1,618 cc | 2020–present |
 | V      | [1LR-GUE](https://enginebay.pavegy.workers.dev/engines/1lr-gue)     |     4,805 cc | 2010–2012    |
 | V      | [1GR-FE](https://enginebay.pavegy.workers.dev/engines/1gr-fe)       |     3,956 cc | 2003–2015    |
-| V      | [Merlin 66](https://enginebay.pavegy.workers.dev/engines/merlin-66) |    27,022 cc | 1943–1946    |
+| V      | [Merlin 66](https://enginebay.pavegy.workers.dev/engines/merlin-66) |    27,022 cc | 1943–1945    |
 | Rotary | [13B-REW](https://enginebay.pavegy.workers.dev/engines/13b-rew)     |     1,308 cc | 1992–2002    |
 | Radial | [Sakae 21](https://enginebay.pavegy.workers.dev/engines/sakae-21)   |    27,874 cc | 1942–1945    |
 
