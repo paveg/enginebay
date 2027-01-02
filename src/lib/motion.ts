@@ -38,3 +38,7 @@ export const chapterAt = (explode: number) => {
 };
 
 export const balloonsAt = (explode: number) => smoothstep(NUMBERED_FROM, NUMBERED_FULL, explode);
+
+export const SLOW_FRAME_MS = 50;
+
+export const restAfter = (frameMs: number) => (frameMs > SLOW_FRAME_MS ? frameMs : 0);

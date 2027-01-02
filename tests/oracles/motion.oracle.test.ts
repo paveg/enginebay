@@ -8,11 +8,13 @@ import {
 	EXPLODE_TO,
 	NUMBERED_FROM,
 	NUMBERED_FULL,
+	SLOW_FRAME_MS,
 	arrival,
 	balloonsAt,
 	chapterAt,
 	damp,
 	explodeAt,
+	restAfter,
 	scrollProgress,
 } from "../../src/lib/motion";
 import { oracle } from "./oracle";
@@ -193,6 +195,18 @@ describe("stage motion (src/lib/motion)", () => {
 				name: "a chapter that starts one step late",
 				corrupt: (e, x) => [x >= NUMBERED_FROM && x < 0.9 ? 1 : (e[0] ?? 0), e[1] ?? 0],
 			},
+		],
+	});
+
+	oracle({
+		id: "ML6",
+		law: "a slow frame is followed by a rest as long as itself, so drawing leaves the page half its time",
+		histories: fc.oneof(fc.integer({ min: 0, max: 2000 }), fc.constantFrom(SLOW_FRAME_MS)),
+		run: restAfter,
+		model: (ms) => Math.max(0, Math.sign(ms - SLOW_FRAME_MS)) * ms,
+		calibrations: [
+			{ name: "drawing without a rest", corrupt: () => 0 },
+			{ name: "a rest after every frame", corrupt: (_, ms) => ms },
 		],
 	});
 });
