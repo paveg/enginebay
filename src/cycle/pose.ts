@@ -72,6 +72,8 @@ export type ValveFrame = {
 
 export type Injector = { kind: "port" | "direct"; tip: Point; angleDeg: number };
 
+export type PlugFrame = { tip: Point; turnDeg: number };
+
 export type TurboLayout = "single" | "twin-scroll" | "parallel" | "sequential";
 
 export type Turbo = { centre: Point; radius: number; layout: TurboLayout };
@@ -86,7 +88,7 @@ export type PistonFrame = {
 	valves: readonly [ValveFrame, ValveFrame];
 	camRadius: number;
 	maxLift: number;
-	sparks: ReadonlyArray<Point>;
+	plugs: ReadonlyArray<PlugFrame>;
 	injectors: ReadonlyArray<Injector>;
 	turbo: Turbo | null;
 	detail: Circle;
@@ -106,6 +108,21 @@ const ROCKER_END = 0.03;
 const ROCKER_T = 0.04;
 const PUSHROD_CLEAR = 0.1;
 const PUSHROD_W = 0.018;
+
+const SIDE_PLUG_DEG = 70;
+
+const plugsOf = (shape: PistonShape, headFrom: number): ReadonlyArray<PlugFrame> => {
+	const b = shape.boreMm;
+	if (shape.plugs === 1) {
+		const aside = shape.injection === "direct" || shape.injection === "dual" ? b * 0.05 : 0;
+		return [{ tip: [headFrom + b * 0.02, aside], turnDeg: 0 }];
+	}
+	return [-1, 1].map((side) =>
+		shape.cooling === "air"
+			? { tip: [headFrom + b * 0.02, side * b * 0.07], turnDeg: 0 }
+			: { tip: [headFrom + b * 0.05, side * b * 0.47], turnDeg: -side * SIDE_PLUG_DEG },
+	);
+};
 
 export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const b = shape.boreMm;
@@ -168,7 +185,7 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 	const below = shape.turbo === undefined ? 0 : b * 0.3;
 	const own: View = { x: left, y: -top, width, height: top + bottom + below };
 	const direct = shape.injection === "direct" || shape.injection === "dual";
-	const plugYs = shape.plugs === 2 ? [-b * 0.07, b * 0.07] : [direct ? b * 0.05 : 0];
+	const plugs = plugsOf(shape, headFrom);
 	const injectors: Array<Injector> = [];
 	if (shape.injection === "port" || shape.injection === "dual") {
 		injectors.push({ kind: "port", tip: [headFrom + b * 0.24, -b * 0.47], angleDeg: 40 });
@@ -201,7 +218,7 @@ export const pistonFrame = (shape: PistonShape, lettering = 1): PistonFrame => {
 		valves: [inlet, outlet],
 		camRadius,
 		maxLift,
-		sparks: plugYs.map((y): Point => [headFrom + b * 0.02, y]),
+		plugs,
 		injectors,
 		turbo,
 		detail: { cx: headFrom + b * 0.08, cy: 0, r: b * 0.56 },
