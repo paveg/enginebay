@@ -11,6 +11,8 @@ export type CylinderPlace = {
 
 export type Numbering = "halves" | "alternate";
 
+export type Rods = "side-by-side" | "fork-blade";
+
 export type Crank = { strokeMm: number; rodMm: number };
 
 export const PITCH_PER_BORE = 1.22;
@@ -20,7 +22,7 @@ const mod = (a: number, m: number) => ((a % m) + m) % m;
 
 const OPPOSITE_DEG = 180;
 
-const V_OFFSET_PER_PITCH = 0.2;
+const V_OFFSET_PER_PITCH: Readonly<Record<Rods, number>> = { "side-by-side": 0.2, "fork-blade": 0 };
 
 type Paired = {
 	offsetPerPitch: number;
@@ -72,9 +74,10 @@ export const vLayout = (
 	boreMm: number,
 	numbering: Numbering,
 	bankAngleDeg: number,
+	rods: Rods = "side-by-side",
 ): ReadonlyArray<CylinderPlace> =>
 	paired({
-		offsetPerPitch: V_OFFSET_PER_PITCH,
+		offsetPerPitch: V_OFFSET_PER_PITCH[rods],
 		firstBank: -1,
 		tiltDeg: (bank) => -bank * (90 + bankAngleDeg / 2),
 	})(cylinders, firingOrder, boreMm, numbering);
@@ -155,6 +158,7 @@ export type CylinderSpec = {
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
 	rows?: number | undefined;
+	rods?: Rods | undefined;
 };
 
 export const cylinderPlaces = (spec: CylinderSpec): ReadonlyArray<CylinderPlace> => {
@@ -171,6 +175,7 @@ export const cylinderPlaces = (spec: CylinderSpec): ReadonlyArray<CylinderPlace>
 			spec.boreMm,
 			spec.numbering,
 			spec.bankAngleDeg ?? 90,
+			spec.rods,
 		);
 	}
 	return flatLayout(spec.cylinders, spec.firingOrder, spec.boreMm, spec.numbering);

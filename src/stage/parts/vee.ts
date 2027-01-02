@@ -3,11 +3,11 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Bank, CylinderPlace } from "../../lib/cylinders";
 import { ALONG_X, bake, merged, tube } from "../kit";
 import type { Triple } from "../kit";
-import { banksOf, deckShift, part, span, still, xOf } from "../rig";
+import { banksOf, deckShift, outgrown, part, span, still, xOf } from "../rig";
 import type { Build, Built } from "../rig";
 import { injector, shapedMesh, throttleBody } from "./fittings";
 
-const tiltOf = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>
+export const tiltOf = (places: ReadonlyArray<CylinderPlace>, bank: Bank) =>
 	((places.find((p) => p.bank === bank)?.tiltDeg ?? 0) * Math.PI) / 180;
 
 export const onTilt = (rho: number, [x, y, z]: Triple): Triple => [
@@ -85,18 +85,20 @@ export const vHeaders = (b: Build): Built => {
 	return { parts: [p], turn: still };
 };
 
-const skirtUnderCrank = (half: number) =>
-	bake(new RoundedBoxGeometry(half * 2, 0.8, 1.6, 4, 0.12), [0, -0.4, 0]);
+const skirtUnderCrank = (half: number, k: number) =>
+	bake(new RoundedBoxGeometry(half * 2, 0.8 * k, 1.6 * k, 4, 0.12), [0, -0.4 * k, 0]);
 
-const pan = (b: Build, depth: number) => {
+const pan = (b: Build, prototypeDepth: number) => {
+	const k = outgrown(b.crank.strokeMm);
+	const depth = prototypeDepth * k;
 	const half = span(b.places) + 0.93;
-	const top = -0.7 - depth / 2;
+	const top = -0.7 * k - depth / 2;
 	return {
 		half,
 		cast: [
-			bake(new RoundedBoxGeometry(half * 2, depth, 1.6, 5, 0.14), [0, top, 0]),
-			skirtUnderCrank(half),
-			bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2, 3, 0.06), [
+			bake(new RoundedBoxGeometry(half * 2, depth, 1.6 * k, 5, 0.14), [0, top, 0]),
+			skirtUnderCrank(half, k),
+			bake(new RoundedBoxGeometry(half * 2 - 0.3, 0.16, 1.2 * k, 3, 0.06), [
 				0,
 				top - depth / 2 - 0.05,
 				0,
@@ -114,12 +116,13 @@ export const wetSump = (b: Build): Built => {
 export const drySump = (b: Build): Built => {
 	const { surface } = b;
 	const p = part("sump", [0, -3.4, 0]);
+	const k = outgrown(b.crank.strokeMm);
 	const { half, cast } = pan(b, 0.5);
 	for (let i = 0; i < 4; i++) {
 		cast.push(
 			bake(
 				new CylinderGeometry(0.16, 0.16, 0.5, 32),
-				[half - 0.3 - i * 0.42, -1.05, -0.95],
+				[half - 0.3 - i * 0.42, -1.05 * k, 0.8 - 0.95 - 0.8 * k],
 				ALONG_X,
 			),
 		);

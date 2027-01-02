@@ -1,39 +1,16 @@
 import { CylinderGeometry, Group, MathUtils, Shape } from "three";
-import { ALONG_X, bake, extrude, hex, hole, lathe, merged, toYZ } from "../kit";
+import type { Material } from "three";
+import { ALONG_X, bake, extrude, hex, lathe, merged, toYZ } from "../kit";
 import { PITCH_PER_BORE, crankTurn, pinDeg } from "../../lib/cylinders";
 import type { CylinderPlace } from "../../lib/cylinders";
 import { MM, part, span, xOf } from "../rig";
-import type { Build, Built } from "../rig";
+import type { Build, Built, Use } from "../rig";
+import type { Role } from "../theme";
 import { shapedMesh } from "./fittings";
-
-const TEETH = 84;
-
-const ringGear = () => {
-	const gear = new Shape();
-	const step = (Math.PI * 2) / TEETH;
-	const tooth = [
-		[0.93, 0],
-		[1.0, 0.22],
-		[1.0, 0.5],
-		[0.93, 0.72],
-	] as const;
-	for (let i = 0; i < TEETH; i++) {
-		const a = i * step;
-		for (const [j, [r, f]] of tooth.entries()) {
-			const x = Math.cos(a + f * step) * r;
-			const y = Math.sin(a + f * step) * r;
-			if (i + j === 0) {
-				gear.moveTo(x, y);
-			} else {
-				gear.lineTo(x, y);
-			}
-		}
-	}
-	gear.holes.push(hole(0.82));
-	return gear;
-};
+import { gearShape } from "./gears";
 
 const PULLEY_REACH = 0.51;
+const FORK_SPREAD = 0.08;
 
 type Throw = { from: number; to: number; pinDeg: number };
 
@@ -51,7 +28,11 @@ const throwsOf = (places: ReadonlyArray<CylinderPlace>, pitch: number) =>
 			return out;
 		}, []);
 
-export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Built => {
+export const crankshaft = (
+	{ places, crank: dims, boreMm, rods, surface }: Build,
+	use: Use = "car",
+): Built => {
+	const spread = rods === "fork-blade" ? FORK_SPREAD : 0;
 	const r = dims.strokeMm / 2 / MM;
 	const end = span(places) + 0.93;
 	const p = part("crank", [0, -2.3, 0]);
@@ -70,12 +51,12 @@ export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Bui
 		const a = MathUtils.degToRad(t.pinDeg);
 		pins.push(
 			bake(
-				new CylinderGeometry(0.21, 0.21, t.to - t.from + 0.32, 32),
+				new CylinderGeometry(0.21, 0.21, t.to - t.from + 0.32 + 2 * spread, 32),
 				[(t.from + t.to) / 2, r * Math.sin(a), r * Math.cos(a)],
 				ALONG_X,
 			),
 		);
-		for (const x of [t.from - 0.205, t.to + 0.205]) {
+		for (const x of [t.from - 0.205 - spread, t.to + 0.205 + spread]) {
 			body.push(bake(webGeo, [x, 0, 0], [Math.PI / 2 - a, 0, 0]));
 		}
 	}
@@ -87,16 +68,38 @@ export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Bui
 			? [(t.from + before.to) / 2]
 			: [];
 	});
-	for (const x of [xs[0] ?? 0, xs.at(-1) ?? 0].map((x) => x + Math.sign(x) * 0.41).concat(mains)) {
+	for (const x of [xs[0] ?? 0, xs.at(-1) ?? 0]
+		.map((x) => x + Math.sign(x) * (0.41 + spread))
+		.concat(mains)) {
 		pins.push(bake(new CylinderGeometry(0.27, 0.27, 0.16, 40), [x, 0, 0], ALONG_X));
 	}
 	merged(body, surface.machined, shaft);
 	merged(pins, surface.steel, shaft);
+	if (use === "car") {
+		flywheelAndPulley(shaft, end, surface);
+	}
+	return {
+		parts: [p],
+		turn: (deg) => {
+			shaft.rotation.x = crankTurn(deg);
+		},
+	};
+};
+
+const flywheelAndPulley = (
+	shaft: Group,
+	end: number,
+	surface: Readonly<Record<Role, Material>>,
+) => {
 	const fly = -end - 0.27;
 	shapedMesh(
 		"flywheel",
 		[
-			bake(toYZ(extrude(ringGear(), 0.12, 0.006)), [fly, 0, 0]),
+			bake(toYZ(extrude(gearShape({ teeth: 84, root: 0.93, tip: 1, bore: 0.82 }), 0.12, 0.006)), [
+				fly,
+				0,
+				0,
+			]),
 			bake(
 				lathe(
 					[
@@ -156,12 +159,6 @@ export const crankshaft = ({ places, crank: dims, boreMm, surface }: Build): Bui
 	}
 	bolts.push(bake(hex(0.09, 0.08), [pulleyX + 0.16, 0, 0], ALONG_X));
 	merged(bolts, surface.steel, shaft);
-	return {
-		parts: [p],
-		turn: (deg) => {
-			shaft.rotation.x = crankTurn(deg);
-		},
-	};
 };
 
 export const pulleyAt = (b: Build) => span(b.places) + 0.93 + PULLEY_REACH;

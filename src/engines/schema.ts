@@ -30,7 +30,7 @@ const year = pipe(number(), integer(), minValue(1876), maxValue(2100));
 
 const PISTON_SPOTS = ["case", "crank", "rod", "piston", "cylinder", "head", "cam"] as const;
 const ROTOR_SPOTS = ["housing", "rotor", "shaft"] as const;
-const CAM_DRIVES = ["crank", "intermediate"] as const;
+const CAM_DRIVES = ["crank", "intermediate", "shaft"] as const;
 export const UNSOURCED_TRAITS = ["valvesPerCylinder", "plugsPerCylinder", "lubrication"] as const;
 const SECTION_SPOTS = [...PISTON_SPOTS, ...ROTOR_SPOTS] as const;
 export const STAGE_PARTS = [
@@ -69,6 +69,7 @@ const PART_SHAPES = [
 	"catalyst",
 	"silencer",
 	"articulated",
+	"forked",
 	"carburettor",
 ] as const;
 
@@ -146,6 +147,7 @@ const pistonEngine = strictObject({
 	valvetrain: optional(picklist(["overhead-cam", "pushrod"]), "overhead-cam"),
 	camsPerHead: optional(picklist([1, 2]), 2),
 	camDrive: optional(picklist(CAM_DRIVES), "crank"),
+	rods: optional(picklist(["side-by-side", "fork-blade"]), "side-by-side"),
 	valveLift: optional(picklist(["fixed", "switched"]), "fixed"),
 	injection: picklist(["port", "direct", "dual", "carburettor"]),
 	plugsPerCylinder: optional(picklist([1, 2]), 1),
@@ -185,11 +187,25 @@ const laidOut = pipe(
 		"a radial's firingOrder must follow its throws: each next cylinder is the one a throw reaches 720 / cylinders degrees later (1-3-5-...-2-4-... for one row)",
 	),
 	check(
+		(e) => e.layout === "rotary" || (e.layout === "radial") === (e.valvetrain === "pushrod"),
+		"pushrods are drawn only on a radial, and a radial only with them: set valvetrain to match the layout",
+	),
+	check(
 		(e) =>
 			e.layout === "rotary" ||
-			((e.layout === "radial") === (e.valvetrain === "pushrod") &&
-				(e.layout === "radial") === (e.induction === "supercharged")),
-		"pushrods and a gear-driven supercharger are drawn only on a radial, and a radial only with both: set valvetrain and induction to match the layout",
+			e.layout === "v" ||
+			(e.layout === "radial") === (e.induction === "supercharged"),
+		"a gear-driven supercharger is drawn only on a radial or a V, and a radial only with one: set induction to match the layout",
+	),
+	check(
+		(e) =>
+			e.layout !== "v" ||
+			(e.induction === "supercharged") === e.parts.some((p) => p.stage === "propeller"),
+		"a supercharged V is drawn as an aero engine, its blower where a car's flywheel goes: give it a part with stage propeller, and give no other V one",
+	),
+	check(
+		(e) => e.layout === "rotary" || e.layout === "v" || e.rods === "side-by-side",
+		"fork-and-blade rods join two facing cylinders on one crank pin: leave rods out except on a V",
 	),
 );
 

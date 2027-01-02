@@ -1,0 +1,308 @@
+{
+	"slug": "merlin-66",
+	"name": "Liquid-cooled · SOHC · 4-valve · supercharged",
+	"code": "Merlin 66",
+	"maker": "Rolls-Royce",
+	"cars": ["Supermarine Spitfire (LF Mk IX)", "Supermarine Spitfire (LF Mk VIII)"],
+	"summary": "A 27-litre, 60° liquid-cooled V12 with a two-speed, two-stage supercharger, an intercooler and a spur reduction gear to the propeller.",
+	"ja": {
+		"maker": "ロールス・ロイス",
+		"name": "液冷 · SOHC · 4バルブ · スーパー チャージャー",
+		"summary": "排気量27リッター、バンク角60°の液冷 V型12気筒。2速2段のスーパーチャージャーとインタークーラー、プロペラへの平歯車減速機を備える。",
+		"cars": [
+			"スーパーマリン スピットファイア (LF Mk.IX)",
+			"スーパーマリン スピットファイア (LF Mk.VIII)"
+		]
+	},
+	"layout": "v",
+	"bankAngleDeg": 60,
+	"cooling": "water",
+	"induction": "supercharged",
+	"lubrication": "dry",
+	"cylinders": 12,
+	"valvesPerCylinder": 4,
+	"follower": "rocker",
+	"camsPerHead": 1,
+	"camDrive": "shaft",
+	"rods": "fork-blade",
+	"injection": "carburettor",
+	"plugsPerCylinder": 2,
+	"boreMm": 137.16,
+	"strokeMm": 152.4,
+	"rodMm": 260,
+	"compression": 6,
+	"firingOrder": [1, 12, 4, 9, 2, 11, 6, 7, 3, 10, 5, 8],
+	"estimated": ["rodMm"],
+	"years": {
+		"from": 1943,
+		"to": 1945
+	},
+	"parts": [
+		{
+			"item": 1,
+			"name": "Crankcase",
+			"role": "case",
+			"section": "case",
+			"stage": "case",
+			"qty": 1,
+			"ja": {
+				"name": "クランクケース"
+			}
+		},
+		{
+			"item": 2,
+			"name": "Crankshaft, six throws",
+			"role": "crank",
+			"section": "crank",
+			"stage": "crank",
+			"qty": 1,
+			"note": "In the firing order, 1–6 are the right-hand bank (1A–6A) and 7–12 the left-hand bank (1B–6B).",
+			"ja": {
+				"name": "クランクシャフト（6スロー）",
+				"note": "点火順序の1〜6は右バンク（1A〜6A）、7〜12は左バンク（1B〜6B）。"
+			}
+		},
+		{
+			"item": 3,
+			"name": "Plain rod",
+			"role": "rod",
+			"section": "rod",
+			"stage": "rod",
+			"qty": 6,
+			"ja": {
+				"name": "プレーンロッド"
+			}
+		},
+		{
+			"item": 4,
+			"name": "Forked rod",
+			"role": "rod",
+			"stage": "rod",
+			"shape": "forked",
+			"qty": 6,
+			"note": "On the left-hand bank; it shares a crank pin with a plain rod, so facing cylinders are in line.",
+			"ja": {
+				"name": "フォークロッド",
+				"note": "左バンク用。プレーンロッドと同じクランクピンに付くので、左右のシリンダーは前後にずれない。"
+			}
+		},
+		{
+			"item": 5,
+			"name": "Piston",
+			"role": "piston",
+			"section": "piston",
+			"stage": "piston",
+			"qty": 12,
+			"ja": {
+				"name": "ピストン"
+			}
+		},
+		{
+			"item": 6,
+			"name": "Cylinder liner, steel",
+			"role": "case",
+			"section": "cylinder",
+			"stage": "barrel",
+			"qty": 12,
+			"ja": {
+				"name": "鋼製シリンダーライナー"
+			}
+		},
+		{
+			"item": 7,
+			"name": "Cylinder head",
+			"role": "head",
+			"section": "head",
+			"stage": "head",
+			"qty": 2,
+			"ja": {
+				"name": "シリンダーヘッド"
+			}
+		},
+		{
+			"item": 8,
+			"name": "Spark plug",
+			"role": "ignition",
+			"stage": "head",
+			"shape": "plug",
+			"qty": 24,
+			"ja": {
+				"name": "スパークプラグ"
+			}
+		},
+		{
+			"item": 9,
+			"name": "Valve",
+			"role": "valvetrain",
+			"stage": "valves",
+			"qty": 48,
+			"ja": {
+				"name": "バルブ"
+			}
+		},
+		{
+			"item": 10,
+			"name": "Rocker arm",
+			"role": "valvetrain",
+			"stage": "valves",
+			"shape": "follower",
+			"qty": 48,
+			"ja": {
+				"name": "ロッカーアーム"
+			}
+		},
+		{
+			"item": 11,
+			"name": "Camshaft",
+			"role": "valvetrain",
+			"section": "cam",
+			"stage": "camshaft",
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト"
+			}
+		},
+		{
+			"item": 12,
+			"name": "Inclined camshaft drive",
+			"role": "valvetrain",
+			"stage": "camdrive",
+			"qty": 2,
+			"ja": {
+				"name": "カムシャフト駆動用傾斜軸"
+			}
+		},
+		{
+			"item": 13,
+			"name": "Cam cover",
+			"role": "valvetrain",
+			"stage": "cam",
+			"qty": 2,
+			"ja": {
+				"name": "カムカバー"
+			}
+		},
+		{
+			"item": 14,
+			"name": "Induction manifold",
+			"role": "intake",
+			"stage": "intake",
+			"qty": 1,
+			"ja": {
+				"name": "吸気マニホールド"
+			}
+		},
+		{
+			"item": 15,
+			"name": "Supercharger, two-stage",
+			"role": "intake",
+			"stage": "supercharger",
+			"qty": 1,
+			"ja": {
+				"name": "スーパーチャージャー（2段）",
+				"note": "2枚のインペラーを前後に並べ、クランクの5.79倍か7.06倍で回す。"
+			},
+			"note": "Two impellers in tandem, geared to turn at 5.79 or 7.06 times crank speed."
+		},
+		{
+			"item": 16,
+			"name": "Intercooler, liquid-cooled",
+			"role": "cooling",
+			"stage": "supercharger",
+			"shape": "intercooler",
+			"qty": 1,
+			"ja": {
+				"name": "液冷インタークーラー"
+			}
+		},
+		{
+			"item": 17,
+			"name": "Injection carburettor",
+			"role": "fuel",
+			"stage": "supercharger",
+			"shape": "carburettor",
+			"qty": 1,
+			"ja": {
+				"name": "噴射式キャブレター"
+			}
+		},
+		{
+			"item": 18,
+			"name": "Ejector exhaust stubs",
+			"role": "exhaust",
+			"stage": "exhaust",
+			"qty": 12,
+			"ja": {
+				"name": "推力式単排気管"
+			}
+		},
+		{
+			"item": 19,
+			"name": "Reduction gear, single spur",
+			"role": "drive",
+			"stage": "propeller",
+			"shape": "gear",
+			"qty": 1,
+			"ja": {
+				"name": "減速歯車（平歯車1段）"
+			}
+		},
+		{
+			"item": 20,
+			"name": "Propeller shaft",
+			"role": "drive",
+			"stage": "propeller",
+			"qty": 1,
+			"ja": {
+				"name": "プロペラ軸"
+			}
+		},
+		{
+			"item": 21,
+			"name": "Dry sump and scavenge pumps",
+			"role": "oil",
+			"stage": "sump",
+			"qty": 1,
+			"ja": {
+				"name": "ドライサンプとスカベンジポンプ"
+			}
+		}
+	],
+	"sources": [
+		{
+			"publisher": "airpages.ru",
+			"title": "Rolls-Royce Merlin. Engine data.",
+			"url": "https://airpages.ru/eng/mt/merlin02.shtml"
+		},
+		{
+			"publisher": "airpages.ru",
+			"title": "Rolls-Royce Merlin. General description.",
+			"url": "https://airpages.ru/eng/mt/merlin03.shtml"
+		},
+		{
+			"publisher": "airpages.ru",
+			"title": "The Rolls-Royce Merlin engine",
+			"url": "https://airpages.ru/eng/mt/merlin25.shtml"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "Rolls-Royce Merlin",
+			"url": "https://en.wikipedia.org/wiki/Rolls-Royce_Merlin"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "List of Rolls-Royce Merlin variants",
+			"url": "https://en.wikipedia.org/wiki/List_of_Rolls-Royce_Merlin_variants"
+		},
+		{
+			"publisher": "Wikipedia",
+			"title": "Supermarine Spitfire (late Merlin-powered variants)",
+			"url": "https://en.wikipedia.org/wiki/Supermarine_Spitfire_(late_Merlin-powered_variants)"
+		},
+		{
+			"publisher": "armedconflicts.com",
+			"title": "Rolls-Royce Merlin 66",
+			"url": "https://www.armedconflicts.com/Rolls-Royce-Merlin-66-t87687"
+		}
+	]
+}

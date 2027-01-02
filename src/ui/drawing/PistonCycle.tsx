@@ -356,14 +356,14 @@ export const PistonDrawing = ({
 						{f.injectors.map((inj) => (
 							<Nozzle key={inj.kind} injector={inj} b={b} bank={at.i} />
 						))}
-						{f.sparks.map((spark) => (
-							<Plug key={spark[1]} at={spark} b={b} />
+						{f.plugs.map(({ tip, turnDeg }) => (
+							<Plug key={tip[1]} at={tip} b={b} turnDeg={turnDeg} />
 						))}
 						<g data-spark={at.i} className={styles.spark}>
-							{f.sparks.map((spark) => (
+							{f.plugs.map(({ tip }) => (
 								<path
-									key={spark[1]}
-									transform={`translate(${spark[0] - b * 0.04} ${spark[1]})`}
+									key={tip[1]}
+									transform={`translate(${tip[0] - b * 0.04} ${tip[1]})`}
 									d={sparkPath(b * 0.07)}
 								/>
 							))}

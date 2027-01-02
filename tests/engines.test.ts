@@ -36,7 +36,7 @@ const rotaryValid = {
 };
 
 const MAKERS =
-	/\b(Porsche|Nakajima|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ|Yaris|Corolla|Levorg|Forester|Outback|Legacy)\b|ポルシェ|中島|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ|ヤリス|カローラ|レヴォーグ|フォレスター|アウトバック|レガシィ/i;
+	/\b(Porsche|Nakajima|Rolls-Royce|Supermarine|Spitfire|Toyota|Lexus|Subaru|Scion|Mazda|Yamaha|Nissan|Honda|Ford|BMW|Ferrari|Lamborghini|Audi|Volkswagen|Mercedes|Chevrolet|Mitsubishi|Suzuki|Daihatsu|Acura|Land Cruiser|Prado|Hilux|4Runner|FJ Cruiser|Skyline|GT-R|Silvia|180SX|Bluebird|TSX|Supra|LFA|RX-7|GR86|BRZ|Yaris|Corolla|Levorg|Forester|Outback|Legacy)\b|ポルシェ|中島|ロールス・ロイス|スーパーマリン|スピットファイア|トヨタ|レクサス|スバル|サイオン|マツダ|ヤマハ|日産|ホンダ|アキュラ|フォード|フェラーリ|ランボルギーニ|アウディ|フォルクスワーゲン|メルセデス|シボレー|三菱|スズキ|ダイハツ|ランドクルーザー|プラド|ハイラックス|スカイライン|シルビア|ブルーバード|スープラ|ヤリス|カローラ|レヴォーグ|フォレスター|アウトバック|レガシィ/i;
 const copy = (e: (typeof engines)[number]) => {
 	const { sources: _sources, maker: _maker, cars: _cars, ja, ...rest } = e;
 	const { maker: _jaMaker, cars: _jaCars, ...jaCopy } = ja;
@@ -50,7 +50,7 @@ const OWN_IMAGES = new Set([
 	"public/og.png",
 ]);
 const BRANDED =
-	/^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|Acura|Nissan|BMW|Porsche|Mitsubishi|Nakajima) \S/;
+	/^(Toyota|Lexus|Scion|Subaru|Mazda|Honda|Acura|Nissan|BMW|Porsche|Mitsubishi|Nakajima|Supermarine) \S/;
 const BRAND_MARK = /logo|emblem|badge|marque|crest/i;
 const IMAGE = /\.(svg|png|jpe?g|webp|gif|avif|ico)$/i;
 const images = () =>
@@ -174,9 +174,10 @@ describe("engine definitions (engines/*.json)", () => {
 		expect(direct).toEqual([]);
 	});
 
-	it("E28 names the section's crank pin: shared on the 72° V10, split on the 60° V6", () => {
+	it("E28 names the section's crank pin: shared on the 72° V10 and the 60° V12, split on the 60° V6", () => {
 		expect(say("1lr-gue")).toBe("72° apart on one crank pin");
 		expect(say("1gr-fe")).toBe("60° apart on split crank pins");
+		expect(say("merlin-66")).toBe("60° apart on one crank pin");
 		expect(say("fa20")).toBe("opposed across the crank");
 		expect(pairing({ n: 2, axisDeg: 90, offsetDeg: 450 })).toBe("90° apart on one crank pin");
 	});
@@ -235,7 +236,11 @@ describe("engine definitions (engines/*.json)", () => {
 			{ valvetrain: "overhead-cam" as const },
 			"drawn only on a radial",
 		],
-		["a radial with no supercharger", { induction: "natural" as const }, "drawn only on a radial"],
+		[
+			"a radial with no supercharger",
+			{ induction: "natural" as const },
+			"a radial only with one: set induction",
+		],
 	])("E31 rejects %s and names the problem", (_name, change, words) => {
 		expect(() => parseRadial(change)).toThrow(words);
 	});
@@ -243,7 +248,16 @@ describe("engine definitions (engines/*.json)", () => {
 	it.each([
 		["rows on a flat engine", { rows: 2 }, "rows (1 or 2) is required"],
 		["pushrods on a flat engine", { valvetrain: "pushrod" }, "drawn only on a radial"],
-		["a supercharged flat engine", { induction: "supercharged" }, "drawn only on a radial"],
+		[
+			"a supercharged flat engine",
+			{ induction: "supercharged" },
+			"a gear-driven supercharger is drawn only on a radial or a V",
+		],
+		[
+			"fork-and-blade rods on a flat engine",
+			{ rods: "fork-blade" },
+			"leave rods out except on a V",
+		],
 	])("E31 rejects %s and names the problem", (_name, change, words) => {
 		expect(() => parseOne({ ...valid, ...change })).toThrow(words);
 	});
@@ -254,6 +268,38 @@ describe("engine definitions (engines/*.json)", () => {
 				e.layout === "radial" ? e.rows : undefined,
 			),
 		).toEqual([1]);
+	});
+
+	const merlin = structuredClone(findEngine("merlin-66"));
+	const parseMerlin = (change: object) =>
+		parseEngines([{ file: "engines/merlin-66.json", data: { ...merlin, ...change } }]);
+
+	it("E32 gives the Merlin 66 27,022 cc on fork-and-blade rods, its facing cylinders in line and its banks firing in turn", () => {
+		const e = piston("merlin-66");
+		expect(e && [sweptCc(e), e.layout, e.bankAngleDeg, e.rods]).toEqual([
+			27_022,
+			"v",
+			60,
+			"fork-blade",
+		]);
+		const places = e ? cylinderPlaces(e) : [];
+		const at = (n: number) => places.find((p) => p.n === n);
+		expect([1, 2, 3, 4, 5, 6].map((n) => at(n)?.alongMm)).toEqual(
+			[7, 8, 9, 10, 11, 12].map((n) => at(n)?.alongMm),
+		);
+		expect(e?.firingOrder.map((n) => at(n)?.bank)).toEqual([
+			-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1,
+		]);
+	});
+
+	it.each([
+		[
+			"a supercharged V with no propeller",
+			{ parts: merlin?.parts.filter((p) => p.stage !== "propeller") },
+		],
+		["a propeller on a V with no supercharger", { induction: "natural" }],
+	])("E33 rejects %s and names the problem", (_name, change) => {
+		expect(() => parseMerlin(change)).toThrow("give it a part with stage propeller");
 	});
 
 	it("E13 gives the 13B-REW its published 654 cc a chamber, 1,308 cc in all", () => {
@@ -406,18 +452,21 @@ describe("engine definitions (engines/*.json)", () => {
 		).toThrow(words);
 	});
 
-	it("E20 gives the 993 one cam per head through rockers and every other piston engine two", () => {
+	it("E20 gives the 993 and the Merlin one cam per head through rockers and every other piston engine two", () => {
 		const cams = engines.flatMap((e) =>
 			e.layout === "rotary" ? [] : [`${e.slug} ${e.camsPerHead}`],
 		);
-		expect(cams.filter((c) => c.endsWith(" 1"))).toEqual(["flat-six-993 1"]);
+		expect(cams.filter((c) => c.endsWith(" 1"))).toEqual(["flat-six-993 1", "merlin-66 1"]);
 	});
 
-	it("E21 drives only the 993's cams through a layshaft, so only they turn against the crank", () => {
+	it("E21 drives the 993's cams through a layshaft, the Merlin's through bevel shafts and every other engine's from the crank", () => {
 		const drives = engines.flatMap((e) =>
 			e.layout === "rotary" ? [] : [`${e.slug} ${e.camDrive}`],
 		);
-		expect(drives.filter((d) => !d.endsWith(" crank"))).toEqual(["flat-six-993 intermediate"]);
+		expect(drives.filter((d) => !d.endsWith(" crank"))).toEqual([
+			"flat-six-993 intermediate",
+			"merlin-66 shaft",
+		]);
 	});
 
 	it("E19 accepts every turbo layout on a turbo engine", () => {

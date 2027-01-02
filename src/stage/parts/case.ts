@@ -2,8 +2,8 @@ import { CylinderGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, hex, inward, lathe, merged, mesh, ring } from "../kit";
 import { BIG_END_REACH } from "./cylinders";
-import { BANKS, MM, deckShift, onBank, part, span, still, xOf } from "../rig";
-import type { Build, Built } from "../rig";
+import { BANKS, MM, deckShift, onBank, outgrown, part, span, still, xOf } from "../rig";
+import type { Build, Built, Use } from "../rig";
 
 const WALL = 0.08;
 const DEPTH = 0.92;
@@ -22,8 +22,9 @@ export const caseBox = (b: Pick<Build, "places" | "crank">) => {
 	};
 };
 
-export const crankcase = (b: Build): Built => {
+export const crankcase = (b: Build, use: Use = "car"): Built => {
 	const { places, boreMm, surface } = b;
+	const k = outgrown(boreMm);
 	const { half, top, bottom, depth, round, face: lip } = caseBox(b);
 	const high = top - bottom;
 	const mid = (top + bottom) / 2;
@@ -47,7 +48,7 @@ export const crankcase = (b: Build): Built => {
 				s * 0.45,
 			]),
 		];
-		for (const x of bores) {
+		for (const x of use === "car" ? bores : []) {
 			cast.push(bake(new CylinderGeometry(0.62, 0.69, 0.12, 56), [x, 0, s * 0.96], ALONG_Z));
 		}
 		const webs = [
@@ -69,7 +70,7 @@ export const crankcase = (b: Build): Built => {
 		}
 		if (s > 0) {
 			cast.push(bake(new CylinderGeometry(0.4, 0.46, 0.34, 48), [half + 0.1, 0, 0.18], ALONG_X));
-			for (const dz of [0.45, 0.95]) {
+			for (const dz of use === "car" ? [0.45, 0.95] : []) {
 				cast.push(bake(new CylinderGeometry(0.14, 0.17, 0.5, 24), [half - 0.55, top + 0.25, dz]));
 			}
 		} else {
@@ -83,7 +84,7 @@ export const crankcase = (b: Build): Built => {
 		if (b.cooling === "water" && bores.length > 0) {
 			const depth = deck - 0.9;
 			cast.push(
-				bake(new RoundedBoxGeometry(half * 2 - 0.3, 1.36, depth, 4, 0.08), [
+				bake(new RoundedBoxGeometry(half * 2 - 0.3, 1.36 * k, depth, 4, 0.08), [
 					0,
 					0,
 					s * (0.9 + depth / 2),
@@ -91,22 +92,24 @@ export const crankcase = (b: Build): Built => {
 			);
 			for (const x of mine) {
 				cast.push(
-					bake(new CylinderGeometry(0.11, 0.13, 0.22, 24), [x, -0.72, s * (0.9 + depth * 0.6)]),
+					bake(new CylinderGeometry(0.11, 0.13, 0.22, 24), [x, -0.72 * k, s * (0.9 + depth * 0.6)]),
 				);
 			}
 		}
 		merged(cast, surface.cast, p.group);
-		const face = [
-			bake(new RoundedBoxGeometry((half + lip) * 2, high + lip * 2, lip, 2, 0.02), [
-				0,
-				mid,
-				(s * lip) / 2,
-			]),
-		];
-		for (const x of bores) {
-			face.push(bake(ring(0.62, bore + 0.05, 0.02), [x, 0, s * 1.025]));
+		if (use === "car") {
+			const face = [
+				bake(new RoundedBoxGeometry((half + lip) * 2, high + lip * 2, lip, 2, 0.02), [
+					0,
+					mid,
+					(s * lip) / 2,
+				]),
+			];
+			for (const x of bores) {
+				face.push(bake(ring(0.62, bore + 0.05, 0.02), [x, 0, s * 1.025]));
+			}
+			merged(face, surface.machined, p.group);
 		}
-		merged(face, surface.machined, p.group);
 		const bolts = [];
 		for (const bx of webs) {
 			for (const by of [top - 0.07, bottom + 0.21]) {
@@ -120,7 +123,7 @@ export const crankcase = (b: Build): Built => {
 					bake(hex(0.055, 0.1), [-half + 0.2 + (i * (half * 2 - 0.4)) / (n - 1), top + 0.05, 0.12]),
 				);
 			}
-			for (const dz of [0.45, 0.95]) {
+			for (const dz of use === "car" ? [0.45, 0.95] : []) {
 				mesh(
 					lathe(
 						[

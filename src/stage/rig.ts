@@ -1,7 +1,7 @@
 import { Group, Vector3 } from "three";
 import type { Material } from "three";
 import type { PartShape, StagePart } from "../engines/schema";
-import type { Bank, Crank, CylinderPlace } from "../lib/cylinders";
+import type { Bank, Crank, CylinderPlace, Rods } from "../lib/cylinders";
 import type { CamDrive } from "../lib/valves";
 import type { Triple } from "./kit";
 import type { Role } from "./theme";
@@ -15,7 +15,11 @@ export type Build = {
 	crank: Crank;
 	boreMm: number;
 	valvesPerCylinder: number;
+	camsPerHead: number;
 	camDrive: CamDrive;
+	plugsPerCylinder: number;
+	rods: Rods;
+	inletSide: 1 | -1;
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	surface: Readonly<Record<Role, Material>>;
@@ -40,6 +44,8 @@ export const showsOf = (parts: ReadonlyArray<ShapedPart> = []): Shows =>
 		),
 	);
 
+export type Use = "car" | "aero";
+
 export type Built = { parts: ReadonlyArray<Part>; turn: (crankDeg: number) => void };
 
 export const MM = 100;
@@ -63,6 +69,10 @@ export const part = (name: PartName, explode: Triple, bank?: Bank): Part => {
 };
 
 export const still = () => undefined;
+
+const PROTOTYPE_MM = 100;
+
+export const outgrown = (mm: number) => Math.max(1, mm / PROTOTYPE_MM);
 
 const PROTOTYPE_DECK = 1.652;
 

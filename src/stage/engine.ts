@@ -1,8 +1,9 @@
 import { Group, Vector3 } from "three";
 import type { Material } from "three";
 import { cylinderPlaces } from "../lib/cylinders";
-import type { Numbering } from "../lib/cylinders";
+import type { Numbering, Rods } from "../lib/cylinders";
 import type { CamDrive } from "../lib/valves";
+import { airscrew, blower, ejectorStubs, inductionTrunk, noseCase } from "./parts/aero";
 import { crankcase, flatSump } from "./parts/case";
 import { accessories, cooling } from "./parts/cooling";
 import { crankshaft } from "./parts/crank";
@@ -36,8 +37,11 @@ export type PistonSpec = {
 	numbering: Numbering;
 	bankAngleDeg?: number | undefined;
 	rows?: number | undefined;
+	rods: Rods;
 	valvesPerCylinder: number;
+	camsPerHead: number;
 	camDrive: CamDrive;
+	plugsPerCylinder: number;
 	follower: "bucket" | "rocker";
 	cooling: "air" | "water";
 	induction: "natural" | "turbo" | "supercharged";
@@ -114,6 +118,20 @@ const vee = (spec: PistonSpec): ReadonlyArray<Builder> => [
 	accessories,
 ];
 
+const AERO_VEE: ReadonlyArray<Builder> = [
+	(b) => crankcase(b, "aero"),
+	noseCase,
+	drySump,
+	(b) => crankshaft(b, "aero"),
+	cylinders,
+	camHousings,
+	valvetrain,
+	inductionTrunk,
+	ejectorStubs,
+	blower,
+	airscrew,
+];
+
 const RADIAL: ReadonlyArray<Builder> = [
 	radialCase,
 	radialCrank,
@@ -136,7 +154,7 @@ const buildersOf = (spec: PistonSpec) => {
 		return inline(spec);
 	}
 	if (spec.layout === "v") {
-		return vee(spec);
+		return spec.induction === "supercharged" ? AERO_VEE : vee(spec);
 	}
 	return flat(spec);
 };
@@ -206,7 +224,11 @@ const pistonDraft = (spec: PistonSpec, surface: Readonly<Record<Role, Material>>
 		crank: { strokeMm: spec.strokeMm, rodMm: spec.rodMm },
 		boreMm: spec.boreMm,
 		valvesPerCylinder: spec.valvesPerCylinder,
+		camsPerHead: spec.camsPerHead,
 		camDrive: spec.camDrive,
+		plugsPerCylinder: spec.plugsPerCylinder,
+		rods: spec.rods,
+		inletSide: spec.layout === "v" && spec.induction === "supercharged" ? -1 : 1,
 		follower: spec.follower,
 		cooling: spec.cooling,
 		surface,

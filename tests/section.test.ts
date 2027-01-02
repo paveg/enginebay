@@ -118,4 +118,17 @@ describe("pushrod section (src/cycle)", () => {
 		]);
 		expect(ohc.injectors.map((i) => i.kind)).toEqual(["port"]);
 	});
+
+	it("S5 stands two plugs over an air-cooled chamber and points them out of a liquid-cooled head's two sides", () => {
+		const wet = pistonFrame({ ...pushrodShape, valvetrain: "overhead-cam", cooling: "water" });
+		const aim = (p: (typeof f.plugs)[number]) => [Math.sign(p.tip[1]), -Math.sign(p.turnDeg) + 0];
+		expect(f.plugs.map(aim)).toEqual([
+			[-1, 0],
+			[1, 0],
+		]);
+		expect(wet.plugs.map(aim)).toEqual([
+			[-1, -1],
+			[1, 1],
+		]);
+	});
 });

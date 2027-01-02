@@ -11,7 +11,7 @@ const histories: fc.Arbitrary<History> = fc.record({
 	fireAtDeg: fc.integer({ min: 0, max: 719 }),
 	bank: fc.constantFrom<1 | -1>(1, -1),
 	peakDeg: fc.integer({ min: 0, max: 719 }),
-	drive: fc.constantFrom<CamDrive>("crank", "intermediate"),
+	drive: fc.constantFrom<CamDrive>("crank", "intermediate", "shaft"),
 });
 
 const peakOf = (h: History) => {
@@ -47,13 +47,13 @@ describe("valve timing laws", () => {
 
 const drives: fc.Arbitrary<{ deg: number; drive: CamDrive }> = fc.record({
 	deg: fc.integer({ min: 0, max: 719 }),
-	drive: fc.constantFrom<CamDrive>("crank", "intermediate"),
+	drive: fc.constantFrom<CamDrive>("crank", "intermediate", "shaft"),
 });
 
 describe("cam drive laws", () => {
 	oracle({
 		id: "VL2",
-		law: "a cam turns at half crank speed, with the crank on a chain or belt from it and against it through a gear-driven layshaft",
+		law: "a cam turns at half crank speed, with the crank on a chain, a belt or a bevel shaft from it and against it through a gear-driven layshaft",
 		histories: drives,
 		run: (h) =>
 			Math.round(
@@ -61,7 +61,7 @@ describe("cam drive laws", () => {
 					(crankTurn(h.deg + 2) - crankTurn(h.deg))) *
 					1e6,
 			) / 1e6,
-		model: (h) => (h.drive === "crank" ? 0.5 : -0.5),
+		model: (h) => (h.drive === "intermediate" ? -0.5 : 0.5),
 		calibrations: [
 			{ name: "a layshaft that turns its cams with the crank", corrupt: (e) => Math.abs(e) },
 			{ name: "a cam at crank speed", corrupt: (e) => e * 2 },
