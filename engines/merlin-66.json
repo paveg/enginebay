@@ -3,15 +3,15 @@
 	"name": "Liquid-cooled · SOHC · 4-valve · supercharged",
 	"code": "Merlin 66",
 	"maker": "Rolls-Royce",
-	"cars": ["Supermarine Spitfire LF Mk IX", "Supermarine Spitfire LF Mk VIII"],
+	"cars": ["Supermarine Spitfire (LF Mk IX)", "Supermarine Spitfire (LF Mk VIII)"],
 	"summary": "A 27-litre, 60° liquid-cooled V12 with a two-speed, two-stage supercharger, an intercooler and a spur reduction gear to the propeller.",
 	"ja": {
 		"maker": "ロールス・ロイス",
 		"name": "液冷 · SOHC · 4バルブ · スーパー チャージャー",
 		"summary": "排気量27リッター、バンク角60°の液冷 V型12気筒。2速2段のスーパーチャージャーとインタークーラー、プロペラへの平歯車減速機を備える。",
 		"cars": [
-			"スーパーマリン スピットファイア LF Mk.IX",
-			"スーパーマリン スピットファイア LF Mk.VIII"
+			"スーパーマリン スピットファイア (LF Mk.IX)",
+			"スーパーマリン スピットファイア (LF Mk.VIII)"
 		]
 	},
 	"layout": "v",
