@@ -1,4 +1,4 @@
-import { Box3, Group, Vector3 } from "three";
+import { Box3, Group, Ray, Vector3 } from "three";
 import type { Mesh, Object3D } from "three";
 import { describe, expect, it } from "vite-plus/test";
 import { engines } from "../src/engines";
@@ -401,6 +401,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			fa24: [0.5],
 			"g16e-gts": [0.5],
 			cb18: [0.5],
+			"merlin-66": [0.5],
 			"sakae-21": [0.125],
 		});
 	});
@@ -463,7 +464,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		expect(sump("1lr-gue") - sump("1gr-fe")).toBeGreaterThan(0);
 	});
 
-	it("G5 builds one camshaft per bank for two valves a cylinder and two for four, and one cam ring per radial row", () => {
+	it("G5 builds one camshaft per bank where a head has one cam and two where it has two, and one cam ring per radial row", () => {
 		expect(
 			Object.fromEntries(
 				engines.flatMap((e) => (e.layout === "rotary" ? [] : [[e.slug, shafts(e)]])),
@@ -485,6 +486,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 			fa24: [2, 2],
 			"g16e-gts": [2],
 			cb18: [2, 2],
+			"merlin-66": [1, 1],
 			"sakae-21": [1, 1],
 		});
 	});
@@ -522,6 +524,7 @@ describe("3D part groups (src/stage)", { timeout: 30_000 }, () => {
 		const late = engines.flatMap((e) => lobeTiming(e).filter((t) => t !== "on time"));
 		expect(late).toEqual([]);
 		expect(engines.flatMap(lobeTiming)).toContain("on time");
+		expect(lobeTiming(engine("merlin-66"))).toHaveLength(48);
 	});
 
 	it("G9 keeps a flat engine's cam chain above the bottom of its crankcase", () => {
@@ -705,6 +708,19 @@ const lobeCentres = (spin: Object3D) => {
 	return groups.map((g) => g.reduce((a, p) => a.add(p), new Vector3()).divideScalar(g.length));
 };
 
+const inValley = (model: Model, bank: number, x: number) => {
+	const ys = model.parts
+		.filter((p) => p.name === "valves" && p.bank === bank)
+		.flatMap((p) => meshesOf(p.group).filter((m) => shapeOf(m) === undefined))
+		.flatMap((m) => {
+			const pos = m.geometry.getAttribute("position");
+			return Array.from({ length: pos.count }, (_, i) =>
+				Math.abs(pos.getX(i) - x) < 0.01 ? [pos.getY(i)] : [],
+			).flat();
+		});
+	return ys.length > 0 && ys.reduce((n, y) => n + y, 0) / ys.length < 0;
+};
+
 const lobeTiming = (engine: Engine) => {
 	if (engine.layout === "rotary" || engine.layout === "radial") {
 		return [];
@@ -712,17 +728,21 @@ const lobeTiming = (engine: Engine) => {
 	const model = modelOf(engine);
 	const places = cylinderPlaces(engine);
 	const spins = model.parts.filter((p) => p.name === "camshaft").flatMap((p) => p.group.children);
+	const shared = engine.camsPerHead === 1 && engine.valvesPerCylinder === 4;
+	const ends = Math.max(...places.map((c) => c.alongMm)) + engine.boreMm / 2;
 	return spins.flatMap((spin) => {
 		const bank = Math.sign(spin.position.z);
 		const mine = places.filter((c) => c.bank === bank);
-		return lobeCentres(spin).map((lobe) => {
+		const lobes = lobeCentres(spin).filter((l) => !shared || Math.abs(l.x) < ends / 100);
+		return lobes.map((lobe) => {
 			const cyl = mine.reduce((a, c) =>
 				Math.abs(c.alongMm / 100 - lobe.x) < Math.abs(a.alongMm / 100 - lobe.x) ? c : a,
 			);
-			const intake =
+			const sided =
 				spins.length > 2 || engine.valvesPerCylinder === 4
 					? spin.position.y > 0
 					: lobe.x < cyl.alongMm / 100;
+			const intake = shared ? inValley(model, bank, lobe.x) : sided;
 			let best = -Infinity;
 			let at = 0;
 			for (let deg = 0; deg < 720; deg++) {
@@ -794,6 +814,7 @@ describe("section cams (src/cycle)", () => {
 			fa24: [0.5, 0.5],
 			"g16e-gts": [0.5],
 			cb18: [0.5, 0.5],
+			"merlin-66": [0.5, 0.5],
 			"sakae-21": [0.5],
 		});
 	});
@@ -978,4 +999,154 @@ describe("radial parts (src/stage/parts/radial)", { timeout: 30_000 }, () => {
 
 	it("G22 calibration: catches a firing order the rings were not cut for", () =>
 		expect(ringTiming(shuffled).filter((t) => t !== "on time")).not.toEqual([]));
+});
+
+const windings = (m: Mesh) => {
+	const pos = m.geometry.getAttribute("position");
+	const index = m.geometry.getIndex();
+	const corner = (i: number) =>
+		new Vector3().fromBufferAttribute(pos, index?.getX(i) ?? i).applyMatrix4(m.matrixWorld);
+	return Array.from({ length: (index?.count ?? pos.count) / 3 }, (_, t) => {
+		const [a, b, c] = [corner(3 * t), corner(3 * t + 1), corner(3 * t + 2)];
+		return { a, b, c, out: b.clone().sub(a).cross(c.clone().sub(a)) };
+	});
+};
+
+const AWRY = new Vector3(0.31, 0.83, 0.46).normalize();
+
+const holds = (solid: ReturnType<typeof windings>, v: Vector3) => {
+	const ray = new Ray(v, AWRY);
+	const hit = new Vector3();
+	return (
+		solid.reduce(
+			(n, { a, b, c, out }) =>
+				ray.intersectTriangle(a, b, c, false, hit) === null ? n : n + Math.sign(out.dot(AWRY)),
+			0,
+		) !== 0
+	);
+};
+
+const cornersOf = (solid: ReturnType<typeof windings>) => [
+	...new Map(
+		solid
+			.flatMap(({ a, b, c }) => [a, b, c])
+			.map(
+				(v) =>
+					[
+						v
+							.toArray()
+							.map((n) => n.toFixed(4))
+							.join(),
+						v,
+					] as const,
+			),
+	).values(),
+];
+
+const pinX = (p: Part | undefined) => p?.group.children[0]?.position.x ?? Number.NaN;
+
+const rodClashes = (model: Model) => {
+	const rods = model.parts.filter((p) => p.name === "rod");
+	const fork = rods.find((p) => meshesOf(p.group).some((m) => shapeOf(m) === "forked"));
+	const plain = rods.find((p) => p.bank !== fork?.bank && Math.abs(pinX(p) - pinX(fork)) < 1e-6);
+	return [0, 45, 90, 135, 180, 225, 270, 315].filter((deg) => {
+		model.turn(deg);
+		model.root.updateMatrixWorld(true);
+		const [a, b] = [fork, plain].map((p) =>
+			p === undefined ? [] : meshesOf(p.group).flatMap(windings),
+		);
+		return (
+			a === undefined ||
+			b === undefined ||
+			a.length * b.length === 0 ||
+			cornersOf(a).some((v) => holds(b, v)) ||
+			cornersOf(b).some((v) => holds(a, v))
+		);
+	});
+};
+
+const plugsDrawn = (engine: Engine) =>
+	new Set(
+		modelOf(engine)
+			.parts.flatMap((p) => meshesOf(p.group))
+			.filter((m) => shapeOf(m) === "plug")
+			.map((m) => m.parent),
+	).size;
+
+const pitchR = (tip: number | undefined, teeth: number) => ((tip ?? 0) * teeth) / (teeth + 2);
+
+describe("aero V parts (src/stage/parts/aero)", { timeout: 30_000 }, () => {
+	const merlin = engine("merlin-66");
+	const fresh = () => buildEngine(merlin, surface);
+
+	it("G26 straddles the plain rod with the forked rod on their shared crank pin, clear of it through a turn", () =>
+		expect(rodClashes(fresh())).toEqual([]));
+
+	it("G26 calibration: catches a fork slid along the crank pin into the plain rod", () => {
+		const model = fresh();
+		for (const p of model.parts.filter((x) => x.name === "rod" && x.bank === 1)) {
+			for (const m of meshesOf(p.group)) {
+				m.position.x += 0.1;
+			}
+		}
+		expect(rodClashes(model)).not.toEqual([]);
+	});
+
+	it("G27 turns the propeller against the crank at 21/44 of its speed, its shaft above the crank by the two gears' pitch radii", () => {
+		const model = fresh();
+		model.turn(90);
+		const groups = model.parts.find((p) => p.name === "propeller")?.group.children ?? [];
+		const gears = groups.map((g) => {
+			const [m] = meshesOf(g).filter((x) => shapeOf(x) === "gear");
+			const pos = m?.geometry.getAttribute("position");
+			const radii = Array.from({ length: pos?.count ?? 0 }, (_, i) =>
+				Math.hypot(pos?.getY(i) ?? 0, pos?.getZ(i) ?? 0),
+			);
+			return { y: g.position.y, turn: g.rotation.x, tip: Math.max(...radii) };
+		});
+		const [slow, fast] = gears.toSorted((a, b) => b.y - a.y);
+		const crank = model.parts.find((p) => p.name === "crank")?.group.children[0]?.rotation.x ?? 0;
+		expect(fast?.y).toBe(0);
+		expect(fast?.turn).toBe(crank);
+		expect((slow?.turn ?? 0) / crank).toBeCloseTo(-21 / 44, 9);
+		expect(pitchR(slow?.tip, 44) + pitchR(fast?.tip, 21)).toBeCloseTo(slow?.y ?? 0, 2);
+	});
+
+	it("G28 bends one exhaust stub per cylinder rearwards, away from the propeller, on the outside of the V", () => {
+		const model = fresh();
+		const points = inRoot(model);
+		const shaft = model.parts.filter((p) => p.name === "propeller").flatMap(points);
+		const stubs = model.parts.filter((p) => p.name === "exhaust");
+		const bent = (merlin.layout === "v" ? cylinderPlaces(merlin) : []).filter((c) => {
+			const x = c.alongMm / 100;
+			const own = stubs
+				.filter((p) => p.bank === c.bank)
+				.flatMap(points)
+				.filter((v) => v.x > x - 1 && v.x < x + 0.3);
+			const tip = own.reduce((a, v) => (Math.abs(v.z) > Math.abs(a.z) ? v : a));
+			return tip.x < x - 0.5 && Math.sign(tip.z) === -c.bank;
+		});
+		expect(bent).toHaveLength(12);
+		expect(Math.min(...shaft.map((v) => v.x))).toBeGreaterThan(0);
+	});
+
+	it("G29 draws as many spark plugs as the engine has, whatever cools it", () =>
+		expect(
+			engines.flatMap((e) =>
+				e.layout === "rotary" ||
+				e.layout === "radial" ||
+				plugsDrawn(e) === e.cylinders * e.plugsPerCylinder
+					? []
+					: [`${e.slug} ${plugsDrawn(e)}`],
+			),
+		).toEqual([]));
+
+	it("G30 leaves the car's flywheel, chain and belt off a supercharged V", () => {
+		expect([...built(merlin)].filter((n) => n === "belt" || n === "fan")).toEqual([]);
+		expect(
+			modelOf(merlin)
+				.parts.flatMap((p) => meshesOf(p.group))
+				.filter((m) => shapeOf(m) === "flywheel"),
+		).toEqual([]);
+	});
 });
