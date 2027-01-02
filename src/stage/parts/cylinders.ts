@@ -16,8 +16,9 @@ import {
 	shaped,
 	toYZ,
 } from "../kit";
-import { MM, deckShift, part, xOf } from "../rig";
+import { MM, deckShift, outgrown, part, xOf } from "../rig";
 import type { Build, Built, Part } from "../rig";
+import { forkedRod } from "./fork";
 import { coil, distributor, everyNth, injector, shapedMesh } from "./fittings";
 
 const FINS = 20;
@@ -25,10 +26,31 @@ const FINS = 20;
 export const BIG_END_REACH = 0.4;
 const HEAD_FINS = 12;
 
+type PlugSeat = { dx: number; y: number; z: number; lean: number };
+
+const SIDE_LEAN = 0.35;
+
+const plugSeats = (b: Build): ReadonlyArray<PlugSeat> => {
+	const dx = b.cooling === "air" ? 0.28 : 0;
+	if (b.plugsPerCylinder === 1) {
+		return [{ dx, y: 0, z: 2.46, lean: Math.PI / 2 }];
+	}
+	if (b.cooling === "air") {
+		return [-1, 1].map((up) => ({ dx, y: up * 0.28, z: 2.46, lean: Math.PI / 2 - up * 0.45 }));
+	}
+	const face = 0.52 * outgrown(b.boreMm);
+	return [
+		{ dx: 0.45, y: -face, z: 2.3, lean: Math.PI - SIDE_LEAN },
+		{ dx: 0.45, y: face, z: 2.3, lean: SIDE_LEAN },
+	];
+};
+
 export const cylinders = (b: Build): Built => {
 	const { places, crank, boreMm, surface } = b;
 	const air = b.cooling === "air";
-	const plugs = air ? [-1, 1] : [0];
+	const k = outgrown(boreMm);
+	const liner = 1.12 * outgrown(crank.strokeMm);
+	const plugs = plugSeats(b);
 	const at = deckShift(b);
 	const bore = boreMm / 2 / MM;
 	const l = crank.rodMm / MM;
@@ -74,10 +96,10 @@ export const cylinders = (b: Build): Built => {
 	const finGeos = Array.from({ length: FINS }, (_, i) =>
 		ring(bore + 0.085 + i * 0.0012, bore + 0.04, 0.02, 0.003),
 	);
-	const linerGeo = ring(bore + 0.05, bore + 0.004, 1.12);
+	const linerGeo = ring(bore + 0.05, bore + 0.004, liner);
 	const spigotGeo = ring(bore + 0.1, bore + 0.04, 0.1, 0.008);
 	const headCore = new RoundedBoxGeometry(bore * 2, 0.94, 0.36, 4, 0.07);
-	const blockHead = new RoundedBoxGeometry(bore * 2 * PITCH_PER_BORE, 1.04, 0.4, 3, 0.04);
+	const blockHead = new RoundedBoxGeometry(bore * 2 * PITCH_PER_BORE, 1.04 * k, 0.4, 3, 0.04);
 	const headFin = new RoundedBoxGeometry(0.02, 1, 0.44, 1, 0.008);
 	const portGeo = lathe(
 		[
@@ -116,7 +138,7 @@ export const cylinders = (b: Build): Built => {
 		const s = c.bank;
 		const x = xOf(c);
 		const barrel = part("barrel", [0, 0, s * 3.0], s);
-		mesh(linerGeo, surface.bore, barrel.group, [x, 0, s * at(1.51)]);
+		mesh(linerGeo, surface.bore, barrel.group, [x, 0, s * (at(1.51) - (liner - 1.12) / 2)]);
 		if (air) {
 			mesh(spigotGeo, surface.machined, barrel.group, [x, 0, s * at(1.0)]);
 			faint(
@@ -143,15 +165,15 @@ export const cylinders = (b: Build): Built => {
 			);
 		}
 		hp.push(
-			bake(portGeo, [x, 0.47, s * at(2.22)]),
-			bake(portGeo, [x, -0.47, s * at(2.22)], [Math.PI, 0, 0]),
+			bake(portGeo, [x, 0.47 * k, s * at(2.22)]),
+			bake(portGeo, [x, -0.47 * k, s * at(2.22)], [Math.PI, 0, 0]),
 		);
-		for (const up of plugs) {
+		for (const { dx, y, z, lean } of plugs) {
 			hp.push(
 				bake(
 					new CylinderGeometry(0.1, 0.13, 0.12, 24),
-					[x + (air ? 0.28 : 0), up * 0.28, s * at(2.45)],
-					[s * (Math.PI / 2 - up * 0.45), 0, 0],
+					[x + dx, y, s * at(z - 0.01)],
+					[s * lean, 0, 0],
 				),
 			);
 		}
@@ -162,14 +184,16 @@ export const cylinders = (b: Build): Built => {
 				[0.42, 0.4],
 				[-0.42, -0.4],
 				[0.42, -0.4],
-			].map(([dx = 0, dy = 0]) => bake(hex(0.05, 0.06), [x + dx, dy, s * at(2.06)], ALONG_Z)),
+			].map(([dx = 0, dy = 0]) =>
+				bake(hex(0.05, 0.06), [x + dx * k, dy * k, s * at(2.06)], ALONG_Z),
+			),
 			surface.steel,
 			head.group,
 		);
-		for (const up of plugs) {
+		for (const { dx, y, z, lean } of plugs) {
 			const plug = new Group();
-			plug.position.set(x + (air ? 0.28 : 0), up * 0.28, s * at(2.46));
-			plug.rotation.x = s * (Math.PI / 2 - up * 0.45);
+			plug.position.set(x + dx, y, s * at(z));
+			plug.rotation.x = s * lean;
 			shaped("plug", mesh(plugHex, surface.steel, plug, [0, 0.05, 0]));
 			shaped("plug", mesh(plugBody, surface.ceramic, plug, [0, 0.1, 0]));
 			shaped("plug", mesh(plugTip, surface.steel, plug, [0, 0.4, 0]));
@@ -208,9 +232,15 @@ export const cylinders = (b: Build): Built => {
 
 		const rodPart = part("rod", [0, -2.3, s * 0.6], s);
 		const link = new Group();
-		mesh(rodGeo, surface.cast, link);
-		for (const g of rodBolts) {
-			mesh(g, surface.steel, link);
+		if (b.rods === "fork-blade" && s === 1) {
+			const fork = forkedRod(l);
+			shapedMesh("forked", fork.cast, surface.cast, link);
+			shapedMesh("forked", fork.bolts, surface.steel, link);
+		} else {
+			mesh(rodGeo, surface.cast, link);
+			for (const g of rodBolts) {
+				mesh(g, surface.steel, link);
+			}
 		}
 		rodPart.group.add(link);
 

@@ -1,18 +1,66 @@
 import { CatmullRomCurve3, CylinderGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { ALONG_X, ALONG_Z, bake, faint, hex, lathe, merged, mesh } from "../kit";
-import { BANKS, alongShift, banksOf, deckShift, part, still, xOf } from "../rig";
+import {
+	BANKS,
+	MM,
+	alongShift,
+	banksOf,
+	deckShift,
+	outgrown,
+	part,
+	span,
+	still,
+	xOf,
+} from "../rig";
 import type { Build, Built } from "../rig";
+import type { Bank } from "../../lib/cylinders";
+import { PITCH_PER_BORE } from "../../lib/cylinders";
 import { injector, intercoolerCore, shapedMesh } from "./fittings";
 import { driveX } from "./valvetrain";
 
 const COVER_RIBS = 12;
+
+const centreCover = (b: Build, s: Bank) => {
+	const { surface } = b;
+	const at = deckShift(b);
+	const k = outgrown(b.boreMm);
+	const pitch = (b.boreMm * PITCH_PER_BORE) / MM;
+	const length = 2 * span(b.places) + pitch;
+	const p = part("cam", [0, 0.9, s * 6.4], s);
+	mesh(new RoundedBoxGeometry(length, 0.98 * k, 0.1, 3, 0.03), surface.cast, p.group, [
+		0,
+		0,
+		s * at(2.5),
+	]);
+	const cover = [
+		bake(new RoundedBoxGeometry(length - 0.1, 0.84 * k, 0.46, 5, 0.16), [0, 0, s * at(2.64)]),
+		bake(new RoundedBoxGeometry(0.56, 0.62, 0.86, 4, 0.1), [driveX(b, s) + 0.06, 0, s * at(2.46)]),
+	];
+	const bolts = [];
+	for (const c of b.places.filter((x) => x.bank === s)) {
+		cover.push(
+			bake(new RoundedBoxGeometry(0.06, 0.76 * k, 0.1, 2, 0.02), [xOf(c), 0, s * at(2.86)]),
+		);
+		for (const side of [-1, 1]) {
+			for (const dx of [-pitch / 4, pitch / 4]) {
+				bolts.push(bake(hex(0.045, 0.06), [xOf(c) + dx, side * 0.455 * k, s * at(2.57)], ALONG_Z));
+			}
+		}
+	}
+	faint(merged(cover, surface.paint, p.group));
+	merged(bolts, surface.steel, p.group);
+	return p;
+};
 
 export const camHousings = (b: Build): Built => {
 	const { surface } = b;
 	const at = deckShift(b);
 	const ax = alongShift(b);
 	const parts = banksOf(b.places).map((s) => {
+		if (b.cooling === "water" && b.camsPerHead === 1) {
+			return centreCover(b, s);
+		}
 		const p = part("cam", [0, 0.9, s * 6.4], s);
 		mesh(new RoundedBoxGeometry(ax(4.0), 0.6, 0.24, 4, 0.08), surface.cast, p.group, [
 			0,
