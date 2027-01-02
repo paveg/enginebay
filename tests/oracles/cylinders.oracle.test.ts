@@ -14,7 +14,7 @@ import {
 	sinceFiring,
 	vLayout,
 } from "../../src/lib/cylinders";
-import type { Numbering } from "../../src/lib/cylinders";
+import type { Numbering, Rods } from "../../src/lib/cylinders";
 import { oracle } from "./oracle";
 
 const shuffled = (n: number) =>
@@ -292,7 +292,12 @@ describe("inline engine layout (src/lib/cylinders)", () => {
 });
 
 const vees = engines.chain((h) =>
-	fc.integer({ min: 30, max: 150 }).map((bankAngleDeg) => ({ ...h, bankAngleDeg })),
+	fc
+		.record({
+			bankAngleDeg: fc.integer({ min: 30, max: 150 }),
+			rods: fc.constantFrom<Rods>("side-by-side", "fork-blade"),
+		})
+		.map((v) => ({ ...h, ...v })),
 );
 
 const wrap = (deg: number) => {
@@ -363,10 +368,10 @@ describe("V engine layout (src/lib/cylinders)", () => {
 
 	oracle({
 		id: "CL9",
-		law: "a V engine pairs its banks a little apart along the crank, a pitch between neighbours on one bank",
+		law: "a V engine pairs its banks a little apart along the crank, in line on fork-and-blade rods, a pitch between neighbours on one bank",
 		histories: vees,
 		run: (h) =>
-			vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg).map((p) =>
+			vLayout(h.cylinders, h.order, h.boreMm, h.numbering, h.bankAngleDeg, h.rods).map((p) =>
 				Math.round(p.alongMm * 1e6),
 			),
 		model: (h) => {
@@ -376,7 +381,8 @@ describe("V engine layout (src/lib/cylinders)", () => {
 			for (let n = 1; n <= h.cylinders; n++) {
 				const leftHalf = h.numbering === "halves" ? n <= k : n % 2 === 1;
 				const slot = h.numbering === "halves" ? (n - 1) % k : Math.floor((n - 1) / 2);
-				const shift = leftHalf ? pitch * 0.1 : -pitch * 0.1;
+				const apart = h.rods === "fork-blade" ? 0 : pitch * 0.1;
+				const shift = leftHalf ? apart : -apart;
 				out.push(Math.round(((slot - (k - 1) / 2) * pitch + shift) * 1e6));
 			}
 			return out;
@@ -386,7 +392,7 @@ describe("V engine layout (src/lib/cylinders)", () => {
 		},
 		calibrations: [
 			{
-				name: "banks with no offset",
+				name: "banks a millimetre out",
 				corrupt: (e, h) => e.map((x, i) => x - (i < h.cylinders / 2 ? 1 : -1) * 1e6),
 			},
 			{
@@ -524,8 +530,9 @@ const specs: fc.Arbitrary<Spec> = engines.chain((h) =>
 			layout: fc.constantFrom<Spec["layout"]>("flat", "inline", "v", "radial"),
 			bankAngleDeg: fc.option(fc.integer({ min: 30, max: 150 }), { nil: undefined }),
 			rows: fc.option(fc.constantFrom(1, 2), { nil: undefined }),
+			rods: fc.option(fc.constantFrom<Rods>("side-by-side", "fork-blade"), { nil: undefined }),
 		})
-		.map(({ layout, bankAngleDeg, rows }) => ({
+		.map(({ layout, bankAngleDeg, rows, rods }) => ({
 			layout,
 			cylinders: h.cylinders,
 			firingOrder: h.order,
@@ -533,13 +540,14 @@ const specs: fc.Arbitrary<Spec> = engines.chain((h) =>
 			numbering: h.numbering,
 			bankAngleDeg,
 			rows,
+			rods,
 		})),
 );
 
 describe("cylinder places by layout (src/lib/cylinders)", () => {
 	oracle<Spec, ReturnType<typeof cylinderPlaces>>({
 		id: "CL11",
-		law: "an engine's cylinders are placed by its own layout; a V given no bank angle is drawn at 90°, a radial given no rows in one row",
+		law: "an engine's cylinders are placed by its own layout; a V given no bank angle is drawn at 90° and given no rods with its rods side by side, a radial given no rows in one row",
 		histories: specs,
 		run: cylinderPlaces,
 		model: (s) => {
@@ -550,7 +558,14 @@ describe("cylinder places by layout (src/lib/cylinders)", () => {
 				? inlineLayout(s.cylinders, s.firingOrder, s.boreMm)
 				: s.layout === "flat"
 					? flatLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering)
-					: vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, s.bankAngleDeg ?? 90);
+					: vLayout(
+							s.cylinders,
+							s.firingOrder,
+							s.boreMm,
+							s.numbering,
+							s.bankAngleDeg ?? 90,
+							s.rods ?? "side-by-side",
+						);
 		},
 		calibrations: [
 			{
@@ -563,6 +578,13 @@ describe("cylinder places by layout (src/lib/cylinders)", () => {
 			{
 				name: "every engine placed inline",
 				corrupt: (_e, s) => inlineLayout(s.cylinders, s.firingOrder, s.boreMm),
+			},
+			{
+				name: "fork-and-blade rods placed side by side",
+				corrupt: (e, s) =>
+					s.layout === "v" && s.rods === "fork-blade"
+						? vLayout(s.cylinders, s.firingOrder, s.boreMm, s.numbering, s.bankAngleDeg ?? 90)
+						: e,
 			},
 			{
 				name: "a V with no angle laid flat",

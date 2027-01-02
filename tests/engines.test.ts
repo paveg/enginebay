@@ -235,7 +235,11 @@ describe("engine definitions (engines/*.json)", () => {
 			{ valvetrain: "overhead-cam" as const },
 			"drawn only on a radial",
 		],
-		["a radial with no supercharger", { induction: "natural" as const }, "drawn only on a radial"],
+		[
+			"a radial with no supercharger",
+			{ induction: "natural" as const },
+			"a radial only with one: set induction",
+		],
 	])("E31 rejects %s and names the problem", (_name, change, words) => {
 		expect(() => parseRadial(change)).toThrow(words);
 	});
@@ -243,7 +247,16 @@ describe("engine definitions (engines/*.json)", () => {
 	it.each([
 		["rows on a flat engine", { rows: 2 }, "rows (1 or 2) is required"],
 		["pushrods on a flat engine", { valvetrain: "pushrod" }, "drawn only on a radial"],
-		["a supercharged flat engine", { induction: "supercharged" }, "drawn only on a radial"],
+		[
+			"a supercharged flat engine",
+			{ induction: "supercharged" },
+			"a gear-driven supercharger is drawn only on a radial or a V",
+		],
+		[
+			"fork-and-blade rods on a flat engine",
+			{ rods: "fork-blade" },
+			"leave rods out except on a V",
+		],
 	])("E31 rejects %s and names the problem", (_name, change, words) => {
 		expect(() => parseOne({ ...valid, ...change })).toThrow(words);
 	});
