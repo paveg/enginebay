@@ -307,17 +307,24 @@ const visit = async (browser: Browser, base: string, v: Viewport, path: string) 
 };
 
 const { base, stop } = await startPreview(PORT);
-const browser = await chromium.launch({
-	executablePath: globalThis.process.env["UX_CHROMIUM"],
-	args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
-});
+const withBrowser = async (run: (browser: Browser) => Promise<void>) => {
+	const browser = await chromium.launch({
+		executablePath: globalThis.process.env["UX_CHROMIUM"],
+		args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+	});
+	try {
+		await run(browser);
+	} finally {
+		await browser.close();
+	}
+};
 try {
 	const views = VIEWPORTS.flatMap((v) =>
 		PATHS.flatMap((path) => (SAMPLES.has(path) || EXTREMES.has(v.name) ? [{ v, path }] : [])),
 	);
 	const found: Array<ReadonlyArray<string>> = [];
 	let next = 0;
-	const worker = async () => {
+	const worker = async (browser: Browser) => {
 		for (let at = next++; at < views.length; at = next++) {
 			const view = views[at];
 			if (view !== undefined) {
@@ -325,7 +332,7 @@ try {
 			}
 		}
 	};
-	await Promise.all(Array.from({ length: WORKERS }, worker));
+	await Promise.all(Array.from({ length: WORKERS }, () => withBrowser(worker)));
 	const failures = found.flat();
 	const runs = views.length;
 	console.log(
@@ -335,6 +342,5 @@ try {
 		throw new Error(`UX check failed:\n- ${failures.join("\n- ")}`);
 	}
 } finally {
-	await browser.close();
 	await stop();
 }
