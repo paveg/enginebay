@@ -14,7 +14,15 @@ import {
 } from "three";
 import { HIT_RADIUS, placeBalloons, placeInGutters } from "../lib/balloons";
 import type { Field, Point } from "../lib/balloons";
-import { arrival, balloonsAt, chapterAt, damp, explodeAt, scrollProgress } from "../lib/motion";
+import {
+	arrival,
+	balloonsAt,
+	chapterAt,
+	damp,
+	explodeAt,
+	restAfter,
+	scrollProgress,
+} from "../lib/motion";
 import { planEngine } from "./engine";
 import { meshesOf } from "./kit";
 import { anchorOf, lift, litBy } from "./pieces";
@@ -314,6 +322,7 @@ export const mountStage = async (
 	let introStart = -1;
 	let last = performance.now();
 	let frame = 0;
+	let pause: ReturnType<typeof setTimeout> | undefined;
 	const gutters = () => width < NARROW_PX;
 	const crowded = () => gutters() && height < CROWDED_PX;
 	const fitDistance = (radius: number) => {
@@ -367,8 +376,18 @@ export const mountStage = async (
 		}
 	};
 
+	const drawNext = (began: number) => {
+		pause = setTimeout(() => {
+			pause = setTimeout(
+				() => {
+					frame = requestAnimationFrame(tick);
+				},
+				restAfter(performance.now() - began),
+			);
+		});
+	};
 	const tick = (now: number) => {
-		frame = requestAnimationFrame(tick);
+		drawNext(performance.now());
 		const dt = Math.min((now - last) / 1000, 0.1);
 		last = now;
 		if (!visible) {
@@ -412,6 +431,7 @@ export const mountStage = async (
 
 	return () => {
 		cancelAnimationFrame(frame);
+		clearTimeout(pause);
 		unsubscribe();
 		spotlight.set(null);
 		for (const stopListening of unlisten) {
